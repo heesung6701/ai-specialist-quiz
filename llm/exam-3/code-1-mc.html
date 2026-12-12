@@ -49,7 +49,7 @@ a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
 <div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>5</b></span>
 <span id="res" hidden><b style="color:var(--ok)">✓ resolved</b></span>
 <label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
-<p class="note">시험처럼 코드의 일부가 비어 있는 문제다. '작성 필요' 자리에 들어갈 코드를 고른다. 출처: slides1 p.13–74, slides2 p.3–91 + docs/concepts</p>
+<p class="note">시험처럼 코드의 일부가 비어 있는 문제다. '작성 필요' 자리에 들어갈 코드를 고른다. 출처: slides1 p.13–74, slides2 p.3–91</p>
 <h2>출제 포인트 1-1 · 주요 layer의 의미와 동작</h2><section class="q" id="C1"><h3>C1 · 4지선다 · RoPE 회전</h3><p>RoPE를 <code>x</code> <code>(B, T, d)</code> = (Batch 크기, Token 수, 차원)에 적용한다. 차원을 앞 절반 <code>x1</code>, 뒤 절반 <code>x2</code>로 나눠 <code>(x1, x2)</code> 쌍을 각도 θ만큼 회전시킨다: <code>x1' = x1·cos − x2·sin</code>, <code>x2' = x2·cos + x1·sin</code>. <code>cos</code>, <code>sin</code>은 <code>(T, d)</code>이고 앞 절반과 뒤 절반이 같은 값으로 반복되어 있다.</p><pre><code>def rope(x, cos, sin):
     d = x.shape[-1]
     x1, x2 = x[..., : d // 2], x[..., d // 2 :]
