@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>On-Device 3회차 이론 1단계 · 4지선다</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+
+.menu{float:left;margin:0 10px 0 0;padding:7px;line-height:0;border-radius:10px}
+.menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#drawer{margin:0;inset:0 auto 0 0;width:min(340px,90vw);height:100%;max-height:none;padding:0;border:0;
+border-right:1px solid var(--line);background:var(--bg);color:var(--fg);box-shadow:8px 0 32px #0003}
+#drawer[open]{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
+#drawer::backdrop{background:#0005}
+#drawer .in{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
+.dh span{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.dh button{border:0;background:none;padding:2px 8px;font-size:1.1rem;color:var(--mut)}
+.dtop{display:flex;gap:18px;padding:4px 18px 14px;border-bottom:1px solid var(--line)}
+.dtop a{padding:2px 0;border-bottom:2px solid var(--line);color:var(--fg);font-size:.92rem;font-weight:600;text-decoration:none}
+.dtop a:hover{border-color:var(--acc)}
+#dlist{flex:1;overflow-y:auto;padding:0 18px 28px}
+.ds{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding-bottom:6px;
+border-bottom:1px solid var(--fg);font-size:1.02rem;font-weight:800}
+.ds span{font-size:.78rem;font-weight:400;color:var(--mut)}
+.rd{display:grid;grid-template-columns:40px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rn{padding-top:4px;font-size:.85rem;font-weight:700}.rd.done .rn{color:var(--ok)}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.pl a{position:relative;display:flex;justify-content:space-between;gap:6px;padding:4px 6px 9px;border-radius:4px;
+font-size:.8rem;color:var(--fg);text-decoration:none}.pl a:hover{background:var(--card)}
+.pl a small{color:var(--mut);font-size:.72rem}.pl a.done small{color:var(--ok);font-weight:700}
+.pl i{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;
+background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p)*100%) 100% no-repeat,var(--line)}
+.pl a.done i{background:var(--ok)}
+.pl a.cur{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700}
+.pl a.cur small{color:inherit}
+.dh button:focus-visible,.dtop a:focus-visible,.pl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style></head><body><main>
+<header><button class="menu" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>퀴즈 목록</span>
+<button id="dx" aria-label="닫기">✕</button></div>
+<div class="dtop"><a href="../../index.html">홈</a><a href="../../cheatsheet/">치트시트</a></div>
+<div id="dlist"></div></div></dialog><h1>On-Device 3회차 시험 대비 · 이론 1단계 · 4지선다</h1><nav><a href="theory-1-mc.html" class="cur">이론 1단계 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>14</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">보기를 누르면 바로 채점된다. 같은 개념을 보기 없이 묻는 2단계로 이어진다. 출처: 실습 1–5 노트북</p>
+<h2>출제 포인트 · Quantization</h2><section class="q" id="Q1"><h3>Q1 · 4지선다</h3><p>2-bit signed quantization의 값 범위는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>[-1, 1]</span></button><button class="opt" data-ok="1"><b>②</b><span>[-2, 1]</span></button><button class="opt" data-ok="0"><b>③</b><span>[0, 3]</span></button><button class="opt" data-ok="0"><b>④</b><span>[-2, 2]</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>$[-2^{N-1}, 2^{N-1}-1]$.</p><p class="src">근거: 실습 1 Basic Quantization 노트북</p></div></section><section class="q" id="Q2"><h3>Q2 · 4지선다</h3><p>CNN weight를 per-channel로 quantize하면 per-tensor보다 정확도가 나은 이유는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>weight의 bit 수가 늘어나서</span></button><button class="opt" data-ok="0"><b>②</b><span>zero point가 필요 없어져서</span></button><button class="opt" data-ok="0"><b>③</b><span>activation도 per-channel이 되어서</span></button><button class="opt" data-ok="1"><b>④</b><span>channel마다 weight 범위가 달라 각자 알맞은 scale을 써서</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>범위가 작은 channel의 해상도 손실이 줄어든다.</p><p class="src">근거: 실습 1 Basic Quantization 노트북</p></div></section><section class="q" id="Q3"><h3>Q3 · 4지선다</h3><p>실습의 k-means QAT에서 optimizer step 뒤 callback이 하는 일은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>cluster 소속 weight의 평균으로 centroid를 갱신하고 weight를 centroid 값으로 되돌린다</span></button><button class="opt" data-ok="0"><b>②</b><span>label을 매번 새로 clustering한다</span></button><button class="opt" data-ok="0"><b>③</b><span>learning rate를 0으로 만든다</span></button><button class="opt" data-ok="0"><b>④</b><span>bitwidth를 1씩 줄인다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>label은 유지하고 centroid만 바뀐다.</p><p class="src">근거: 실습 1 Basic Quantization 노트북</p></div></section><section class="q" id="Q4"><h3>Q4 · 4지선다</h3><p><code>pseudo_quantize_tensor</code>가 'pseudo'인 이유는?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>정수로 바꾼 뒤 곧바로 dequantize해 FP 값으로 연산한다</span></button><button class="opt" data-ok="0"><b>②</b><span>scale을 계산하지 않는다</span></button><button class="opt" data-ok="0"><b>③</b><span>weight를 INT8로 저장하고 실행한다</span></button><button class="opt" data-ok="0"><b>④</b><span>학습할 때만 quantize한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>저장 크기나 속도는 실제로 줄지 않는다.</p><p class="src">근거: 실습 2 Advanced Quantization 노트북</p></div></section><section class="q" id="Q5"><h3>Q5 · 4지선다</h3><p>Per-token activation quantization에서 scale을 구하는 범위는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>channel 하나의 모든 token</span></button><button class="opt" data-ok="1"><b>②</b><span>token 하나의 모든 channel</span></button><button class="opt" data-ok="0"><b>③</b><span>batch 전체</span></button><button class="opt" data-ok="0"><b>④</b><span>layer 전체의 calibration set</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>추론 때 token마다 absmax를 구한다.</p><p class="src">근거: 실습 2 Advanced Quantization 노트북</p></div></section><section class="q" id="Q6"><h3>Q6 · 4지선다</h3><p>TinyLlama rotation 실습에서 <code>o_proj</code>, <code>down_proj</code>에 <code>R1.T @ W</code>를 쓰는 이유는?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>residual stream에 값을 쓰는 layer라 출력 쪽을 회전해야 해서</span></button><button class="opt" data-ok="0"><b>②</b><span>입력 channel 수가 달라서</span></button><button class="opt" data-ok="0"><b>③</b><span>bias가 없어서</span></button><button class="opt" data-ok="0"><b>④</b><span>LayerNorm과 fusion되어 있어서</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>출력 xR 형태를 유지해야 한다.</p><p class="src">근거: 실습 2 Advanced Quantization 노트북</p></div></section><h2>출제 포인트 · Pruning</h2><section class="q" id="Q7"><h3>Q7 · 4지선다</h3><p>H2O 실습에서 <code>budget</code>의 절반을 최근 token에 쓰는 구현은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>최근 token의 attention을 0으로 만든다</span></button><button class="opt" data-ok="0"><b>②</b><span>cache를 두 개 만든다</span></button><button class="opt" data-ok="1"><b>③</b><span>최근 <code>budget//2</code>개의 점수를 <code>inf</code>로 만든다</span></button><button class="opt" data-ok="0"><b>④</b><span>앞의 4개를 <code>inf</code>로 만든다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>남은 절반은 누적 attention 순이다.</p><p class="src">근거: 실습 4 KV Cache Pruning 노트북</p></div></section><section class="q" id="Q8"><h3>Q8 · 4지선다</h3><p>누적 attention 점수를 token이 존재한 step 수로 나누는(H2O normalized) 이유는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>점수의 합을 1로 만들려고</span></button><button class="opt" data-ok="0"><b>②</b><span>KV의 bit 수를 줄이려고</span></button><button class="opt" data-ok="0"><b>③</b><span>최근 window를 없애려고</span></button><button class="opt" data-ok="1"><b>④</b><span>오래된 token이 누적 횟수만으로 유리해지는 것을 줄이려고</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>attention을 받을 기회가 더 많다.</p><p class="src">근거: 실습 4 KV Cache Pruning 노트북</p></div></section><section class="q" id="Q9"><h3>Q9 · 4지선다</h3><p>Unstructured pruning과 비교한 structured(channel) pruning의 이점은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>dense 연산 크기가 줄어 일반 hardware에서 바로 빨라진다</span></button><button class="opt" data-ok="0"><b>②</b><span>같은 sparsity에서 정확도가 항상 더 높다</span></button><button class="opt" data-ok="0"><b>③</b><span>index를 더 많이 저장한다</span></button><button class="opt" data-ok="0"><b>④</b><span>weight 값을 바꾸지 않아도 sparsity가 100%가 된다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>tensor의 shape 자체가 작아진다.</p><p class="src">근거: ODAI-2 Pruning 강의</p></div></section><section class="q" id="Q10"><h3>Q10 · 4지선다</h3><p>Pruning 뒤 fine-tuning을 하는 목적은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>제거한 weight를 되살리기 위해</span></button><button class="opt" data-ok="0"><b>②</b><span>sparsity를 0으로 만들기 위해</span></button><button class="opt" data-ok="1"><b>③</b><span>떨어진 정확도를 남은 weight로 회복하기 위해</span></button><button class="opt" data-ok="0"><b>④</b><span>weight를 INT8로 바꾸기 위해</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>mask는 유지한 채 학습한다.</p><p class="src">근거: ODAI-2 Pruning 강의</p></div></section><h2>출제 포인트 · Distillation</h2><section class="q" id="Q11"><h3>Q11 · 4지선다</h3><p>Cosine loss KD 실습에서 teacher의 hidden 표현에 <code>avg_pool1d(·, 2)</code>를 적용하는 목적은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>temperature를 적용하려고</span></button><button class="opt" data-ok="1"><b>②</b><span>student와 길이를 맞추려고</span></button><button class="opt" data-ok="0"><b>③</b><span>teacher의 gradient를 끊으려고</span></button><button class="opt" data-ok="0"><b>④</b><span>class 수에 맞추려고</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>teacher 512 channel, student 256 channel이다.</p><p class="src">근거: 실습 3 Knowledge Distillation 노트북</p></div></section><section class="q" id="Q12"><h3>Q12 · 4지선다</h3><p><code>CosineAnnealingLR</code>의 <code>T_max=epochs*len(train_loader)</code>로 둔 학습에서 <code>scheduler.step()</code>의 위치는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>epoch마다</span></button><button class="opt" data-ok="0"><b>②</b><span>학습이 끝난 뒤 한 번</span></button><button class="opt" data-ok="0"><b>③</b><span>teacher forward 직후에만</span></button><button class="opt" data-ok="1"><b>④</b><span>batch마다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>T_max의 단위와 step 호출 단위가 같아야 한다.</p><p class="src">근거: 실습 3 Knowledge Distillation 노트북</p></div></section><section class="q" id="Q13"><h3>Q13 · 4지선다</h3><p>$\alpha L_{CE}+(1-\alpha)L_{KD}$에서 $\alpha=1$이면?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>label 없이 teacher만 따라 한다</span></button><button class="opt" data-ok="1"><b>②</b><span>teacher 없이 label만으로 학습한다</span></button><button class="opt" data-ok="0"><b>③</b><span>teacher도 함께 학습한다</span></button><button class="opt" data-ok="0"><b>④</b><span>temperature가 1이 된다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>alpha는 label loss의 비중이다.</p><p class="src">근거: ODAI-2 Distillation 강의</p></div></section><section class="q" id="Q14"><h3>Q14 · 4지선다</h3><p>Soft target이 one-hot label보다 더 주는 정보는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>더 큰 batch</span></button><button class="opt" data-ok="0"><b>②</b><span>teacher의 weight 값</span></button><button class="opt" data-ok="1"><b>③</b><span>class 사이의 유사도</span></button><button class="opt" data-ok="0"><b>④</b><span>입력의 해상도</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>예: 고양이 image에서 개의 확률이 자동차보다 높다.</p><p class="src">근거: ODAI-2 Distillation 강의</p></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+
+(()=>{const $=i=>document.getElementById(i),d=$('drawer'),idx=new URL('../../index.html',location.href),
+pre=(idx.pathname.match(/\/v\/\d+\//)||['/'])[0].slice(1),here=location.href.split(/[?#]/)[0],
+h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;},
+done=href=>{const k=encodeURIComponent('qz:'+pre+href),
+v=(document.cookie.split('; ').find(c=>c.startsWith(k+'='))||'=').split('=')[1];return v.replace(/-/g,'').length;},
+P=fetch(idx).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/html')).catch(()=>null);
+function render(doc){if(!doc)return;const L=$('dlist');L.replaceChildren();let sub,sh,SD,ST;
+const fin=()=>{if(sh)sh.lastChild.textContent=SD+' / '+ST+' 문제';};
+doc.querySelectorAll('tr').forEach(tr=>{const th=tr.querySelector('th');if(!th)return;
+const m=th.textContent.trim().match(/^(.*)\s(\S+)$/)||[0,th.textContent.trim(),''];
+if(m[1]!==sub){fin();sub=m[1];SD=ST=0;sh=h('div','ds',m[1]);sh.append(h('span'));L.append(sh);}
+const row=h('div','rd'),pl=h('div','pl');let ok=1;
+tr.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href'),T=+a.querySelector('small').textContent.match(/\d+/)[0],
+D=Math.min(done(href),T),e=h('a'),bar=h('i');e.href=new URL(href,idx).href;bar.style.setProperty('--p',D/T);
+e.append(h('span','',a.firstChild.textContent.trim()),h('small','',D>=T?'✓':D+'/'+T),bar);
+if(D>=T)e.classList.add('done');else ok=0;
+if(e.href===here){e.classList.add('cur');e.setAttribute('aria-current','page');}
+SD+=D;ST+=T;pl.append(e);});
+if(ok)row.classList.add('done');row.append(h('span','rn',m[2]),pl);L.append(row);});fin();}
+$('menu').onclick=()=>{P.then(render).then(()=>{d.showModal();const c=d.querySelector('.cur');
+if(c)c.scrollIntoView({block:'center'});});};
+$('dx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close();};})();
+</script></body></html>
