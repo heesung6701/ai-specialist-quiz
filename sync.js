@@ -58,11 +58,16 @@
 
   const box = document.getElementById('sync');
   if (box) {
-    box.innerHTML = '<label>진행 동기화 ID <input size="10" autocomplete="off" autocapitalize="off" placeholder="예: quokka"></label> <small></small>';
+    box.innerHTML = '<label>내 ID <input size="10" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="아이디 입력"></label>'
+      + ' <button type="button">저장·불러오기</button> <small></small>';
     const inp = box.querySelector('input');
     msg = box.querySelector('small');
     inp.value = uid;
+    say(uid ? '' : 'ID를 넣으면 다른 기기에서도 이어 풀 수 있다');
+    box.querySelector('button').onclick = () => inp.onchange();
+    inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
     inp.onchange = () => {
+      if (inp.value.trim() === uid && uid) return pull();
       uid = inp.value.trim();
       localStorage.setItem('qz-uid', uid);
       T = {};  // 다른 ID로 바꾸면 서버 쪽을 우선한다 (이 기기에만 있는 진행은 올라간다)
