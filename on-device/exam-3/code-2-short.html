@@ -47,6 +47,7 @@ a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
 </style></head><body><main>
 <header><h1>On-Device 3회차 시험 대비 · 코드 빈칸 2단계 · 작성</h1><nav><a href="theory-1-mc.html" class="">이론 1단계 · 4지선다</a><a href="theory-2-short.html" class="">이론 2단계 · 주관식</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="cur">코드 빈칸 2단계 · 작성</a></nav>
 <div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>13</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓ resolved</b></span>
 <label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
 <p class="note">1단계와 같은 빈칸을 직접 쓴다. 정답과 같은 동작이면 다른 표기도 맞다. 출처: 실습 1–5 노트북</p>
 <h2>출제 포인트 · Quantization</h2><section class="q" id="C1"><h3>C1 · 작성 · Zero point를 범위에 맞추기</h3><p><code>[rmin, rmax]</code>와 <code>scale</code>로 zero point를 구해 <code>[qmin, qmax]</code> 안의 정수로 돌려준다.</p><pre><code>def zero_point(rmin, scale, qmin, qmax):
@@ -81,18 +82,27 @@ a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
 student.train()</code></pre></div><p>teacher의 Dropout과 BatchNorm을 고정한다.</p><p class="src">근거: ODAI-2 Distillation 강의 · 실습 3</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section>
 </main><script>
 const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-3).join('/')),
+BASE=location.pathname.split('/').slice(0,-3).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
 function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
 w=qs.filter(q=>q.classList.contains('wrong')).length;
-document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;}
-function mark(q,ok){q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
-if(b.classList.contains('opt')){const os=q.querySelectorAll('.opt');os.forEach(o=>{o.disabled=true;
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
 if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
-q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1');}
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
 else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
 q.querySelector('.grade').hidden=false;b.hidden=true;}
-else if(b.dataset.self){mark(q,b.dataset.self==='1');}});
-document.getElementById('reset').onclick=()=>location.reload();
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
 document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
 upd();
 </script></body></html>
