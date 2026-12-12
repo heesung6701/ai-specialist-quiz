@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>On-Device 5회차 이론 · 4지선다</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+
+.menu{float:left;margin:0 10px 0 0;padding:7px;line-height:0;border-radius:10px}
+.menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#drawer{margin:0;inset:0 auto 0 0;width:min(340px,90vw);height:100%;max-height:none;padding:0;border:0;
+border-right:1px solid var(--line);background:var(--bg);color:var(--fg);box-shadow:8px 0 32px #0003}
+#drawer[open]{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
+#drawer::backdrop{background:#0005}
+#drawer .in{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
+.dh span{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.dh button{border:0;background:none;padding:2px 8px;font-size:1.1rem;color:var(--mut)}
+.dtop{display:flex;gap:18px;padding:4px 18px 14px;border-bottom:1px solid var(--line)}
+.dtop a{padding:2px 0;border-bottom:2px solid var(--line);color:var(--fg);font-size:.92rem;font-weight:600;text-decoration:none}
+.dtop a:hover{border-color:var(--acc)}
+#dlist{flex:1;overflow-y:auto;padding:0 18px 28px}
+.ds{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding-bottom:6px;
+border-bottom:1px solid var(--fg);font-size:1.02rem;font-weight:800}
+.ds span{font-size:.78rem;font-weight:400;color:var(--mut)}
+.rd{display:grid;grid-template-columns:40px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rn{padding-top:4px;font-size:.85rem;font-weight:700}.rd.done .rn{color:var(--ok)}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.pl a{position:relative;display:flex;justify-content:space-between;gap:6px;padding:4px 6px 9px;border-radius:4px;
+font-size:.8rem;color:var(--fg);text-decoration:none}.pl a:hover{background:var(--card)}
+.pl a small{color:var(--mut);font-size:.72rem}.pl a.done small{color:var(--ok);font-weight:700}
+.pl i{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;
+background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p)*100%) 100% no-repeat,var(--line)}
+.pl a.done i{background:var(--ok)}
+.pl a.cur{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700}
+.pl a.cur small{color:inherit}
+.dh button:focus-visible,.dtop a:focus-visible,.pl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.prog{height:3px;margin:8px 0 0;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:calc(var(--r,0)*100%);background:var(--ok);transition:width .3s ease}
+h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin:36px 0 4px}
+.q{padding:18px 20px;margin:14px 0;border-radius:14px;box-shadow:0 1px 2px #0000000a;transition:border-color .2s,box-shadow .2s}
+.q h3{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:999px;background:var(--code);letter-spacing:.01em}
+.q.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--okbg)}.q.wrong{border-color:var(--no);box-shadow:0 0 0 3px var(--nobg)}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+.opt{min-width:0;align-items:center;padding:11px 14px;border-radius:10px;transition:border-color .15s,background .15s,transform .1s}
+.opt.code-opt{align-items:flex-start}
+.opt b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--code);font-size:.85rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.opt:active:not(:disabled){transform:scale(.995)}
+.opt.ok b{background:var(--ok);color:#fff}.opt.no b{background:var(--no);color:#fff}
+.opt:disabled:not(.ok):not(.no){opacity:.55}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+button:focus-visible,.mine:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.answer{padding:12px 14px;border-radius:0 8px 8px 0;animation:rise .2s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-4px)}}
+#reset,.reveal{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grade button{margin-left:8px}
+@media (prefers-reduced-motion:reduce){.answer{animation:none}.prog i,.q,.opt{transition:none}}
+</style></head><body><main>
+<header><button class="menu" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>퀴즈 목록</span>
+<button id="dx" aria-label="닫기">✕</button></div>
+<div class="dtop"><a href="../../index.html">홈</a><a href="../../cheatsheet/">치트시트</a></div>
+<div id="dlist"></div></div></dialog><h1>On-Device 5회차 시험 대비 · 이론 · 4지선다</h1><nav><a href="theory-1-mc.html" class="cur">이론 · 4지선다</a></nav>
+<div class="prog"><i id="prog"></i></div>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>23</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">보기를 누르면 바로 채점된다. 출처: ODAI-1·2 슬라이드</p>
+<h2>ODAI-1 · LLM 추론, 메모리, 성능</h2><section class="q" id="Q1"><h3>Q1 · 4지선다</h3><p>LLM의 Prefill과 Decode를 바르게 짝지은 것은? (batch size 1)</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Prefill은 GEMV라 memory bandwidth에 묶이고, Decode는 GEMM이라 연산 활용이 중요하다</span></button><button class="opt" data-ok="0"><b>②</b><span>둘 다 GEMM이며, Decode는 KV cache 덕분에 compute-bound가 된다</span></button><button class="opt" data-ok="0"><b>③</b><span>둘 다 GEMV이며, 입력 token 수와 관계없이 memory-bound다</span></button><button class="opt" data-ok="1"><b>④</b><span>Prefill은 GEMM이라 연산 활용이 중요하고, Decode는 GEMV라 memory bandwidth에 묶인다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>Prefill은 입력 token을 한꺼번에 처리하는 masked GEMM, Decode는 token을 하나씩 만드는 GEMV다.</p><p class="src">근거: ODAI-1 p.6, ODAI-1 p.11</p></div></section><section class="q" id="Q2"><h3>Q2 · 4지선다</h3><p>Multi-query / Grouped-query attention이 KV cache를 줄이는 방식은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>여러 Key head가 Query head 하나를 함께 써서 Query 수를 줄인다</span></button><button class="opt" data-ok="0"><b>②</b><span>오래된 token의 K·V를 버려 sequence length를 줄인다</span></button><button class="opt" data-ok="1"><b>③</b><span>여러 Query head가 Key·Value head를 함께 써서 K·V head 수를 줄인다</span></button><button class="opt" data-ok="0"><b>④</b><span>K·V를 더 낮은 bit로 저장한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>MQA는 K·V head 하나를, GQA는 group마다 하나를 공유한다. 낮은 bit 저장은 KV quantization이다.</p><p class="src">근거: ODAI-1 p.15</p></div></section><section class="q" id="Q3"><h3>Q3 · 4지선다</h3><p>Model compression 기법의 설명으로 <strong>틀린</strong> 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Pruning은 덜 중요한 parameter를 0으로 만든다</span></button><button class="opt" data-ok="0"><b>②</b><span>Knowledge distillation은 큰 teacher 모델로 작은 student 모델의 학습을 돕는다</span></button><button class="opt" data-ok="0"><b>③</b><span>Quantization은 weight나 activation을 낮은 precision으로 표현한다</span></button><button class="opt" data-ok="1"><b>④</b><span>Low-rank approximation은 weight를 낮은 bit의 정수로 바꾼다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>Low-rank approximation은 행렬을 더 작은 행렬들의 곱으로 분해한다.</p><p class="src">근거: ODAI-1 p.17</p></div></section><h2>ODAI-1 · 데이터 타입과 Linear Quantization</h2><section class="q" id="Q4"><h3>Q4 · 4지선다</h3><p>MXFP4와 NVFP4의 차이로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>MXFP4는 16개가 E4M3 scale을, NVFP4는 32개가 E8M0 scale을 공유한다</span></button><button class="opt" data-ok="0"><b>②</b><span>두 형식 모두 block 32개이며 NVFP4만 element가 INT4다</span></button><button class="opt" data-ok="1"><b>③</b><span>MXFP4는 32개가 E8M0 scale을, NVFP4는 16개가 E4M3(FP8) scale을 공유하고 FP32 tensor scale을 더 둔다</span></button><button class="opt" data-ok="0"><b>④</b><span>MXFP4만 FP32 tensor scale을 두고, NVFP4는 block scale만 둔다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>두 형식의 element는 모두 E2M1 FP4이고 block 크기와 scale 구성이 다르다.</p><p class="src">근거: ODAI-1 p.27, ODAI-1 p.28</p></div></section><h2>ODAI-1 · Non-uniform, Codebook, PTQ, QAT</h2><section class="q" id="Q5"><h3>Q5 · 4지선다</h3><p>NF4(NormalFloat)의 설명으로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>0과 실수 범위를 같은 간격으로 나누는 uniform 방식이다</span></button><button class="opt" data-ok="1"><b>②</b><span>값이 정규분포라고 보고, 각 구간에 값이 같은 수만큼 들어가게 level을 정한 codebook 방식이다</span></button><button class="opt" data-ok="0"><b>③</b><span>모든 level을 2의 거듭제곱으로 만들어 곱셈을 bit shift로 바꾼다</span></button><button class="opt" data-ok="0"><b>④</b><span>K-means로 weight tensor마다 level을 새로 학습한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>Quantile quantization 기반이며 16개 level이 고정된 표로 되어 있다.</p><p class="src">근거: ODAI-1 p.39</p></div></section><section class="q" id="Q6"><h3>Q6 · 4지선다</h3><p>Static과 dynamic quantization에 대한 설명으로 <strong>틀린</strong> 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Weight는 값을 미리 알기 때문에 사실상 항상 static이다</span></button><button class="opt" data-ok="1"><b>②</b><span>Static은 입력마다 min/max를 다시 계산하므로 distribution shift에 강하다</span></button><button class="opt" data-ok="0"><b>③</b><span>Static activation quantization은 calibration data로 range를 정한다</span></button><button class="opt" data-ok="0"><b>④</b><span>Dynamic은 runtime 통계 계산 overhead가 있지만 정확도가 더 높다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>입력마다 다시 계산하는 것은 dynamic이고, static은 distribution shift에 취약하다.</p><p class="src">근거: ODAI-1 p.48</p></div></section><section class="q" id="Q7"><h3>Q7 · 4지선다</h3><p>AdaRound 같은 adaptive rounding이 round-to-nearest(RTN)와 다른 점은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>weight마다 양자화 간격을 다르게 두어 non-uniform level을 만든다</span></button><button class="opt" data-ok="1"><b>②</b><span>출력 오차 $\|WX-\hat{W}X\|^2$가 작아지도록 weight마다 올림/내림을 calibration data로 정한다</span></button><button class="opt" data-ok="0"><b>③</b><span>모든 weight를 내림 처리한 뒤 zero point로 보정한다</span></button><button class="opt" data-ok="0"><b>④</b><span>Training data 전체로 weight 값을 다시 학습한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>내림값에 0 또는 1을 더하는 선택만 최적화한다.</p><p class="src">근거: ODAI-1 p.49</p></div></section><section class="q" id="Q8"><h3>Q8 · 4지선다</h3><p>Optimal Brain Quantization(OBQ)의 절차로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Loss 증가가 가장 큰 weight부터 양자화하고, 남은 weight는 그대로 둔다</span></button><button class="opt" data-ok="0"><b>②</b><span>Gradient가 큰 weight를 FP16으로 남기고 나머지를 한 번에 RTN한다</span></button><button class="opt" data-ok="1"><b>③</b><span>Hessian으로 추정한 loss 증가가 가장 작은 weight를 양자화하고, 남은 weight를 보정한다</span></button><button class="opt" data-ok="0"><b>④</b><span>모든 weight를 RTN한 뒤 training data로 fine-tuning한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>2차 정보(Hessian)를 쓰는 PTQ이며, 하나를 양자화할 때마다 나머지를 보정한다.</p><p class="src">근거: ODAI-1 p.50</p></div></section><section class="q" id="Q9"><h3>Q9 · 4지선다</h3><p>QAT에 대한 설명으로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>학습 중에도 quantized weight만 저장하고 갱신한다</span></button><button class="opt" data-ok="0"><b>②</b><span>Calibration data만으로 수행하며 backward pass가 없다</span></button><button class="opt" data-ok="0"><b>③</b><span>추론 때 full precision weight와 quantized weight를 함께 쓴다</span></button><button class="opt" data-ok="1"><b>④</b><span>학습 중에는 full precision weight를 유지해 작은 gradient를 누적하고, 추론에는 quantized weight만 쓴다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>Forward는 fake quantization, 갱신은 full precision 사본에 한다.</p><p class="src">근거: ODAI-1 p.57</p></div></section><h2>ODAI-1 · LLM Quantization 기법</h2><section class="q" id="Q10"><h3>Q10 · 4지선다</h3><p>LLM의 activation과 weight 분포에 대응하는 방식으로 강의에서 짝지은 것은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>Activation은 token-wise dynamic, weight는 group-wise</span></button><button class="opt" data-ok="0"><b>②</b><span>Activation은 tensor 단위 static, weight는 tensor 단위</span></button><button class="opt" data-ok="0"><b>③</b><span>Activation은 group-wise static, weight는 token-wise dynamic</span></button><button class="opt" data-ok="0"><b>④</b><span>Activation과 weight 모두 token-wise dynamic</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>Activation range는 입력 token마다 크게 다르고, weight는 long-tail이라 group으로 나눈다.</p><p class="src">근거: ODAI-1 p.64</p></div></section><section class="q" id="Q11"><h3>Q11 · 4지선다</h3><p>LLM.int8()이 outlier를 다루는 방법은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Outlier를 activation에서 weight로 옮겨 전부 INT8로 곱한다</span></button><button class="opt" data-ok="0"><b>②</b><span>Outlier를 clipping해 버리고 per-tensor INT8로 곱한다</span></button><button class="opt" data-ok="1"><b>③</b><span>Outlier를 분리해 16-bit로 곱하고, 나머지는 8-bit vector-wise로 곱한 뒤 합친다</span></button><button class="opt" data-ok="0"><b>④</b><span>Rotation으로 outlier를 퍼뜨려 4-bit로 곱한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>Mixed precision 분해다. 옮기는 것은 SmoothQuant, 회전은 QuaRot이다.</p><p class="src">근거: ODAI-1 p.65</p></div></section><section class="q" id="Q12"><h3>Q12 · 4지선다</h3><p>QuaRot과 SpinQuant의 차이로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>QuaRot은 rotation을 학습하고, SpinQuant는 무작위 대각 scale만 쓴다</span></button><button class="opt" data-ok="0"><b>②</b><span>QuaRot은 weight만, SpinQuant는 activation만 양자화한다</span></button><button class="opt" data-ok="1"><b>③</b><span>QuaRot은 randomized Hadamard rotation을 쓰고, SpinQuant는 양자화 모델의 loss가 작아지도록 rotation을 학습한다</span></button><button class="opt" data-ok="0"><b>④</b><span>QuaRot은 W8A8까지만 가능하고, SpinQuant는 rotation 대신 smoothing을 쓴다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>SpinQuant는 Cayley SGD로 직교 행렬을 최적화한다.</p><p class="src">근거: ODAI-1 p.70, ODAI-1 p.71</p></div></section><section class="q" id="Q13"><h3>Q13 · 4지선다</h3><p>W4A16 weight-only quantization이 LLM decode를 빠르게 할 수 있는 주된 이유는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>곱셈이 4-bit integer 연산이 되어 빨라진다</span></button><button class="opt" data-ok="1"><b>②</b><span>Weight를 읽는 memory traffic이 줄어든다</span></button><button class="opt" data-ok="0"><b>③</b><span>KV cache 크기가 4분의 1이 된다</span></button><button class="opt" data-ok="0"><b>④</b><span>Activation quant/dequant가 사라져 compute-bound 성능이 오른다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>Activation이 16-bit라 곱셈 이득은 없고, memory-bound 구간의 데이터 이동이 줄어든다.</p><p class="src">근거: ODAI-1 p.72</p></div></section><section class="q" id="Q14"><h3>Q14 · 4지선다</h3><p>GPTQ가 OBQ를 LLM에 맞게 바꾼 점으로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Row마다 loss 증가가 가장 작은 weight를 골라 순서를 정한다</span></button><button class="opt" data-ok="1"><b>②</b><span>Column을 고정 순서로 양자화해 모든 row가 같은 Hessian 갱신을 공유한다</span></button><button class="opt" data-ok="0"><b>③</b><span>Hessian을 쓰지 않고 weight 크기로만 보정한다</span></button><button class="opt" data-ok="0"><b>④</b><span>Weight 대신 activation을 column 순서로 양자화한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>$H \propto XX^T$는 row와 무관하고, 순서가 고정되면 갱신을 column 수만큼만 하면 된다.</p><p class="src">근거: ODAI-1 p.73, ODAI-1 p.74</p></div></section><section class="q" id="Q15"><h3>Q15 · 4지선다</h3><p>QLoRA에 대한 설명으로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>Base weight는 4-bit NF4로 얼려 두고, LoRA adapter만 학습한다</span></button><button class="opt" data-ok="0"><b>②</b><span>Base weight를 4-bit로 학습하고, adapter는 얼려 둔다</span></button><button class="opt" data-ok="0"><b>③</b><span>Adapter를 NF4로 양자화하고, base weight는 FP32로 학습한다</span></button><button class="opt" data-ok="0"><b>④</b><span>Fine-tuning 없이 calibration만으로 4-bit 모델을 만든다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>Double quantization과 paged optimizer(CPU offloading)를 함께 쓴다.</p><p class="src">근거: ODAI-1 p.78</p></div></section><section class="q" id="Q16"><h3>Q16 · 4지선다</h3><p>Double quantization은 무엇을 한 번 더 양자화하는가?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>Block마다 둔 scaling factor(absmax constant)</span></button><button class="opt" data-ok="0"><b>②</b><span>4-bit로 바꾼 weight 값</span></button><button class="opt" data-ok="0"><b>③</b><span>LoRA adapter의 weight</span></button><button class="opt" data-ok="0"><b>④</b><span>KV cache의 Key와 Value</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>scale의 비용이 parameter당 0.5 bit에서 약 0.127 bit로 준다.</p><p class="src">근거: ODAI-1 p.79</p></div></section><h2>실습 2 Advanced Quantization · AWQ</h2><section class="q" id="Q17"><h3>Q17 · 4지선다</h3><p>AWQ(W4A16)와 SmoothQuant(W8A8)가 각각 더 유리한 상황으로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>AWQ는 prefill·큰 batch처럼 compute-bound, SmoothQuant는 decode·batch 1처럼 memory-bound 상황</span></button><button class="opt" data-ok="1"><b>②</b><span>AWQ는 decode·batch 1처럼 memory-bound, SmoothQuant는 prefill·큰 batch처럼 compute-bound 상황</span></button><button class="opt" data-ok="0"><b>③</b><span>두 방식 모두 activation을 INT8로 바꾸므로 큰 batch에서만 유리하다</span></button><button class="opt" data-ok="0"><b>④</b><span>AWQ는 학습할 때, SmoothQuant는 추론할 때만 쓴다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>Weight-only는 읽어야 할 weight를 크게 줄이고, W8A8은 INT8 GEMM으로 연산 자체를 가속한다.</p><p class="src">근거: 실습 2 노트북</p></div></section><section class="q" id="Q18"><h3>Q18 · 4지선다</h3><p>AWQ에서 scale factor $s$를 너무 크게 하면 perplexity가 다시 나빠지는 이유는?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>키운 channel이 group의 최댓값이 되어 $\Delta$가 커지고 다른 weight의 error가 늘어난다</span></button><button class="opt" data-ok="0"><b>②</b><span>weight의 bit 수가 자동으로 늘어난다</span></button><button class="opt" data-ok="0"><b>③</b><span>$x/s$ 때문에 salient channel이 pruning된다</span></button><button class="opt" data-ok="0"><b>④</b><span>$s$로 다시 나눌 때 overflow가 항상 난다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>Quantization 범위가 넓어지면 같은 group의 나머지 channel이 손해를 본다.</p><p class="src">근거: 실습 2 노트북</p></div></section><h2>실습 2 Advanced Quantization · SmoothQuant</h2><section class="q" id="Q19"><h3>Q19 · 4지선다</h3><p>SmoothQuant가 관찰한 activation outlier의 성질은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>일부 channel에서 크며, 그 channel은 모든 token에서 계속 크다</span></button><button class="opt" data-ok="0"><b>②</b><span>일부 token에서만 크며, 그 token의 모든 channel이 크다</span></button><button class="opt" data-ok="0"><b>③</b><span>weight와 activation에 똑같이 나타난다</span></button><button class="opt" data-ok="0"><b>④</b><span>token마다 outlier channel이 무작위로 바뀐다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>그래서 channel별 $s$를 calibration으로 미리 정할 수 있다.</p><p class="src">근거: 실습 2 노트북</p></div></section><h2>ODAI-2 · Knowledge Distillation</h2><section class="q" id="Q20"><h3>Q20 · 4지선다</h3><p>Forward KL $KL(P_t\|P_s)$와 reverse KL $KL(P_s\|P_t)$의 성질은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>Forward는 teacher의 여러 mode를 덮으려 하고, reverse는 한 mode를 찾아간다</span></button><button class="opt" data-ok="0"><b>②</b><span>Forward는 한 mode를 찾아가고, reverse는 여러 mode를 덮으려 한다</span></button><button class="opt" data-ok="0"><b>③</b><span>두 값은 항상 같다</span></button><button class="opt" data-ok="0"><b>④</b><span>Reverse KL은 teacher 확률이 필요 없다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>mode-covering과 mode-seeking이다.</p><p class="src">근거: ODAI-2 p.48</p></div></section><section class="q" id="Q21"><h3>Q21 · 4지선다</h3><p>FitNets에서 student의 guided layer와 teacher의 hint layer 크기가 다를 때의 처리는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Teacher의 hint layer를 잘라 student 크기에 맞춘다</span></button><button class="opt" data-ok="0"><b>②</b><span>두 layer의 logit만 비교한다</span></button><button class="opt" data-ok="1"><b>③</b><span>Guided layer 출력에 regressor를 붙여 hint의 shape에 맞춘 뒤 L2 loss를 준다</span></button><button class="opt" data-ok="0"><b>④</b><span>Student layer 수를 teacher와 같게 늘린다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>Regressor는 shape을 맞추기 위한 학습 가능한 변환이다.</p><p class="src">근거: ODAI-2 p.50</p></div></section><section class="q" id="Q22"><h3>Q22 · 4지선다</h3><p>KD 방식의 분류가 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>최종 logit을 맞추면 feature-based KD다</span></button><button class="opt" data-ok="0"><b>②</b><span>중간 feature map을 직접 맞추면 response-based KD다</span></button><button class="opt" data-ok="0"><b>③</b><span>Teacher가 생성한 문장으로 학습하면 relation-based KD다</span></button><button class="opt" data-ok="1"><b>④</b><span>Layer 사이 feature 내적(FSP) 행렬을 맞추면 relation-based KD다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>Response는 출력, feature는 중간 표현, relation은 표현 사이의 관계를 옮긴다.</p><p class="src">근거: ODAI-2 p.48, ODAI-2 p.49, ODAI-2 p.51</p></div></section><section class="q" id="Q23"><h3>Q23 · 4지선다</h3><p>Teacher의 내부 확률을 볼 수 없는 black-box teacher에 쓸 수 있는 방법과 그 한계는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Token-level KD: vocabulary 분포를 맞추며, exposure bias가 있다</span></button><button class="opt" data-ok="0"><b>②</b><span>Feature-based KD: hidden state를 맞추며, 차원 변환이 필요하다</span></button><button class="opt" data-ok="0"><b>③</b><span>Attention transfer: attention 행렬을 맞추며, head 수가 같아야 한다</span></button><button class="opt" data-ok="1"><b>④</b><span>Sequence-level KD: teacher가 생성한 문장으로 SFT하며, exposure bias가 있다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>On-policy distillation은 student가 직접 생성하고 teacher가 평가해 이 분포 차이를 줄인다.</p><p class="src">근거: ODAI-2 p.54</p></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+document.getElementById('prog').style.setProperty('--r',(r+w)/qs.length);
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+
+(()=>{const $=i=>document.getElementById(i),d=$('drawer'),idx=new URL('../../index.html',location.href),
+pre=(idx.pathname.match(/\/v\/\d+\//)||['/'])[0].slice(1),here=location.href.split(/[?#]/)[0],
+h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;},
+done=href=>{const k=encodeURIComponent('qz:'+pre+href),
+v=(document.cookie.split('; ').find(c=>c.startsWith(k+'='))||'=').split('=')[1];return v.replace(/-/g,'').length;},
+P=fetch(idx).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/html')).catch(()=>null);
+function render(doc){if(!doc)return;const L=$('dlist');L.replaceChildren();let sub,sh,SD,ST;
+const fin=()=>{if(sh)sh.lastChild.textContent=SD+' / '+ST+' 문제';};
+doc.querySelectorAll('tr').forEach(tr=>{const th=tr.querySelector('th');if(!th)return;
+const m=th.textContent.trim().match(/^(.*)\s(\S+)$/)||[0,th.textContent.trim(),''];
+if(m[1]!==sub){fin();sub=m[1];SD=ST=0;sh=h('div','ds',m[1]);sh.append(h('span'));L.append(sh);}
+const row=h('div','rd'),pl=h('div','pl');let ok=1;
+tr.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href'),T=+a.querySelector('small').textContent.match(/\d+/)[0],
+D=Math.min(done(href),T),e=h('a'),bar=h('i');e.href=new URL(href,idx).href;bar.style.setProperty('--p',D/T);
+e.append(h('span','',a.firstChild.textContent.trim()),h('small','',D>=T?'✓':D+'/'+T),bar);
+if(D>=T)e.classList.add('done');else ok=0;
+if(e.href===here){e.classList.add('cur');e.setAttribute('aria-current','page');}
+SD+=D;ST+=T;pl.append(e);});
+if(ok)row.classList.add('done');row.append(h('span','rn',m[2]),pl);L.append(row);});fin();}
+$('menu').onclick=()=>{P.then(render).then(()=>{d.showModal();const c=d.querySelector('.cur');
+if(c)c.scrollIntoView({block:'center'});});};
+$('dx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close();};})();
+</script></body></html>

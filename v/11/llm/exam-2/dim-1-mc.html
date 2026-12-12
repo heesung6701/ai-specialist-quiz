@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM 2회차 차원 · 4지선다</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+
+.menu{float:left;margin:0 10px 0 0;padding:7px;line-height:0;border-radius:10px}
+.menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#drawer{margin:0;inset:0 auto 0 0;width:min(340px,90vw);height:100%;max-height:none;padding:0;border:0;
+border-right:1px solid var(--line);background:var(--bg);color:var(--fg);box-shadow:8px 0 32px #0003}
+#drawer[open]{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
+#drawer::backdrop{background:#0005}
+#drawer .in{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
+.dh span{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.dh button{border:0;background:none;padding:2px 8px;font-size:1.1rem;color:var(--mut)}
+.dtop{display:flex;gap:18px;padding:4px 18px 14px;border-bottom:1px solid var(--line)}
+.dtop a{padding:2px 0;border-bottom:2px solid var(--line);color:var(--fg);font-size:.92rem;font-weight:600;text-decoration:none}
+.dtop a:hover{border-color:var(--acc)}
+#dlist{flex:1;overflow-y:auto;padding:0 18px 28px}
+.ds{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding-bottom:6px;
+border-bottom:1px solid var(--fg);font-size:1.02rem;font-weight:800}
+.ds span{font-size:.78rem;font-weight:400;color:var(--mut)}
+.rd{display:grid;grid-template-columns:40px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rn{padding-top:4px;font-size:.85rem;font-weight:700}.rd.done .rn{color:var(--ok)}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.pl a{position:relative;display:flex;justify-content:space-between;gap:6px;padding:4px 6px 9px;border-radius:4px;
+font-size:.8rem;color:var(--fg);text-decoration:none}.pl a:hover{background:var(--card)}
+.pl a small{color:var(--mut);font-size:.72rem}.pl a.done small{color:var(--ok);font-weight:700}
+.pl i{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;
+background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p)*100%) 100% no-repeat,var(--line)}
+.pl a.done i{background:var(--ok)}
+.pl a.cur{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700}
+.pl a.cur small{color:inherit}
+.dh button:focus-visible,.dtop a:focus-visible,.pl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.prog{height:3px;margin:8px 0 0;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:calc(var(--r,0)*100%);background:var(--ok);transition:width .3s ease}
+h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin:36px 0 4px}
+.q{padding:18px 20px;margin:14px 0;border-radius:14px;box-shadow:0 1px 2px #0000000a;transition:border-color .2s,box-shadow .2s}
+.q h3{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:999px;background:var(--code);letter-spacing:.01em}
+.q.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--okbg)}.q.wrong{border-color:var(--no);box-shadow:0 0 0 3px var(--nobg)}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+.opt{min-width:0;align-items:center;padding:11px 14px;border-radius:10px;transition:border-color .15s,background .15s,transform .1s}
+.opt.code-opt{align-items:flex-start}
+.opt b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--code);font-size:.85rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.opt:active:not(:disabled){transform:scale(.995)}
+.opt.ok b{background:var(--ok);color:#fff}.opt.no b{background:var(--no);color:#fff}
+.opt:disabled:not(.ok):not(.no){opacity:.55}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+button:focus-visible,.mine:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.answer{padding:12px 14px;border-radius:0 8px 8px 0;animation:rise .2s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-4px)}}
+#reset,.reveal{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grade button{margin-left:8px}
+@media (prefers-reduced-motion:reduce){.answer{animation:none}.prog i,.q,.opt{transition:none}}
+</style></head><body><main>
+<header><button class="menu" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>퀴즈 목록</span>
+<button id="dx" aria-label="닫기">✕</button></div>
+<div class="dtop"><a href="../../index.html">홈</a><a href="../../cheatsheet/">치트시트</a></div>
+<div id="dlist"></div></div></dialog><h1>LLM 2회차 시험 대비 · 차원 · 4지선다</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="dim-1-mc.html" class="cur">차원 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
+<div class="prog"><i id="prog"></i></div>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>7</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">입력 shape와 설정이 주어진다. 코드의 (?) 줄에서 Tensor의 shape를 고른다. 축 의미는 문제에 적혀 있다. 출처: slides1 p.13–74, slides2 p.3–91</p>
+<h2>출제 포인트 1-1 · 주요 layer의 의미와 동작</h2><section class="q" id="D1"><h3>D1 · 차원 · Multi-head로 나눈 Query</h3><p><code>x</code>는 <code>(2, 8, 768)</code> = (Batch 크기, Token 수, Embedding 차원)이고 head는 12개라 head 차원은 768 ÷ 12 = 64다. <code>W_q</code>를 거친 <code>queries</code>는 <code>(2, 8, 768)</code>이다.</p><pre><code>queries = self.W_q(x)                          # (2, 8, 768)
+queries = queries.view(2, 8, 12, 64)           # (2, 8, 12, 64)
+queries = queries.transpose(1, 2)              # (?)</code></pre><p>(?) 줄 <code>queries</code>의 shape는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(2, 8, 12, 64)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(2, 12, 64, 8)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(2, 8, 768)</code></span></button><button class="opt" data-ok="1"><b>④</b><span><code>(2, 12, 8, 64)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p><code>transpose(1, 2)</code>가 Token 축(8)과 head 축(12)을 바꿔 head마다 따로 Attention을 계산할 수 있게 한다: (2, 12, 8, 64).</p><p class="src">근거: Chapter_3 Attention</p></div></section><section class="q" id="D2"><h3>D2 · 차원 · head별 Attention Score</h3><p><code>queries</code>, <code>keys</code>는 둘 다 <code>(2, 12, 8, 64)</code> = (Batch 크기, head 수, Token 수, head 차원)이다.</p><pre><code>attn_scores = queries @ keys.transpose(2, 3)   # (?)</code></pre><p>(?) 줄 <code>attn_scores</code>의 shape는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(2, 12, 64, 64)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(2, 8, 8)</code></span></button><button class="opt" data-ok="1"><b>③</b><span><code>(2, 12, 8, 8)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(2, 12, 8, 64)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>keys의 마지막 두 축(Token, head 차원)을 뒤집어 (2, 12, 64, 8)로 만들어 곱하면 head마다 Token×Token 크기의 점수가 나온다: (2, 12, 8, 8).</p><p class="src">근거: Chapter_3 Attention</p></div></section><section class="q" id="D3"><h3>D3 · 차원 · head별 Context Vector</h3><p><code>attn_weights</code>는 <code>(2, 12, 8, 8)</code>, <code>values</code>는 <code>(2, 12, 8, 64)</code> = (Batch 크기, head 수, Token 수, head 차원)이다.</p><pre><code>context = attn_weights @ values   # (?)</code></pre><p>(?) 줄 <code>context</code>의 shape는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(2, 12, 8, 8)</code></span></button><button class="opt" data-ok="1"><b>②</b><span><code>(2, 12, 8, 64)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(2, 8, 12, 64)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(2, 12, 64, 64)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>(8×8) @ (8×64)에서 가운데 8이 사라지고 Token 수와 head 차원이 남는다: (2, 12, 8, 64). Token마다 Value를 가중합한 값이다.</p><p class="src">근거: Chapter_3 Attention</p></div></section><h2>출제 포인트 1-2 · 입력부터 출력까지 Tensor 흐름</h2><section class="q" id="D4"><h3>D4 · 차원 · FeedForward 중간 크기</h3><p><code>x</code>는 <code>(2, 8, 768)</code> = (Batch 크기, Token 수, Embedding 차원)이다. FeedForward는 <code>nn.Linear(768, 4 * 768)</code>, GELU, <code>nn.Linear(4 * 768, 768)</code> 순서다.</p><pre><code>h = self.fc1(x)    # (?)
+h = self.gelu(h)
+y = self.fc2(h)    # (2, 8, 768)</code></pre><p>(?) 줄 <code>h</code>의 shape는?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span><code>(2, 8, 3072)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(2, 8, 768)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(2, 8, 192)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(2, 3072, 768)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>Linear는 마지막 축만 바꾼다. 768이 4배인 3072로 늘어나고, <code>fc2</code>가 다시 768로 줄인다.</p><p class="src">근거: Chapter_4 GPT</p></div></section><section class="q" id="D5"><h3>D5 · 차원 · 다음 Token 한 개 고르기</h3><p><code>logits</code>는 <code>(3, 6, 1000)</code> = (Batch 크기, Token 수, 어휘 크기)다. 생성할 때는 각 문장의 마지막 위치 점수만 보고 가장 큰 Token id를 하나 고른다.</p><pre><code>last = logits[:, -1, :]                         # (3, 1000)
+next_id = torch.argmax(last, dim=-1)            # (3,)
+ids = torch.cat([ids, next_id.unsqueeze(1)], dim=1)   # `ids`는 (3, 6)에서 시작</code></pre><p>마지막 줄 실행 뒤 <code>ids</code>의 shape는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(3, 6)</code></span></button><button class="opt" data-ok="1"><b>②</b><span><code>(3, 7)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(3, 1000)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(4, 6)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p><code>unsqueeze(1)</code>이 (3,)을 (3, 1)로 만들어 Token 축에 한 칸 이어 붙인다. 문장이 한 Token 길어져 (3, 7)이 된다.</p><p class="src">근거: Chapter_4 GPT</p></div></section><h2>출제 포인트 1-3 · 무엇을 학습하고, 학습에 필요한 작업</h2><section class="q" id="D6"><h3>D6 · 차원 · 손실 계산 전 평탄화</h3><p><code>logits</code>는 <code>(4, 7, 1000)</code> = (Batch 크기, Token 수, 어휘 크기), <code>targets</code>는 <code>(4, 7)</code>이다. <code>F.cross_entropy</code>는 <code>(N, 어휘 크기)</code>와 <code>(N,)</code>을 받는다.</p><pre><code>logits_flat = logits.flatten(0, 1)   # (?)
+targets_flat = targets.flatten()     # (28,)
+loss = F.cross_entropy(logits_flat, targets_flat)</code></pre><p>(?) 줄 <code>logits_flat</code>의 shape는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(4, 7000)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(28,)</code></span></button><button class="opt" data-ok="1"><b>③</b><span><code>(28, 1000)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(4, 7, 1000)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p><code>flatten(0, 1)</code>은 Batch 축과 Token 축을 합쳐 4×7 = 28개의 위치로 만든다. 어휘 축은 그대로 남아 (28, 1000)이다.</p><p class="src">근거: Chapter_5 Pretraining</p></div></section><h2>출제 포인트 2 · 의도에 맞는 데이터 구성</h2><section class="q" id="D7"><h3>D7 · 차원 · Token과 위치 Embedding 더하기</h3><p><code>input_ids</code>는 <code>(4, 10)</code> = (Batch 크기, Token 수)다. Token Embedding은 <code>nn.Embedding(50257, 768)</code>, 위치 Embedding은 <code>nn.Embedding(10, 768)</code>이고 <code>pos</code>는 <code>torch.arange(10)</code>이다.</p><pre><code>tok = self.tok_emb(input_ids)   # (4, 10, 768)
+pos = self.pos_emb(pos)         # (10, 768)
+x = tok + pos                   # (?)</code></pre><p>(?) 줄 <code>x</code>의 shape는?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span><code>(4, 10, 768)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(10, 768)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(4, 10, 10, 768)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(4, 768)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>(10, 768)이 Batch 축으로 브로드캐스트되어 모든 문장에 같은 위치 Embedding이 더해진다. 결과 shape는 (4, 10, 768)로 변하지 않는다.</p><p class="src">근거: Chapter_2 Dataset</p></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+document.getElementById('prog').style.setProperty('--r',(r+w)/qs.length);
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+
+(()=>{const $=i=>document.getElementById(i),d=$('drawer'),idx=new URL('../../index.html',location.href),
+pre=(idx.pathname.match(/\/v\/\d+\//)||['/'])[0].slice(1),here=location.href.split(/[?#]/)[0],
+h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;},
+done=href=>{const k=encodeURIComponent('qz:'+pre+href),
+v=(document.cookie.split('; ').find(c=>c.startsWith(k+'='))||'=').split('=')[1];return v.replace(/-/g,'').length;},
+P=fetch(idx).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/html')).catch(()=>null);
+function render(doc){if(!doc)return;const L=$('dlist');L.replaceChildren();let sub,sh,SD,ST;
+const fin=()=>{if(sh)sh.lastChild.textContent=SD+' / '+ST+' 문제';};
+doc.querySelectorAll('tr').forEach(tr=>{const th=tr.querySelector('th');if(!th)return;
+const m=th.textContent.trim().match(/^(.*)\s(\S+)$/)||[0,th.textContent.trim(),''];
+if(m[1]!==sub){fin();sub=m[1];SD=ST=0;sh=h('div','ds',m[1]);sh.append(h('span'));L.append(sh);}
+const row=h('div','rd'),pl=h('div','pl');let ok=1;
+tr.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href'),T=+a.querySelector('small').textContent.match(/\d+/)[0],
+D=Math.min(done(href),T),e=h('a'),bar=h('i');e.href=new URL(href,idx).href;bar.style.setProperty('--p',D/T);
+e.append(h('span','',a.firstChild.textContent.trim()),h('small','',D>=T?'✓':D+'/'+T),bar);
+if(D>=T)e.classList.add('done');else ok=0;
+if(e.href===here){e.classList.add('cur');e.setAttribute('aria-current','page');}
+SD+=D;ST+=T;pl.append(e);});
+if(ok)row.classList.add('done');row.append(h('span','rn',m[2]),pl);L.append(row);});fin();}
+$('menu').onclick=()=>{P.then(render).then(()=>{d.showModal();const c=d.querySelector('.cur');
+if(c)c.scrollIntoView({block:'center'});});};
+$('dx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close();};})();
+</script></body></html>
