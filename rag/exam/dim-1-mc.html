@@ -47,7 +47,7 @@ a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
 </style></head><body><main>
 <header><h1>RAG 시험 대비 · 차원 · 4지선다</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="dim-1-mc.html" class="cur">차원 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
 <div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>7</b></span>
-<span id="res" hidden><b style="color:var(--ok)">✓ resolved</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
 <label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
 <p class="note">입력 shape와 설정이 주어진다. 코드의 (?) 줄에서 Tensor의 shape를 고른다. 축 의미는 문제에 적혀 있다. 출처: session3 Advanced RAG, session4 Agentic RAG, Graph RAG, NL2SQL·MCP, RAG Tutorial 슬라이드</p>
 <h2>출제 포인트 1-1 · RAG 구성 요소와 흐름</h2><section class="q" id="D1"><h3>D1 · 차원 · 질문 Embedding</h3><p>Embedding 모델 <code>text-embedding-3-small</code>은 문자열 하나를 1536차원 Vector로 바꾼다. 이를 NumPy 배열로 받아 질문 하나를 Embedding한다.</p><pre><code>q = np.array(embed_text(&quot;RAG가 뭐야?&quot;))   # 문자열 1개

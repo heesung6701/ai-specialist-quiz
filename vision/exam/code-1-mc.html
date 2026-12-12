@@ -47,7 +47,7 @@ a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
 </style></head><body><main>
 <header><h1>Vision 시험 대비 · 코드 빈칸 1단계 · 4지선다</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="dim-1-mc.html" class="">차원 · 4지선다</a><a href="code-1-mc.html" class="cur">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
 <div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>18</b></span>
-<span id="res" hidden><b style="color:var(--ok)">✓ resolved</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
 <label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
 <p class="note">시험처럼 코드의 일부가 비어 있는 문제다. '작성 필요' 자리에 들어갈 코드를 고른다. 출처: 01_Intro p.17, 02_DNN_CNN p.11–40, 03_Attention p.10–19, 04_Applications p.6–9, 29, 65, 81</p>
 <h2>출제 포인트 1-1 · 주요 layer의 의미와 구성</h2><section class="q" id="C1"><h3>C1 · 4지선다 · CNN 분류기의 FC 입력</h3><p>CIFAR-10(32×32 RGB, 10클래스) 분류용 작은 CNN. 입력은 <code>(B, 3, 32, 32)</code> = (Batch 크기, Channel, 높이, 너비)다. <code>self.features</code>로 특징을 뽑은 뒤 <code>torch.flatten</code>으로 펼쳐 <code>self.fc</code>로 분류한다.</p><pre><code>class SmallCNN(nn.Module):

@@ -47,7 +47,7 @@ a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
 </style></head><body><main>
 <header><h1>LLM 4회차 시험 대비 · 코드 빈칸 2단계 · 작성</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="cur">코드 빈칸 2단계 · 작성</a></nav>
 <div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>7</b></span>
-<span id="res" hidden><b style="color:var(--ok)">✓ resolved</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
 <label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
 <p class="note">1단계와 같은 빈칸을 직접 쓴다. 정답과 같은 동작이면 다른 표기도 맞다. 출처: slides1 p.13–74, slides2 p.3–91</p>
 <h2>출제 포인트 1-1 · 주요 layer의 의미와 동작</h2><section class="q" id="C1"><h3>C1 · 작성 · Dropout 직접 구현</h3><p>학습 모드의 Dropout을 직접 만든다. 각 값을 확률 <code>p</code>로 0으로 만들고(남길 확률은 <code>1 − p</code>), 평균 출력 크기가 유지되도록 살아남은 값을 보정한다.</p><pre><code>def my_dropout(x, p):
