@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vision 4회차 코드 빈칸 2단계 · 작성</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+</style></head><body><main>
+<header><h1>Vision 4회차 시험 대비 · 코드 빈칸 2단계 · 작성</h1><nav><a href="theory-1-mc.html" class="">이론 1단계 · 4지선다</a><a href="theory-2-short.html" class="">이론 2단계 · 주관식</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="cur">코드 빈칸 2단계 · 작성</a></nav>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>8</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">1단계와 같은 빈칸을 직접 쓴다. 정답과 같은 동작이면 다른 표기도 맞다. 출처: 01_Intro p.17, 02_DNN_CNN p.11–40, 03_Attention p.10–19, 04_Applications p.6–9, 29, 65, 81</p>
+<h2>출제 포인트 1-1 · 주요 layer의 의미와 구성</h2><section class="q" id="C1"><h3>C1 · 작성 · BatchNorm 직접 구현</h3><p>학습 모드 <code>nn.BatchNorm2d</code>(γ = 1, β = 0)를 직접 만든다. <code>x</code>는 <code>(B, C, H, W)</code> = (Batch 크기, Channel, 높이, 너비)이고 <strong>Channel마다</strong> Batch·높이·너비 전체에서 평균과 분산(모분산, <code>unbiased=False</code>)을 구해 정규화한다.</p><pre><code>def my_bn(x, eps=1e-5):
+    <span class="blank">### 작성 필요 (3줄) ###</span>
+    return out</code></pre><textarea class='mine' rows='4' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>mean = x.mean(dim=(0, 2, 3), keepdim=True)
+var = x.var(dim=(0, 2, 3), keepdim=True, unbiased=False)
+out = (x - mean) / torch.sqrt(var + eps)</code></pre></div><p>Channel 축(<code>dim=1</code>)만 남기고 <code>(0, 2, 3)</code>을 줄인다. <code>(1, 2, 3)</code>은 샘플마다 정규화(LayerNorm 방식)다. 분산에는 <code>sqrt</code>를 해야 표준편차이고, <code>var()</code> 기본은 표본 분산(n−1)이다.</p><p class="src">근거: 04_Unet</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C2"><h3>C2 · 작성 · 합성곱 출력 크기</h3><p>합성곱의 출력 한 변을 계산한다. 입력 한 변 <code>n</code>, kernel <code>k</code>, stride <code>s</code>, padding <code>p</code>, dilation <code>d</code>(기본 1, kernel 칸 사이 간격)다. 소수점은 버린다(<code>//</code>).</p><pre><code>def conv_out(n, k, s, p, d=1):
+    <span class="blank">### 작성 필요 ###</span></code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>return (n + 2 * p - d * (k - 1) - 1) // s + 1</code></pre></div><p>일반식은 $\lfloor(n + 2p - d(k-1) - 1)/s\rfloor + 1$이다. dilation을 무시하면 <code>d=2</code>에서 틀리고, <code>/</code>는 정수가 아닌 값이 나오며, padding은 양쪽에 붙으므로 <code>2p</code>다.</p><p class="src">근거: 02_DNN_CNN.pdf p.20</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>출제 포인트 1-2 · 모델의 결과와 정답을 학습으로 연결</h2><section class="q" id="C3"><h3>C3 · 작성 · Softmax-CE의 gradient</h3><p>softmax + cross entropy(평균)의 logit gradient를 직접 구한다. <code>logits</code> <code>(N, C)</code> = (샘플 수, Class 수), <code>y</code> <code>(N,)</code> = 정답 Class 번호다. 확률 <code>p</code>에서 정답 칸을 1만큼 뺀 뒤 샘플 수로 나눈다.</p><pre><code>def ce_grad(logits, y):
+    <span class="blank">### 작성 필요 (3줄) ###</span></code></pre><textarea class='mine' rows='4' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>p = torch.softmax(logits, dim=1)
+p[torch.arange(len(y)), y] -= 1
+return p / len(y)</code></pre></div><p><code>p − one-hot</code>에서 정답 칸만 <code>p − 1</code>이다. 손실이 샘플 평균이라 <code>N</code>으로 나눠야 한다. softmax는 Class 축(<code>dim=1</code>)이다.</p><p class="src">근거: 02_DNN_CNN.pdf p.8, 02_DNN_CNN.pdf p.10</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C4"><h3>C4 · 작성 · Momentum SGD 한 step</h3><p>momentum SGD의 한 step을 in-place로 구현한다. 속도 <code>v</code>를 <code>mu</code>배로 줄이고 gradient <code>g</code>를 더한 뒤(<code>v = mu·v + g</code>), 가중치를 <code>lr·v</code>만큼 <strong>빼서</strong> 갱신한다. <code>w</code>, <code>g</code>, <code>v</code>는 같은 모양 Tensor다.</p><pre><code>def sgd_momentum(w, g, v, lr, mu):
+    <span class="blank">### 작성 필요 (2줄) ###</span></code></pre><textarea class='mine' rows='3' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>v.mul_(mu).add_(g)
+w.sub_(lr * v)</code></pre></div><p><code>v = mu·v + g</code>로 과거 gradient를 누적하고 <code>w −= lr·v</code>로 이동한다. <code>mu</code>를 곱하지 않으면 momentum이 아니고, <code>+=</code>면 gradient 반대 방향이 아닌 같은 방향으로 이동한다.</p><p class="src">근거: 강의 슬라이드·노트북에 직접 없음 (일반 지식·계산 문제)</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C5"><h3>C5 · 작성 · Gaussian heatmap 정답</h3><p>CenterNet 식 정답 heatmap. <code>(H, W)</code>(높이, 너비, <strong>H ≠ W</strong> 가능) 격자에서 물체 중심 <code>(cx, cy)</code>(x = 열, y = 행)를 중심으로 하는 2D Gaussian $\exp(-((x-cx)^2 + (y-cy)^2) / (2\sigma^2))$를 만든다.</p><pre><code>def gaussian_heatmap(H, W, cx, cy, sigma):
+    <span class="blank">### 작성 필요 (2줄) ###</span></code></pre><textarea class='mine' rows='3' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>ys, xs = torch.meshgrid(torch.arange(H), torch.arange(W), indexing=&#x27;ij&#x27;)
+return torch.exp(-((xs - cx) ** 2 + (ys - cy) ** 2) / (2 * sigma ** 2))</code></pre></div><p><code>indexing='ij'</code>면 첫 반환값이 행 좌표(y), 둘째가 열 좌표(x)다. 순서를 바꾸면 H ≠ W에서 좌표가 뒤집힌다. 지수에는 −와 <code>2σ²</code>(σ의 제곱)가 필요하다.</p><p class="src">근거: 04_Applications.pdf p.23</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>출제 포인트 2 · 의도에 맞는 데이터 구성</h2><section class="q" id="C6"><h3>C6 · 작성 · 박스 라벨 정규화</h3><p>검출 라벨 변환. 이미지 크기 <code>W×H</code>(가로, 세로) 픽셀 좌표의 박스 <code>(x1, y1, x2, y2)</code>를 0–1로 정규화한 <code>(cx, cy, w, h)</code> = (중심 x, 중심 y, 너비, 높이)로 바꾼다. x 방향 값은 <code>W</code>로, y 방향 값은 <code>H</code>로 나눈다.</p><pre><code>def to_norm_cxcywh(box, W, H):
+    x1, y1, x2, y2 = box
+    <span class="blank">### 작성 필요 ###</span></code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>return ((x1 + x2) / 2 / W, (y1 + y2) / 2 / H, (x2 - x1) / W, (y2 - y1) / H)</code></pre></div><p>중심은 <code>(x1 + x2)/2</code>, 크기는 <code>x2 − x1</code>이고 x 방향은 <code>W</code>, y 방향은 <code>H</code>로 나눈다. 가로와 세로가 다른 이미지에서 <code>W</code>와 <code>H</code>를 바꾸면 틀린다. 크기를 정규화하지 않으면 0–1이 아니다.</p><p class="src">근거: 강의 슬라이드·노트북에 직접 없음 (일반 지식·계산 문제)</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C7"><h3>C7 · 작성 · Class 불균형 가중치</h3><p>Class별 샘플 수 <code>counts</code> <code>(C,)</code>(float)로 손실 가중치를 만든다. 적은 Class일수록 큰 값이 되도록 <code>전체 샘플 수 / (Class 수 × Class별 샘플 수)</code>를 계산해 <code>(C,)</code>로 돌려준다.</p><pre><code>def class_weights(counts):
+    <span class="blank">### 작성 필요 ###</span></code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>return counts.sum() / (len(counts) * counts)</code></pre></div><p><code>counts</code>로 나누므로 적은 Class의 weight가 크다. <code>counts / counts.sum()</code>은 비율 그 자체라 거꾸로이고, Class 수로 나누지 않으면 평균 weight가 1이 되지 않는다.</p><p class="src">근거: 강의 슬라이드·노트북에 직접 없음 (일반 지식·계산 문제)</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>출제 포인트 4 · 평가 Metric의 원리와 방법</h2><section class="q" id="C8"><h3>C8 · 작성 · Top-k 정확도</h3><p>top-k 정확도. <code>logits</code> <code>(N, C)</code> = (샘플 수, Class 수), <code>y</code> <code>(N,)</code> 정답 Class 번호다. 점수가 높은 상위 <code>k</code>개 Class 번호 <code>topk</code> <code>(N, k)</code> 안에 정답이 있으면 맞은 것으로 센다.</p><pre><code>def topk_acc(logits, y, k):
+    topk = logits.topk(k, dim=1).indices
+    <span class="blank">### 작성 필요 ###</span></code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>return (topk == y[:, None]).any(dim=1).float().mean().item()</code></pre></div><p><code>y[:, None]</code>로 <code>(N, 1)</code>을 만들어 <code>(N, k)</code>와 비교하고 한 행에서 하나라도 같으면(<code>any</code>) 맞다. <code>all</code>은 k개가 전부 정답이어야 해서 틀리고, <code>topk[:, 0]</code>은 top-1이다. <code>topk == y</code>는 <code>(N, k)</code>와 <code>(N,)</code>의 모양이 안 맞는다.</p><p class="src">근거: 02_DNN_CNN.pdf p.42</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;}
+function mark(q,ok){q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=q.querySelectorAll('.opt');os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1');}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1');}});
+document.getElementById('reset').onclick=()=>location.reload();
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+upd();
+</script></body></html>
