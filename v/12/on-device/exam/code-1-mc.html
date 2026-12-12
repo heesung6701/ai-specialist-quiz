@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>On-Device 코드 빈칸 1단계 · 4지선다</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+
+.menu{float:left;margin:0 10px 0 0;padding:7px;line-height:0;border-radius:10px}
+.menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#drawer{margin:0;inset:0 auto 0 0;width:min(340px,90vw);height:100%;max-height:none;padding:0;border:0;
+border-right:1px solid var(--line);background:var(--bg);color:var(--fg);box-shadow:8px 0 32px #0003}
+#drawer[open]{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
+#drawer::backdrop{background:#0005}
+#drawer .in{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
+.dh span{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.dh button{border:0;background:none;padding:2px 8px;font-size:1.1rem;color:var(--mut)}
+.dtop{display:flex;gap:18px;padding:4px 18px 14px;border-bottom:1px solid var(--line)}
+.dtop a{padding:2px 0;border-bottom:2px solid var(--line);color:var(--fg);font-size:.92rem;font-weight:600;text-decoration:none}
+.dtop a:hover{border-color:var(--acc)}
+#dlist{flex:1;overflow-y:auto;padding:0 18px 28px}
+.ds{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding-bottom:6px;
+border-bottom:1px solid var(--fg);font-size:1.02rem;font-weight:800}
+.ds span{font-size:.78rem;font-weight:400;color:var(--mut)}
+.rd{display:grid;grid-template-columns:40px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rn{padding-top:4px;font-size:.85rem;font-weight:700}.rd.done .rn{color:var(--ok)}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.pl a{position:relative;display:flex;justify-content:space-between;gap:6px;padding:4px 6px 9px;border-radius:4px;
+font-size:.8rem;color:var(--fg);text-decoration:none}.pl a:hover{background:var(--card)}
+.pl a small{color:var(--mut);font-size:.72rem}.pl a.done small{color:var(--ok);font-weight:700}
+.pl i{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;
+background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p)*100%) 100% no-repeat,var(--line)}
+.pl a.done i{background:var(--ok)}
+.pl a.cur{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700}
+.pl a.cur small{color:inherit}
+.dh button:focus-visible,.dtop a:focus-visible,.pl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.prog{height:3px;margin:8px 0 0;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:calc(var(--r,0)*100%);background:var(--ok);transition:width .3s ease}
+h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin:36px 0 4px}
+.q{padding:18px 20px;margin:14px 0;border-radius:14px;box-shadow:0 1px 2px #0000000a;transition:border-color .2s,box-shadow .2s}
+.q h3{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:999px;background:var(--code);letter-spacing:.01em}
+.q.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--okbg)}.q.wrong{border-color:var(--no);box-shadow:0 0 0 3px var(--nobg)}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+.opt{min-width:0;align-items:center;padding:11px 14px;border-radius:10px;transition:border-color .15s,background .15s,transform .1s}
+.opt.code-opt{align-items:flex-start}
+.opt b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--code);font-size:.85rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.opt:active:not(:disabled){transform:scale(.995)}
+.opt.ok b{background:var(--ok);color:#fff}.opt.no b{background:var(--no);color:#fff}
+.opt:disabled:not(.ok):not(.no){opacity:.55}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+button:focus-visible,.mine:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.answer{padding:12px 14px;border-radius:0 8px 8px 0;animation:rise .2s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-4px)}}
+#reset,.reveal{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grade button{margin-left:8px}
+@media (prefers-reduced-motion:reduce){.answer{animation:none}.prog i,.q,.opt{transition:none}}
+</style></head><body><main>
+<header><button class="menu" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>퀴즈 목록</span>
+<button id="dx" aria-label="닫기">✕</button></div>
+<div class="dtop"><a href="../../index.html">홈</a><a href="../../cheatsheet/">치트시트</a></div>
+<div id="dlist"></div></div></dialog><h1>On-Device 시험 대비 · 코드 빈칸 1단계 · 4지선다</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="code-1-mc.html" class="cur">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
+<div class="prog"><i id="prog"></i></div>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>35</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">시험처럼 코드의 일부가 비어 있는 문제다. '작성 필요' 자리에 들어갈 코드를 고른다. 출처: ODAI-1·2 슬라이드, 실습 1~5 노트북</p>
+<h2>ODAI-1 · 데이터 타입과 Linear Quantization</h2><section class="q" id="C1"><h3>C1 · 4지선다 · Quantized 값의 범위</h3><p><code>bitwidth</code>-bit signed integer의 (최솟값, 최댓값)을 돌려준다.</p><pre><code>def get_quantized_range(bitwidth):
+    <span class="blank">### 작성 필요 (2줄) ###</span>
+    return quantized_min, quantized_max</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>quantized_max = (1 &lt;&lt; bitwidth) - 1
+quantized_min = 0</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>quantized_max = (1 &lt;&lt; (bitwidth - 1)) - 1
+quantized_min = -(1 &lt;&lt; (bitwidth - 1))</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>quantized_max = 1 &lt;&lt; (bitwidth - 1)
+quantized_min = -(1 &lt;&lt; (bitwidth - 1))</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>quantized_max = (1 &lt;&lt; (bitwidth - 1)) - 1
+quantized_min = -quantized_max</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>signed N-bit 범위는 $[-2^{N-1}, 2^{N-1}-1]$이다.</p><p class="src">근거: 실습 1 Basic Quantization, ODAI-1 p.33</p></div></section><section class="q" id="C2"><h3>C2 · 4지선다 · Linear quantize</h3><p>$r=S(q-Z)$를 q에 대해 푼다. 마지막에 INT8 범위로 자른다.</p><pre><code>def linear_quantize(r, scale, zero_point):
+    q = <span class="blank">### 작성 필요 ###</span>
+    return q.clamp(-128, 127).to(torch.int8)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>torch.round(r / scale) + zero_point</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>torch.round(r * scale) + zero_point</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>torch.round(r / scale) - zero_point</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>torch.round((r + zero_point) / scale)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>$q = round(r/S) + Z$.</p><p class="src">근거: 실습 1 Basic Quantization, ODAI-1 p.31, ODAI-1 p.34</p></div></section><section class="q" id="C3"><h3>C3 · 4지선다 · Asymmetric scale과 zero point</h3><p>tensor의 min/max를 <code>[qmin, qmax]</code>에 맞춘다.</p><pre><code>def scale_zero_point(r, qmin=-128, qmax=127):
+    rmin, rmax = r.min().item(), r.max().item()
+    <span class="blank">### 작성 필요 (2줄) ###</span>
+    return scale, zero_point</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>scale = (rmax - rmin) / (qmax - qmin)
+zero_point = round(qmin - rmin / scale)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>scale = (qmax - qmin) / (rmax - rmin)
+zero_point = round(qmin - rmin / scale)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>scale = (rmax - rmin) / (qmax - qmin)
+zero_point = round(qmin + rmin / scale)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>scale = max(abs(rmax), abs(rmin)) / qmax
+zero_point = 0</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>$S=(r_{max}-r_{min})/(q_{max}-q_{min})$, $Z=round(q_{min}-r_{min}/S)$.</p><p class="src">근거: 실습 1 Basic Quantization, ODAI-1 p.33</p></div></section><section class="q" id="C4"><h3>C4 · 4지선다 · Symmetric weight scale</h3><p>Zero point를 0으로 두는 weight용 scale.</p><pre><code>def weight_scale(w, qmax=127):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>w.abs().max().item() / qmax</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>w.max().item() / qmax</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>(w.max() - w.min()).item() / qmax</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>qmax / w.abs().max().item()</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>음수 쪽이 더 클 수 있으므로 절댓값의 최댓값을 쓴다.</p><p class="src">근거: 실습 1 Basic Quantization, ODAI-1 p.37</p></div></section><section class="q" id="C5"><h3>C5 · 4지선다 · Per-channel scale</h3><p><code>w</code>의 모양은 (out_channels, in_features)다. output channel마다 symmetric scale을 구해 broadcasting할 수 있는 <code>(out, 1)</code>로 만든다.</p><pre><code>def per_channel_scale(w, qmax=127):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>w.abs().amax(dim=0, keepdim=True) / qmax</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>w.abs().max() / qmax</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>w.amax(dim=1, keepdim=True) / qmax</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>w.abs().amax(dim=1, keepdim=True) / qmax</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>channel 축(dim 0)을 남기고 나머지 축에서 절댓값 최댓값을 구한다.</p><p class="src">근거: 실습 1 Basic Quantization, ODAI-1 p.51, ODAI-1 p.52</p></div></section><section class="q" id="C6"><h3>C6 · 4지선다 · Bias quantization</h3><p>Bias는 INT32, zero point 0으로 양자화한다. 누산 결과와 scale이 같아야 한다.</p><pre><code>def quantize_bias(bias, weight_scale, input_scale):
+    bias_scale = <span class="blank">### 작성 필요 ###</span>
+    return torch.round(bias / bias_scale).to(torch.int32), bias_scale</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>weight_scale / input_scale</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>input_scale + weight_scale</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>weight_scale</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>input_scale * weight_scale</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>$q_W q_X$의 scale이 $S_W S_X$라서 bias도 같은 scale이어야 바로 더할 수 있다.</p><p class="src">근거: 실습 1 Basic Quantization</p></div></section><section class="q" id="C7"><h3>C7 · 4지선다 · Zero point를 bias에 미리 합치기</h3><p>Linear의 <code>qw</code>는 (out, in)이다. 입력 zero point 항을 추론 전에 INT32 bias <code>qb</code>에 합친다. $r=S(q-Z)$ 규약이다.</p><pre><code>def shift_bias(qb, qw, input_zero_point):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>qb + qw.sum(1).to(torch.int32) * input_zero_point</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>qb - qw.sum(0).to(torch.int32) * input_zero_point</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>qb - qw.sum(1).to(torch.int32) * input_zero_point</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>qb - input_zero_point</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>$q_W(q_X - Z_X) = q_Wq_X - Z_X\sum q_W$이고 합은 입력 축(dim 1)에서 한다.</p><p class="src">근거: 실습 1 Basic Quantization, ODAI-1 p.35</p></div></section><section class="q" id="C8"><h3>C8 · 4지선다 · Quantized linear의 출력</h3><p><code>acc</code>는 INT32 누산값(bias 포함)이다. 출력 scale과 zero point를 적용해 INT8 출력을 만든다.</p><pre><code>def requantize(acc, input_scale, weight_scale, output_scale, output_zero_point):
+    out = <span class="blank">### 작성 필요 ###</span>
+    return out.round().clamp(-128, 127).to(torch.int8)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>acc.float() * input_scale * weight_scale / output_scale + output_zero_point</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>acc.float() * output_scale / (input_scale * weight_scale) + output_zero_point</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>acc.float() * input_scale * weight_scale / output_scale - output_zero_point</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>acc.float() * input_scale * weight_scale + output_zero_point</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>$q_Y = \frac{S_WS_X}{S_Y}\cdot acc + Z_Y$.</p><p class="src">근거: 실습 1 Basic Quantization, ODAI-1 p.35</p></div></section><h2>ODAI-1 · Non-uniform, Codebook, PTQ, QAT</h2><section class="q" id="C9"><h3>C9 · 4지선다 · Conv–BatchNorm fusion</h3><p>BatchNorm을 bias 없는 Conv의 weight와 bias에 합친다.</p><pre><code>def fuse(conv, bn):
+    factor = bn.weight.data / torch.sqrt(bn.running_var + bn.eps)
+    conv.weight.data = conv.weight.data * factor.reshape(-1, 1, 1, 1)
+    conv.bias = nn.Parameter(<span class="blank">### 작성 필요 ###</span>)
+    return conv</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>-bn.running_mean * factor + bn.bias.data</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>bn.running_mean * factor + bn.bias.data</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>-bn.running_mean + bn.bias.data</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>bn.bias.data * factor - bn.running_mean</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>BN은 $\gamma(y-\mu)/\sqrt{\sigma^2+\epsilon}+\beta$다. 상수항은 $-\mu\cdot factor+\beta$.</p><p class="src">근거: 실습 1 Basic Quantization</p></div></section><section class="q" id="C10"><h3>C10 · 4지선다 · Codebook decode</h3><p><code>labels</code>는 각 위치의 cluster 번호(LongTensor), <code>centroids</code>는 대표값 1D tensor다. 원래 모양으로 복원한다.</p><pre><code>def decode(centroids, labels, shape):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>labels[centroids.long()].view(shape)</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>centroids[labels].view(shape)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>(labels * centroids.mean()).view(shape)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>centroids.view(-1, 1).expand(-1, labels.numel() // centroids.numel()).reshape(shape)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>index로 codebook을 조회한다.</p><p class="src">근거: 실습 1 Basic Quantization, ODAI-1 p.42</p></div></section><section class="q" id="C11"><h3>C11 · 4지선다 · Centroid 갱신</h3><p>Fine-tuning 뒤 각 cluster의 centroid를 소속 weight로 다시 정한다.</p><pre><code>def update_codebook(w, centroids, labels):
+    w = w.view(-1)
+    for k in range(centroids.numel()):
+        centroids[k] = <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>w[labels == k].mean()</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>w[k]</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>w[labels == k].sum()</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>w[labels == k].max()</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>k-means의 대표값은 소속 값의 평균이다.</p><p class="src">근거: 실습 1 Basic Quantization</p></div></section><section class="q" id="C12"><h3>C12 · 4지선다 · Straight-Through Estimator</h3><p>Forward 값은 <code>round(w)</code>이고 gradient는 1이 되게 한다.</p><pre><code>def ste_round(w):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>torch.round(w)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>torch.round(w).detach()</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>w.detach() + (torch.round(w) - w)</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>w + (torch.round(w) - w).detach()</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>detach한 차이를 더하면 값은 반올림이고 gradient는 w를 그대로 통과한다.</p><p class="src">근거: ODAI-1 p.58</p></div></section><h2>ODAI-1 · LLM Quantization 기법</h2><section class="q" id="C13"><h3>C13 · 4지선다 · SmoothQuant 변환</h3><p><code>X</code>는 (token, in), <code>W</code>는 (in, out)이다. $\alpha=0.5$로 input channel마다 scale을 구하고 <code>X @ W</code>를 보존한 채 옮긴다.</p><pre><code>def smooth(X, W):
+    s = torch.sqrt(X.abs().amax(0) / W.abs().amax(1))
+    <span class="blank">### 작성 필요 (2줄) ###</span>
+    return X_hat, W_hat</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>X_hat = X * s
+W_hat = W / s[:, None]</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>X_hat = X / s
+W_hat = W / s[:, None]</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>X_hat = X / s
+W_hat = s[:, None] * W</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>X_hat = X / s
+W_hat = W * s.mean()</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>$\hat X = X\,diag(s)^{-1}$, $\hat W = diag(s)W$.</p><p class="src">근거: ODAI-1 p.68</p></div></section><h2>실습 2 Advanced Quantization · AWQ</h2><section class="q" id="C14"><h3>C14 · 4지선다 · Salient channel 고르기</h3><p><code>importance</code>(channel별 1D tensor)에서 가장 큰 <code>k</code>개의 index를 구한다.</p><pre><code>def salient(importance, k):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>torch.topk(importance, k)[0]</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>torch.topk(importance, k)[1]</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>torch.topk(importance, k, largest=False)[1]</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>torch.argsort(importance)[:k]</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p><code>topk</code>는 (값, index)를 돌려준다. <code>argsort</code>는 기본이 오름차순이다.</p><p class="src">근거: 실습 2 노트북, 실습 2 p.9, 실습 2 p.10</p></div></section><section class="q" id="C15"><h3>C15 · 4지선다 · Salient channel 보호</h3><p><code>w</code>는 (out, in)이다. <code>idx</code>의 입력 channel을 <code>s</code>배 해 quantize한 뒤 되돌린다. <code>fq</code>는 fake quantize 함수다.</p><pre><code>def protect(w, idx, s, fq):
+    w[:, idx] *= s
+    w = fq(w)
+    <span class="blank">### 작성 필요 ###</span>
+    return w</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>w[:, idx] *= s</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>w[idx, :] /= s</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>w[:, idx] /= s</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>w /= s</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>곱한 channel(column)만 같은 값으로 나눈다.</p><p class="src">근거: 실습 2 노트북, 실습 2 p.10</p></div></section><h2>실습 2 Advanced Quantization · SmoothQuant</h2><section class="q" id="C16"><h3>C16 · 4지선다 · Per-channel weight fake quantization</h3><p><code>w</code>는 (out, in)이다. output channel마다 absmax symmetric scale을 쓴다.</p><pre><code>def fq_weight(w, n_bits=8):
+    scales = <span class="blank">### 작성 필요 ###</span>
+    scales = scales / (2 ** (n_bits - 1) - 1)
+    return (w / scales).round() * scales</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>w.abs().amax(dim=0, keepdim=True)</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>w.abs().amax(dim=1, keepdim=True)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>w.abs().amax()</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>w.amax(dim=1, keepdim=True)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>row(output channel)마다 절댓값의 최댓값을 쓴다.</p><p class="src">근거: 실습 2 노트북</p></div></section><section class="q" id="C17"><h3>C17 · 4지선다 · Smoothing factor</h3><p><code>act</code>는 channel별 activation 최댓값, <code>wmax</code>는 channel별 weight 최댓값이다.</p><pre><code>def smooth_scale(act, wmax, alpha):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>act.pow(alpha) / wmax.pow(1 - alpha)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>wmax.pow(alpha) / act.pow(1 - alpha)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>act.pow(alpha) * wmax.pow(1 - alpha)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>act.pow(1 - alpha) / wmax.pow(alpha)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>$s = \max|X|^{\alpha} / \max|W|^{1-\alpha}$.</p><p class="src">근거: 실습 2 노트북, 실습 2 p.18, 실습 2 p.19</p></div></section><section class="q" id="C18"><h3>C18 · 4지선다 · LayerNorm과 Linear의 smoothing</h3><p>출력이 바뀌지 않도록 <code>ln</code>의 출력은 <code>1/s</code>배, <code>fc</code>의 입력 weight는 <code>s</code>배가 되게 한다.</p><pre><code>def smooth(ln, fc, s):
+    with torch.no_grad():
+        <span class="blank">### 작성 필요 (3줄) ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>ln.weight.div_(s)
+fc.weight.mul_(s)</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>ln.weight.div_(s)
+ln.bias.div_(s)
+fc.weight.mul_(s)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>ln.weight.mul_(s)
+ln.bias.mul_(s)
+fc.weight.div_(s)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>ln.weight.div_(s)
+ln.bias.div_(s)
+fc.weight.mul_(s.view(-1, 1))</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>LayerNorm은 weight와 bias를 모두 나누고, <code>fc.weight</code>(out, in)는 column 방향으로 곱한다.</p><p class="src">근거: 실습 2 노트북, 실습 2 p.16, 실습 2 p.17</p></div></section><h2>실습 2 Advanced Quantization · Rotation 기반 Quantization</h2><section class="q" id="C19"><h3>C19 · 4지선다 · Rotation 적용</h3><p><code>W</code>는 <code>nn.Linear</code>의 (out, in) weight, <code>R</code>은 직교 행렬이다. residual stream을 <code>xR</code>로 바꿀 때, stream을 <strong>입력으로 받는</strong> layer와 stream에 <strong>쓰는</strong> layer를 고친다.</p><pre><code>def rotate(W, R, writes_stream):
+    <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>return R.T @ W if writes_stream else W @ R</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>return W @ R if writes_stream else R.T @ W</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>return R @ W if writes_stream else W @ R</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>return R.T @ W if writes_stream else W @ R.T</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p><code>o_proj</code>, <code>down_proj</code>는 $R^TW$, <code>q/k/v_proj</code>, <code>gate_proj</code>, <code>up_proj</code>는 $WR$.</p><p class="src">근거: 실습 2 노트북, 실습 2 p.22, 실습 2 p.23</p></div></section><section class="q" id="C20"><h3>C20 · 4지선다 · LayerNorm fusion의 bias</h3><p><code>linear(ln(x))</code>에서 <code>ln(x) = x * g + beta</code>로 볼 때 합친 weight와 bias를 구한다.</p><pre><code>def fuse(W, b, g, beta):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>W * g, b + beta</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>W * g, b + W @ beta</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>W * g, (b + beta) @ W.T</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>W + g, b + W @ beta</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>$W' = W\gamma$, $b' = b + W\beta$.</p><p class="src">근거: 실습 2 노트북, 실습 2 p.21</p></div></section><h2>ODAI-2 · Pruning과 Sparsity</h2><section class="q" id="C21"><h3>C21 · 4지선다 · Element-wise magnitude pruning</h3><p>절댓값이 작은 <code>k</code>개를 0으로 만든다.</p><pre><code>def prune(w, k):
+    threshold = w.abs().flatten().kthvalue(k).values
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>w * (w.abs() &gt; threshold)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>w * (w &gt; threshold)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>w * (w.abs() &lt; threshold)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>w[w.abs() &gt; threshold]</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>중요도는 절댓값이고 shape은 유지한다.</p><p class="src">근거: ODAI-2 p.13</p></div></section><section class="q" id="C22"><h3>C22 · 4지선다 · Row 단위 L2 pruning</h3><p>L2 norm이 가장 작은 row 하나를 0으로 만든다. <code>w</code>를 직접 고친다.</p><pre><code>def prune_row(w):
+    idx = <span class="blank">### 작성 필요 ###</span>
+    w[idx] = 0
+    return w</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>w.norm(dim=0).argmin()</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>w.sum(dim=1).argmin()</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>w.norm(dim=1).argmin()</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>w.norm(dim=1).argmax()</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>row마다 norm을 구해 가장 작은 것을 고른다. 합은 부호가 상쇄된다.</p><p class="src">근거: ODAI-2 p.13</p></div></section><section class="q" id="C23"><h3>C23 · 4지선다 · CSR 행렬-벡터 곱</h3><p><code>rp</code>는 row pointer, <code>col</code>은 column index, <code>val</code>은 nonzero 값이다.</p><pre><code>def spmv(rp, col, val, x):
+    y = torch.zeros(len(rp) - 1)
+    for i in range(len(rp) - 1):
+        for j in range(rp[i], rp[i + 1]):
+            <span class="blank">### 작성 필요 ###</span>
+    return y</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>y[i] += val[j] * x[j]</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>y[col[j]] += val[j] * x[i]</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>y[i] = val[j] * x[col[j]]</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>y[i] += val[j] * x[col[j]]</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>input은 column index로 찾아 읽고 row별로 누적한다.</p><p class="src">근거: ODAI-2 p.20</p></div></section><h2>ODAI-2 · LLM Pruning</h2><section class="q" id="C24"><h3>C24 · 4지선다 · Wanda score</h3><p><code>W</code>는 (out, in), <code>X</code>는 (samples, in)이다. 입력 channel별 L2 norm을 곱한다.</p><pre><code>def wanda_score(W, X):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>W.abs() * X.norm(dim=1)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>W * X.norm(dim=0)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>W.abs() * X.abs().amax()</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>W.abs() * X.norm(dim=0)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>$S_{ij}=|W_{ij}|\cdot\|X_j\|_2$. norm은 sample 축에서 구한다.</p><p class="src">근거: ODAI-2 p.38, ODAI-2 p.39</p></div></section><h2>ODAI-2 · Knowledge Distillation</h2><section class="q" id="C25"><h3>C25 · 4지선다 · Distillation loss</h3><p>Teacher 분포를 정답으로 하는 KL divergence에 temperature 보정을 한다.</p><pre><code>def kd_loss(s, t, T):
+    p_t = F.softmax(t / T, dim=-1)
+    log_p_s = F.log_softmax(s / T, dim=-1)
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>(log_p_s.exp() * (log_p_s - p_t.log())).sum(-1).mean() * T**2</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>(p_t * (p_t.log() - log_p_s)).sum(-1).mean() / T**2</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>-(p_t * log_p_s).sum(-1).mean() * T**2</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>(p_t * (p_t.log() - log_p_s)).sum(-1).mean() * T**2</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>$KL(p_t\|p_s)\cdot T^2$. 마지막 보기는 cross entropy라 teacher entropy만큼 값이 다르다.</p><p class="src">근거: ODAI-2 p.48</p></div></section><section class="q" id="C26"><h3>C26 · 4지선다 · KD 전체 loss</h3><p>KD loss(<code>kd</code>)와 정답 label loss를 합친다. <code>alpha</code>는 label loss의 비중이다.</p><pre><code>def total_loss(kd, s, labels, alpha):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>alpha * F.cross_entropy(F.softmax(s, -1), labels) + (1 - alpha) * kd</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>(1 - alpha) * F.cross_entropy(s, labels) + alpha * kd</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>alpha * F.cross_entropy(s, labels) + (1 - alpha) * kd</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>alpha * F.nll_loss(s, labels) + (1 - alpha) * kd</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p><code>cross_entropy</code>는 logit을 그대로 받는다.</p><p class="src">근거: ODAI-2 p.48</p></div></section><section class="q" id="C27"><h3>C27 · 4지선다 · Cosine hidden loss</h3><p>Student와 teacher의 hidden 표현 <code>(B, D)</code>가 같은 방향이 되게 한다.</p><pre><code>def hidden_loss(hs, ht):
+    loss_fn = nn.CosineEmbeddingLoss()
+    return loss_fn(hs, ht, target=<span class="blank">### 작성 필요 ###</span>)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>-torch.ones(hs.size(0))</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>torch.zeros(hs.size(0))</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>torch.ones(hs.size(0))</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>torch.ones(hs.size(1))</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>target 1이면 loss가 $1-\cos$이고 길이는 batch 크기다.</p><p class="src">근거: 실습 3 Knowledge Distillation</p></div></section><h2>ODAI-2 · Efficient LLM Inference</h2><section class="q" id="C28"><h3>C28 · 4지선다 · KV cache 크기</h3><p>GQA 모델의 KV cache 바이트 수를 구한다.</p><pre><code>def kv_bytes(B, L, n_q_heads, n_kv_heads, S, head_dim, dtype_bytes):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>2 * B * L * n_q_heads * S * head_dim * dtype_bytes</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>B * L * n_kv_heads * S * head_dim * dtype_bytes</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>2 * B * L * n_kv_heads * S * head_dim * dtype_bytes</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>2 * B * L * n_kv_heads * S * S * dtype_bytes</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>K와 V 두 개이고 GQA에서는 KV head 수를 쓴다.</p><p class="src">근거: 실습 4 KV Cache Pruning</p></div></section><section class="q" id="C29"><h3>C29 · 4지선다 · H2O score</h3><p><code>attn</code>은 <code>(B, H, Q, K)</code>다. 누적 attention으로 점수를 매기고 최근 <code>recent</code>개는 반드시 남긴다.</p><pre><code>def h2o_score(attn, recent):
+    scores = <span class="blank">### 작성 필요 ###</span>
+    scores[..., -recent:] = float(&#x27;inf&#x27;)
+    return scores</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>attn.sum(dim=-1)</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>attn.sum(dim=-2)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>attn[:, :, -1, :].clone()</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>attn.sum(dim=1)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>Query 축을 합쳐 key token별 누적 점수를 만든다.</p><p class="src">근거: 실습 4 KV Cache Pruning, ODAI-2 p.61</p></div></section><section class="q" id="C30"><h3>C30 · 4지선다 · 남길 KV 고르기</h3><p>점수 상위 <code>budget</code>개를 <strong>원래 순서대로</strong> 남긴다. <code>keys</code>는 <code>(B, H, K, D)</code>다.</p><pre><code>def prune_keys(keys, scores, budget):
+    keep = <span class="blank">### 작성 필요 ###</span>
+    idx = keep.unsqueeze(-1).expand(-1, -1, -1, keys.shape[-1])
+    return keys.gather(2, idx)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>scores.topk(budget, dim=-1).indices</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>scores.argsort(dim=-1)[..., :budget]</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>scores.topk(budget, dim=-1).values.long()</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>scores.topk(budget, dim=-1).indices.sort(-1).values</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>topk는 점수 순이므로 index를 다시 정렬해야 위치 순서가 유지된다.</p><p class="src">근거: 실습 4 KV Cache Pruning</p></div></section><section class="q" id="C31"><h3>C31 · 4지선다 · SnapKV score</h3><p><code>attn</code>은 <code>(B, H, Q, K)</code>다. 마지막 <code>w</code>개 query의 attention만 합산한다.</p><pre><code>def snap_score(attn, w):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>attn[:, :, :w, :].sum(dim=2)</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>attn[:, :, -w:, :].sum(dim=2)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>attn[:, :, :, -w:].sum(dim=3)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>attn.sum(dim=2)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>observation window는 마지막 query들이고, 결과는 key token별 점수다.</p><p class="src">근거: 실습 4 KV Cache Pruning, ODAI-2 p.62</p></div></section><section class="q" id="C32"><h3>C32 · 4지선다 · Draft 검증 입력</h3><p><code>x</code>는 마지막으로 확정된 token <code>(1, 1)</code>, <code>drafted</code>는 <code>(1, γ)</code>다. Target을 한 번 호출할 입력을 만든다.</p><pre><code>def verify_ids(x, drafted):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>torch.cat([drafted, x], dim=-1)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>drafted</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>torch.cat([x, drafted], dim=-1)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>torch.cat([x, drafted], dim=0)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>γ+1개 위치의 예측을 한 번에 얻는다.</p><p class="src">근거: 실습 5 Speculative Decoding</p></div></section><section class="q" id="C33"><h3>C33 · 4지선다 · Accept / Reject</h3><p><code>drafted</code>는 <code>(1, γ)</code>, <code>preds</code>는 길이 γ+1이다. 맞은 개수 <code>n</code>을 센 뒤 확정 token을 만든다.</p><pre><code>def accept(drafted, preds):
+    n = 0
+    while n &lt; drafted.size(1) and drafted[0, n] == preds[n]:
+        n += 1
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>drafted[:, :n]</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>torch.cat([drafted[:, :n + 1], preds[n].view(1, 1)], dim=1)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>torch.cat([drafted[:, :n], preds[n:].view(1, -1)], dim=1)</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>torch.cat([drafted[:, :n], preds[n].view(1, 1)], dim=1)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>맞은 draft 뒤에 target 예측 하나를 붙인다. 전부 맞으면 추가 token이 된다.</p><p class="src">근거: 실습 5 Speculative Decoding, ODAI-2 p.67</p></div></section><section class="q" id="C34"><h3>C34 · 4지선다 · Tree에서 가장 긴 branch</h3><p><code>matches</code>는 <code>(branch 수, 깊이)</code>의 0/1 tensor다. 각 branch에서 처음부터 연속으로 맞은 길이를 구한다.</p><pre><code>def accept_lengths(matches):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>matches.sum(dim=1)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>torch.cumsum(matches, dim=1).amax(dim=1)</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>torch.cumprod(matches, dim=1).sum(dim=1)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>torch.cumprod(matches, dim=0).sum(dim=0)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>cumprod는 첫 0 이후를 모두 0으로 만든다.</p><p class="src">근거: 실습 5 Speculative Decoding</p></div></section><h2>ODAI-2 · HW-aware Optimization</h2><section class="q" id="C35"><h3>C35 · 4지선다 · Tiled softmax의 합치기</h3><p>두 tile의 (max, 지수합) <code>(m1, l1)</code>, <code>(m2, l2)</code>를 합친다. 각 $l=\sum e^{x-m}$이다.</p><pre><code>def merge(m1, l1, m2, l2):
+    m = torch.maximum(m1, m2)
+    l = <span class="blank">### 작성 필요 ###</span>
+    return m, l</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>l1 + l2</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>torch.exp(m1 - m) * l1 + torch.exp(m2 - m) * l2</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>torch.exp(m - m1) * l1 + torch.exp(m - m2) * l2</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>torch.maximum(l1, l2)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>tile별 합을 새 최댓값 기준으로 다시 맞춘 뒤 더한다.</p><p class="src">근거: ODAI-2 p.80</p></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+document.getElementById('prog').style.setProperty('--r',(r+w)/qs.length);
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+
+(()=>{const $=i=>document.getElementById(i),d=$('drawer'),idx=new URL('../../index.html',location.href),
+pre=(idx.pathname.match(/\/v\/\d+\//)||['/'])[0].slice(1),here=location.href.split(/[?#]/)[0],
+h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;},
+done=href=>{const k=encodeURIComponent('qz:'+pre+href),
+v=(document.cookie.split('; ').find(c=>c.startsWith(k+'='))||'=').split('=')[1];return v.replace(/-/g,'').length;},
+P=fetch(idx).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/html')).catch(()=>null);
+function render(doc){if(!doc)return;const L=$('dlist');L.replaceChildren();let sub,sh,SD,ST;
+const fin=()=>{if(sh)sh.lastChild.textContent=SD+' / '+ST+' 문제';};
+doc.querySelectorAll('tr').forEach(tr=>{const th=tr.querySelector('th');if(!th)return;
+const m=th.textContent.trim().match(/^(.*)\s(\S+)$/)||[0,th.textContent.trim(),''];
+if(m[1]!==sub){fin();sub=m[1];SD=ST=0;sh=h('div','ds',m[1]);sh.append(h('span'));L.append(sh);}
+const row=h('div','rd'),pl=h('div','pl');let ok=1;
+tr.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href'),T=+a.querySelector('small').textContent.match(/\d+/)[0],
+D=Math.min(done(href),T),e=h('a'),bar=h('i');e.href=new URL(href,idx).href;bar.style.setProperty('--p',D/T);
+e.append(h('span','',a.firstChild.textContent.trim()),h('small','',D>=T?'✓':D+'/'+T),bar);
+if(D>=T)e.classList.add('done');else ok=0;
+if(e.href===here){e.classList.add('cur');e.setAttribute('aria-current','page');}
+SD+=D;ST+=T;pl.append(e);});
+if(ok)row.classList.add('done');row.append(h('span','rn',m[2]),pl);L.append(row);});fin();}
+$('menu').onclick=()=>{P.then(render).then(()=>{d.showModal();const c=d.querySelector('.cur');
+if(c)c.scrollIntoView({block:'center'});});};
+$('dx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close();};})();
+</script></body></html>

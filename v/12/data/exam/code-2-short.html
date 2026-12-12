@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data 코드 빈칸 2단계 · 작성</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+
+.menu{float:left;margin:0 10px 0 0;padding:7px;line-height:0;border-radius:10px}
+.menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#drawer{margin:0;inset:0 auto 0 0;width:min(340px,90vw);height:100%;max-height:none;padding:0;border:0;
+border-right:1px solid var(--line);background:var(--bg);color:var(--fg);box-shadow:8px 0 32px #0003}
+#drawer[open]{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
+#drawer::backdrop{background:#0005}
+#drawer .in{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
+.dh span{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.dh button{border:0;background:none;padding:2px 8px;font-size:1.1rem;color:var(--mut)}
+.dtop{display:flex;gap:18px;padding:4px 18px 14px;border-bottom:1px solid var(--line)}
+.dtop a{padding:2px 0;border-bottom:2px solid var(--line);color:var(--fg);font-size:.92rem;font-weight:600;text-decoration:none}
+.dtop a:hover{border-color:var(--acc)}
+#dlist{flex:1;overflow-y:auto;padding:0 18px 28px}
+.ds{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding-bottom:6px;
+border-bottom:1px solid var(--fg);font-size:1.02rem;font-weight:800}
+.ds span{font-size:.78rem;font-weight:400;color:var(--mut)}
+.rd{display:grid;grid-template-columns:40px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rn{padding-top:4px;font-size:.85rem;font-weight:700}.rd.done .rn{color:var(--ok)}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.pl a{position:relative;display:flex;justify-content:space-between;gap:6px;padding:4px 6px 9px;border-radius:4px;
+font-size:.8rem;color:var(--fg);text-decoration:none}.pl a:hover{background:var(--card)}
+.pl a small{color:var(--mut);font-size:.72rem}.pl a.done small{color:var(--ok);font-weight:700}
+.pl i{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;
+background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p)*100%) 100% no-repeat,var(--line)}
+.pl a.done i{background:var(--ok)}
+.pl a.cur{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700}
+.pl a.cur small{color:inherit}
+.dh button:focus-visible,.dtop a:focus-visible,.pl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.prog{height:3px;margin:8px 0 0;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:calc(var(--r,0)*100%);background:var(--ok);transition:width .3s ease}
+h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin:36px 0 4px}
+.q{padding:18px 20px;margin:14px 0;border-radius:14px;box-shadow:0 1px 2px #0000000a;transition:border-color .2s,box-shadow .2s}
+.q h3{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:999px;background:var(--code);letter-spacing:.01em}
+.q.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--okbg)}.q.wrong{border-color:var(--no);box-shadow:0 0 0 3px var(--nobg)}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+.opt{min-width:0;align-items:center;padding:11px 14px;border-radius:10px;transition:border-color .15s,background .15s,transform .1s}
+.opt.code-opt{align-items:flex-start}
+.opt b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--code);font-size:.85rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.opt:active:not(:disabled){transform:scale(.995)}
+.opt.ok b{background:var(--ok);color:#fff}.opt.no b{background:var(--no);color:#fff}
+.opt:disabled:not(.ok):not(.no){opacity:.55}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+button:focus-visible,.mine:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.answer{padding:12px 14px;border-radius:0 8px 8px 0;animation:rise .2s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-4px)}}
+#reset,.reveal{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grade button{margin-left:8px}
+@media (prefers-reduced-motion:reduce){.answer{animation:none}.prog i,.q,.opt{transition:none}}
+</style></head><body><main>
+<header><button class="menu" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>퀴즈 목록</span>
+<button id="dx" aria-label="닫기">✕</button></div>
+<div class="dtop"><a href="../../index.html">홈</a><a href="../../cheatsheet/">치트시트</a></div>
+<div id="dlist"></div></div></dialog><h1>Data 시험 대비 · 코드 빈칸 2단계 · 작성</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="dim-1-mc.html" class="">차원 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="cur">코드 빈칸 2단계 · 작성</a></nav>
+<div class="prog"><i id="prog"></i></div>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>14</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">1단계와 같은 빈칸을 직접 쓴다. 정답과 같은 동작이면 다른 표기도 맞다. 출처: 3·4 시계열 실습, 1·2 시계열 슬라이드, 5·6 추천 슬라이드, 7·8 추천 실습</p>
+<h2>출제 포인트 2 · 의도에 맞는 데이터 구성</h2><section class="q" id="C1"><h3>C1 · 작성 · Sliding Window 샘플 만들기</h3><p><code>data</code>는 <code>(시점 수, 1)</code> 배열이다. 길이 <code>seq_len</code>인 입력 구간 <code>data[i:i+seq_len]</code>과, 그 바로 다음 시점의 첫 번째 변수 값을 정답으로 하는 샘플을 만든다.</p><pre><code>def make_windows(data, seq_len):
+    features, labels = [], []
+    for i in range(len(data) - seq_len):
+        <span class="blank">### 작성 필요 (2줄) ###</span>
+    return np.array(features), np.array(labels)</code></pre><textarea class='mine' rows='3' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>features.append(data[i:i + seq_len])
+labels.append(data[i + seq_len, 0])</code></pre></div><p>입력은 <code>i</code>부터 <code>seq_len</code>개이고 정답은 그 직후 값 <code>data[i + seq_len]</code>이다. 입력을 하나 더 길게 잡으면 정답이 입력에 들어가 버리고, <code>i + seq_len − 1</code>이나 <code>i</code>는 입력에 이미 있는 값을 정답으로 삼는다.</p><p class="src">근거: ts_solution 노트북</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C2"><h3>C2 · 작성 · 시간 순서로 학습/테스트 나누기</h3><p><code>df</code>는 시간 순서로 정렬된 DataFrame이고 <code>n_train</code>은 학습에 쓸 행 수다. 앞 <code>n_train</code>행을 학습, 나머지를 테스트로 나눈다.</p><pre><code>def split(df, n_train):
+    train_data = df[:n_train]
+    test_data = <span class="blank">### 작성 필요 ###</span>
+    return train_data, test_data</code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>df[n_train:]</code></pre></div><p>학습 뒤에 이어지는 구간이 테스트이므로 <code>df[n_train:]</code>이다. <code>df[:-n_train]</code>은 학습 구간의 일부, 섞은 뒤 자르면 시간 순서가 깨지고, <code>df[n_train:0]</code>은 빈 구간이다.</p><p class="src">근거: ts_solution 노트북</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>출제 포인트 3 · sklearn 등 Library 활용</h2><section class="q" id="C3"><h3>C3 · 작성 · 테스트 데이터 정규화</h3><p>학습 데이터로 이미 맞춘(<code>fit</code>된) <code>scaler</code>가 있다. 테스트 데이터를 같은 기준으로 변환한다.</p><pre><code>scaler = MinMaxScaler(feature_range=(0, 1))
+train_scaled = scaler.fit_transform(train_values)
+test_scaled = <span class="blank">### 작성 필요 ###</span></code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>scaler.transform(test_values)</code></pre></div><p>학습 데이터의 최솟값·최댓값(0, 10)으로 <code>transform</code>만 해야 테스트의 5가 0.5, 20이 2.0이 된다. <code>fit_transform</code>은 테스트로 기준을 새로 잡고, <code>fit</code>은 값을 돌려주지 않으며, <code>inverse_transform</code>은 원래 척도로 되돌린다.</p><p class="src">근거: ts_solution 노트북</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C4"><h3>C4 · 작성 · ID를 연속 정수로 바꾸기</h3><p><code>lbl_user = LabelEncoder()</code>가 있다. DataFrame <code>df</code>의 <code>userId</code> 열을 0부터 시작하는 연속 정수로 바꾼다(학습에 쓰기 위해 먼저 값을 학습하고 변환한다).</p><pre><code>def encode_users(df, lbl_user):
+    df.userId = <span class="blank">### 작성 필요 ###</span>
+    return df</code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>lbl_user.fit_transform(df.userId.values)</code></pre></div><p><code>fit_transform</code>은 ID 목록을 학습하고 바로 정수로 바꾼다. <code>transform</code>만 쓰면 학습되지 않아 오류이고, <code>fit</code>은 값을 돌려주지 않으며, <code>inverse_transform</code>은 정수를 원래 ID로 되돌린다.</p><p class="src">근거: RecSys_NCF 노트북</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>출제 포인트 4 · 평가 Metric의 원리</h2><section class="q" id="C5"><h3>C5 · 작성 · RMSE와 MAPE 계산</h3><p><code>y_test</code>는 정답, <code>preds</code>는 예측(둘 다 넘파이 배열)이다. <code>sklearn.metrics</code>의 <code>mean_squared_error</code>, <code>mean_absolute_percentage_error</code>를 써서 RMSE와 MAPE를 구한다.</p><pre><code>def evaluate(y_test, preds):
+    <span class="blank">### 작성 필요 (2줄) ###</span>
+    return rmse, mape</code></pre><textarea class='mine' rows='3' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>rmse = np.sqrt(mean_squared_error(y_test, preds))
+mape = mean_absolute_percentage_error(y_test, preds)</code></pre></div><p><code>mean_squared_error</code>는 MSE라 제곱근(<code>np.sqrt</code>)을 씌워야 RMSE다. MAPE는 <code>mean_absolute_percentage_error</code>를 그대로 쓴다. 제곱근을 빼면 MSE이고, 두 함수를 바꾸면 값이 전혀 다르다.</p><p class="src">근거: ts_solution 노트북</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C6"><h3>C6 · 작성 · 사용자 Top-k 고르기</h3><p><code>scores</code>는 한 사용자의 아이템별 점수 <code>(아이템 수,)</code>다. 점수가 높은 상위 <code>k</code>개의 값과 인덱스를 구한다.</p><pre><code>def top_items(scores, k):
+    topk_scores, topk_indices = <span class="blank">### 작성 필요 ###</span>
+    return topk_indices.tolist()</code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>torch.topk(scores, k=k)</code></pre></div><p><code>torch.topk</code>는 가장 큰 <code>k</code>개를 큰 순서로 돌려준다. <code>sort</code>는 오름차순 전체, <code>largest=False</code>는 가장 작은 값, <code>min</code>은 최솟값 하나다.</p><p class="src">근거: RecSys_GCF_sol 노트북</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C7"><h3>C7 · 작성 · 사용자별 Precision@k, Recall@k</h3><p><code>hits</code>는 상위 <code>k</code>개 추천 중 실제 관련 아이템 수, <code>n_pos</code>는 그 사용자의 관련 아이템 수다. 두 값을 <code>(Precision, Recall)</code>로 돌려준다.</p><pre><code>def precision_recall(hits, n_pos, k):
+    <span class="blank">### 작성 필요 ###</span></code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>return hits / k, hits / n_pos</code></pre></div><p>Precision은 가져온 <code>k</code>개 중 맞은 비율(<code>hits / k</code>), Recall은 찾아야 할 <code>n_pos</code>개 중 찾은 비율(<code>hits / n_pos</code>)이다. 분모를 바꾸거나 더하면 값이 달라진다.</p><p class="src">근거: RecSys_NCF 노트북</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C8"><h3>C8 · 작성 · DCG 가중치</h3><p>NDCG의 DCG는 상위 순위일수록 큰 가중치를 준다. 순위가 0부터 시작하는 <code>rank</code>일 때 가중치는 $1/\log_2(\text{pos}+1)$이고 <code>pos</code>는 1부터 센 순위다. 적중한 항목의 가중치를 <code>dcg</code>에 더한다.</p><pre><code>def dcg_hit(dcg, rank):
+    return dcg + <span class="blank">### 작성 필요 ###</span></code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>1.0 / math.log2(rank + 2)</code></pre></div><p><code>pos = rank + 1</code>이므로 가중치는 <code>1/log2(rank + 2)</code>다. 0번째(1위)는 <code>1/log2(2) = 1</code>이다. <code>rank + 1</code>을 쓰면 0위에서 <code>log2(1) = 0</code>으로 0으로 나누고, 로그를 빼면 감쇠가 너무 가파르며, 역수를 빼면 순위가 낮을수록 커진다.</p><p class="src">근거: RecSys_GCF_sol 노트북</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>출제 포인트 1-3 · 모델 결과와 정답을 학습으로 연결</h2><section class="q" id="C9"><h3>C9 · 작성 · 학습 한 스텝</h3><p><code>model(batch_x)</code>의 출력은 <code>(B, T, 1)</code>이고 마지막 시점 값 <code>[:, -1, 0]</code>이 예측이다. 손실을 구하고 Gradient 계산, Parameter 갱신까지 한 스텝을 수행한다(<code>loss</code>는 변수로 남긴다).</p><pre><code>def train_step(model, batch_x, batch_y, loss_fn, optimizer):
+    pred = model(batch_x)[:, -1, 0]
+    <span class="blank">### 작성 필요 (4줄) ###</span>
+    return loss.item()</code></pre><textarea class='mine' rows='5' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>loss = loss_fn(pred, batch_y)
+optimizer.zero_grad()
+loss.backward()
+optimizer.step()</code></pre></div><p>순서는 손실 계산 → <code>zero_grad</code>(이전 Gradient 지우기) → <code>backward</code>(Gradient 계산) → <code>step</code>(갱신)이다. <code>step</code>이 <code>backward</code>보다 앞서거나 <code>backward</code>가 없으면 갱신할 Gradient가 없고, <code>zero_grad</code>가 <code>backward</code> 뒤에 오면 계산한 Gradient를 지운다.</p><p class="src">근거: ts_solution 노트북</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C10"><h3>C10 · 작성 · NGCF 정규화 계수</h3><p><code>deg</code>는 노드별 차수, <code>src</code>, <code>dst</code>는 간선의 시작·끝 노드 번호 텐서다. 간선마다 <code>1 / (√deg(src) · √deg(dst))</code>를 구한다.</p><pre><code>def edge_norm(deg, src, dst):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>1.0 / torch.sqrt(deg[src] * deg[dst])</code></pre></div><p>두 노드 차수의 곱의 제곱근을 역수로 취한다(<code>1/(√d_u √d_i)</code>). 제곱근을 빼면 차수에 비례해 너무 작아지고, 역수를 빼면 오히려 커지며, 곱 대신 합을 쓰면 계수가 달라진다.</p><p class="src">근거: 6-recsys-advanced p.27, RecSys_GCF_sol 노트북</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C11"><h3>C11 · 작성 · BPR 손실</h3><p><code>pos_scores</code>, <code>neg_scores</code>는 사용자-정답 아이템, 사용자-임의 아이템 점수(각 <code>(B,)</code>)다. BPR 손실은 $-\log \sigma(\text{pos} - \text{neg})$의 평균이다.</p><pre><code>def bpr_loss(pos_scores, neg_scores):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>-torch.mean(F.logsigmoid(pos_scores - neg_scores))</code></pre></div><p>정답 점수가 임의 아이템 점수보다 클수록 <code>logsigmoid(pos − neg)</code>가 0에 가까워 손실이 작다. 부호(<code>-</code>)를 빼면 최대화가 되고, <code>neg − pos</code>는 반대 방향이며, <code>sigmoid</code>만 쓰면 <code>log</code>가 없어 BPR이 아니다.</p><p class="src">근거: 5-recsys-basics p.34, RecSys_GCF_sol 노트북</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>출제 포인트 1-2 · 입력부터 출력까지 Tensor 흐름</h2><section class="q" id="C12"><h3>C12 · 작성 · LSTM 모델의 forward</h3><p><code>self.lstm</code>은 <code>nn.LSTM(..., batch_first=True)</code>이고 <code>self.linear = nn.Linear(hidden_size, 1)</code>이다. 모든 시점의 LSTM 출력에 선형 층을 적용해 <code>(B, T, 1)</code>을 돌려준다.</p><pre><code>class LSTMModel(nn.Module):
+    def __init__(self, input_size, hidden_size, num_layers):
+        super().__init__()
+        self.lstm = nn.LSTM(input_size, hidden_size, num_layers, batch_first=True)
+        self.linear = nn.Linear(hidden_size, 1)
+
+    def forward(self, x):
+        out, _ = self.lstm(x)
+        <span class="blank">### 작성 필요 ###</span></code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>return self.linear(out)</code></pre></div><p><code>out</code>은 모든 시점의 출력 <code>(B, T, hidden)</code>이고 <code>linear</code>는 마지막 축만 바꾸므로 <code>(B, T, 1)</code>이다. 마지막 시점만 쓰면 <code>(B, 1)</code>, <code>_</code>는 <code>(h, c)</code> 튜플, <code>out</code>을 그대로 쓰면 <code>(B, T, hidden)</code>이다.</p><p class="src">근거: ts_solution 노트북</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C13"><h3>C13 · 작성 · NCF 입력 이어 붙이기</h3><p>사용자 Embedding과 영화 Embedding이 각각 <code>(B, 32)</code>이다. <code>fc1 = nn.Linear(64, 32)</code>에 넣을 입력을 만든다.</p><pre><code>def make_input(user_embedding, movie_embedding):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>torch.cat([user_embedding, movie_embedding], dim=1)</code></pre></div><p>두 Embedding을 특징 축(<code>dim=1</code>)으로 이어 <code>(B, 64)</code>를 만든다. <code>dim=0</code>은 Batch 축으로 이어 <code>(2B, 32)</code>, 합은 <code>(B, 32)</code>, <code>stack</code>은 <code>(B, 2, 32)</code>가 된다.</p><p class="src">근거: RecSys_NCF 노트북</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C14"><h3>C14 · 작성 · 층별 표현 이어 붙이기</h3><p><code>layer_outputs</code>는 입력 Embedding과 각 층 출력을 담은 리스트로, 각 원소는 <code>(노드 수, 특징 차원)</code>이다. NGCF의 최종 표현은 층별 표현을 특징 축으로 이어 붙인다.</p><pre><code>def final_features(layer_outputs):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>torch.cat(layer_outputs, dim=-1)</code></pre></div><p>층마다의 표현을 특징 축(<code>dim=-1</code>)으로 이으면 <code>(7, 12)</code>로 모든 층의 정보가 한 벡터에 들어간다. <code>dim=0</code>은 노드를 쌓고, 마지막 층만 쓰면 이전 층 정보가 사라지며, <code>stack</code>은 <code>(3, 7, 4)</code>다.</p><p class="src">근거: RecSys_GCF_sol 노트북</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+document.getElementById('prog').style.setProperty('--r',(r+w)/qs.length);
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+
+(()=>{const $=i=>document.getElementById(i),d=$('drawer'),idx=new URL('../../index.html',location.href),
+pre=(idx.pathname.match(/\/v\/\d+\//)||['/'])[0].slice(1),here=location.href.split(/[?#]/)[0],
+h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;},
+done=href=>{const k=encodeURIComponent('qz:'+pre+href),
+v=(document.cookie.split('; ').find(c=>c.startsWith(k+'='))||'=').split('=')[1];return v.replace(/-/g,'').length;},
+P=fetch(idx).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/html')).catch(()=>null);
+function render(doc){if(!doc)return;const L=$('dlist');L.replaceChildren();let sub,sh,SD,ST;
+const fin=()=>{if(sh)sh.lastChild.textContent=SD+' / '+ST+' 문제';};
+doc.querySelectorAll('tr').forEach(tr=>{const th=tr.querySelector('th');if(!th)return;
+const m=th.textContent.trim().match(/^(.*)\s(\S+)$/)||[0,th.textContent.trim(),''];
+if(m[1]!==sub){fin();sub=m[1];SD=ST=0;sh=h('div','ds',m[1]);sh.append(h('span'));L.append(sh);}
+const row=h('div','rd'),pl=h('div','pl');let ok=1;
+tr.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href'),T=+a.querySelector('small').textContent.match(/\d+/)[0],
+D=Math.min(done(href),T),e=h('a'),bar=h('i');e.href=new URL(href,idx).href;bar.style.setProperty('--p',D/T);
+e.append(h('span','',a.firstChild.textContent.trim()),h('small','',D>=T?'✓':D+'/'+T),bar);
+if(D>=T)e.classList.add('done');else ok=0;
+if(e.href===here){e.classList.add('cur');e.setAttribute('aria-current','page');}
+SD+=D;ST+=T;pl.append(e);});
+if(ok)row.classList.add('done');row.append(h('span','rn',m[2]),pl);L.append(row);});fin();}
+$('menu').onclick=()=>{P.then(render).then(()=>{d.showModal();const c=d.querySelector('.cur');
+if(c)c.scrollIntoView({block:'center'});});};
+$('dx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close();};})();
+</script></body></html>

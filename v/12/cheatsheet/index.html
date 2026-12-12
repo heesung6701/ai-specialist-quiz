@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Specialist 시험 전 치트시트 (수식·라이브러리)</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;--code:#f0f0ec;--warn:#b4540a}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;--line:#33333a;--acc:#7aa7ff;--code:#26262a;--warn:#f0a35e}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.25rem;margin:2.2em 0 .4em;padding-top:.6em;border-top:2px solid var(--line)}
+h3{font-size:1.02rem;margin:1.6em 0 .3em;color:var(--acc)}
+p,li{color:var(--fg)}.mut{color:var(--mut)}a{color:var(--acc);text-decoration:none}
+nav{position:sticky;top:0;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);z-index:5;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.88em}
+pre{background:var(--code);padding:10px 12px;border-radius:8px;overflow-x:auto;font-size:.84rem;line-height:1.5;margin:6px 0}
+pre code{background:none;padding:0;font-size:inherit}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:.92rem;margin:8px 0}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--bg);white-space:nowrap}
+.warn{border-left:4px solid var(--warn);padding:4px 12px;background:var(--card);margin:8px 0;border-radius:0 8px 8px 0}
+.warn b{color:var(--warn)}
+ul{padding-left:1.3em;margin:.3em 0}
+@media (max-width:640px){table{font-size:.85rem}}
+</style></head><body><main>
+<h1>시험 전 치트시트: 수식 · 라이브러리</h1>
+<p class="mut">시험은 100% 코딩(코드 빈칸 1~N줄, 10문항 내외)이고 실습 코드를 변형해서 나온다. 아래는 실습 노트북·정답 코드에서 뽑은 것이다. <b>shape이 어떻게 바뀌는지</b>와 <b>빈칸에 들어갈 한 줄</b> 위주로 외운다. "일반 상식"이라고 표시한 칸은 실습 코드에는 없고 일반 지식으로 보충한 것이다.</p>
+<nav><a href="#common">공통</a><a href="#llm">LLM</a><a href="#vision">Vision</a><a href="#ondevice">On-Device</a><a href="#data">데이터(시계열·추천)</a><a href="#rag">RAG</a><a href="#trap">자주 헷갈리는 것</a></nav>
+
+<h2 id="common">0. 공통: PyTorch 뼈대</h2>
+<h3>학습 루프 순서 (거의 모든 빈칸이 여기서 나온다)</h3>
+<pre><code>model.train()
+for x, y in loader:
+    x, y = x.to(device), y.to(device)      # 입력·정답 모두 device로
+    optimizer.zero_grad()                  # (1) gradient 초기화
+    pred = model(x)                        # (2) forward
+    loss = loss_fn(pred, y)                # (3) loss
+    loss.backward()                        # (4) backward
+    optimizer.step()                       # (5) update
+model.eval()
+with torch.no_grad(): ...                  # 평가는 grad 끔, model.eval()은 dropout/BN 모드 전환</code></pre>
+<table>
+<tr><th>목적</th><th>API</th></tr>
+<tr><td>Loss</td><td><code>nn.CrossEntropyLoss()</code>(logits, 정수 라벨) · <code>F.nll_loss(F.log_softmax(..))</code> · <code>nn.MSELoss</code> · <code>nn.BCEWithLogitsLoss</code>(sigmoid 내장, 이진/마스크) · <code>nn.CosineEmbeddingLoss</code></td></tr>
+<tr><td>Optimizer</td><td><code>AdamW(lr, weight_decay)</code> (LLM) · <code>SGD(lr=0.1, momentum=0.9, weight_decay=5e-4)</code> (ResNet) · <code>Adam(lr=1e-3)</code> (UNet, 시계열, NCF)</td></tr>
+<tr><td>Scheduler</td><td><code>CosineAnnealingLR(opt, T_max=epochs)</code> · <code>StepLR(opt, step_size=20, gamma=0.5)</code> · <code>scheduler.step()</code>은 epoch 끝에</td></tr>
+<tr><td>Data</td><td><code>Dataset</code>(<code>__len__</code>, <code>__getitem__</code>) → <code>DataLoader(ds, batch_size, shuffle, drop_last)</code> · <code>TensorDataset(x, y)</code></td></tr>
+<tr><td>Freeze</td><td><code>for p in model.parameters(): p.requires_grad = False</code> · 학습 파라미터 수 <code>sum(p.numel() for p in model.parameters() if p.requires_grad)</code></td></tr>
+<tr><td>Hook</td><td><code>layer.register_forward_hook(lambda m, inp, out: ...)</code> → 쓰고 나면 <code>h.remove()</code> · 역전파는 <code>register_full_backward_hook(lambda m, gin, gout: ...)</code> (<code>gout[0]</code>이 grad)</td></tr>
+<tr><td>Tensor</td><td><code>view/reshape</code> · <code>transpose(a,b)</code> · <code>unsqueeze/squeeze</code> · <code>flatten(0,1)</code> · <code>torch.cat(dim)</code> · <code>torch.stack</code> · <code>@</code>=행렬곱 · <code>argmax(dim)</code> · <code>topk(k)</code>(값,인덱스) · <code>masked_fill_(mask, -inf)</code> · <code>torch.triu(ones, diagonal=1)</code> · <code>gather</code> · <code>index_add_</code></td></tr>
+</table>
+
+<h2 id="llm">1. LLM (GPT from scratch, LoRA, Instruction, DPO)</h2>
+<h3>1-1. 데이터 (Ch2)</h3>
+<pre><code>tokenizer = tiktoken.get_encoding("gpt2")        # vocab 50257, pad/eos id = 50256
+ids = tokenizer.encode(txt, allowed_special={"&lt;|endoftext|&gt;"})
+for i in range(0, len(ids) - max_length, stride):
+    x = ids[i : i + max_length]                  # 입력
+    y = ids[i + 1 : i + max_length + 1]          # 정답 = 입력을 한 칸 민 것 (next-token)
+# x, y shape: (B, max_length).  stride == max_length 이면 겹침 없음
+token_emb = nn.Embedding(vocab_size, D)(x)       # (B, T, D)
+pos_emb   = nn.Embedding(context_length, D)(torch.arange(T))   # (T, D), broadcast로 더함
+input_emb = token_emb + pos_emb                  # (B, T, D)</code></pre>
+<h3>1-2. Attention (Ch3)</h3>
+<p class="card">Attention(Q,K,V) = softmax( Q·Kᵀ / √d_k ) · V &nbsp;&nbsp; (causal: 위 삼각을 −inf로 가린 뒤 softmax)<br>head_dim = d_out / num_heads</p>
+<pre><code>q = W_query(x); k = W_key(x); v = W_value(x)          # nn.Linear(d_in, d_out, bias=qkv_bias)   (B, T, d_out)
+scores = q @ k.transpose(1, 2)                         # (B, T, T)
+mask = torch.triu(torch.ones(context_length, context_length), diagonal=1)   # register_buffer("mask", ...)
+scores.masked_fill_(mask.bool()[:T, :T], -torch.inf)
+w = torch.softmax(scores / k.shape[-1]**0.5, dim=-1)   # 스케일은 keys의 마지막 차원^0.5
+context_vec = dropout(w) @ v                           # (B, T, d_out)
+
+# Multi-head: 쪼개기 → head별 attention → 합치기
+q = q.view(B, T, H, head_dim).transpose(1, 2)          # (B, H, T, hd)
+scores = q @ k.transpose(2, 3)                         # (B, H, T, T)
+out = (w @ v).transpose(1, 2).contiguous().view(B, T, d_out)
+out = out_proj(out)                                    # nn.Linear(d_out, d_out)
+# MultiHeadAttentionWrapper: CausalAttention을 H개 ModuleList로 만들고 torch.cat(dim=-1)</code></pre>
+<h3>1-3. GPT 구성 (Ch4)</h3>
+<table>
+<tr><th>부품</th><th>식 / 코드</th></tr>
+<tr><td>LayerNorm</td><td>(x − mean) / √(var + eps) · scale + shift. <code>mean/var(dim=-1, keepdim=True, unbiased=False)</code>, <code>eps=1e-5</code>, scale=ones, shift=zeros (<code>nn.Parameter</code>)</td></tr>
+<tr><td>GELU (tanh 근사)</td><td>0.5·x·(1 + tanh(√(2/π)·(x + 0.044715·x³)))</td></tr>
+<tr><td>FeedForward</td><td><code>Linear(D, 4D) → GELU → Linear(4D, D)</code></td></tr>
+<tr><td>TransformerBlock</td><td>Pre-LN: <code>x = x + drop(att(norm1(x)))</code> → <code>x = x + drop(ff(norm2(x)))</code> (shortcut = 더하기 전의 x)</td></tr>
+<tr><td>GPTModel</td><td><code>tok_emb + pos_emb → drop → trf_blocks(Sequential) → final_norm → out_head(Linear(D, vocab, bias=False))</code>. 출력 logits (B, T, vocab)</td></tr>
+</table>
+<h3>1-4. 학습·생성 (Ch5)</h3>
+<pre><code>loss = F.cross_entropy(logits.flatten(0, 1), target.flatten())   # (B*T, V) vs (B*T,)
+# 생성 (greedy)
+idx_cond = idx[:, -context_size:]                  # 컨텍스트 길이로 자름
+with torch.no_grad(): logits = model(idx_cond)
+logits = logits[:, -1, :]                          # 마지막 토큰 위치만 → (B, V)
+idx_next = torch.argmax(logits, dim=-1, keepdim=True)   # (B, 1)
+idx = torch.cat((idx, idx_next), dim=1)
+# 텍스트↔id: tokenizer.encode(text) → torch.tensor(...).unsqueeze(0);  decode(ids.squeeze(0).tolist())
+train/val split: split_idx = int(0.90 * len(text))   # 90/10</code></pre>
+<h3>1-5. 분류 미세튜닝 (Ch6)</h3>
+<ul><li>입력 패딩: <code>ids + [pad_token_id] * (max_length - len(ids))</code>, 길면 <code>ids[:max_length]</code></li>
+<li>분류는 <b>마지막 토큰</b>의 출력만 사용: <code>logits = model(x)[:, -1, :]</code> → <code>cross_entropy(logits, y)</code>, 정확도 <code>(argmax(logits,-1) == y).sum().item() / N</code></li>
+<li>순서: 전체 freeze(<code>for p in model.parameters(): p.requires_grad = False</code>) → <code>model.out_head = nn.Linear(in_features=BASE_CONFIG["emb_dim"], out_features=num_classes)</code>로 head 교체(새 층이라 학습됨) → <b>마지막 블록과 final norm은 다시 풀어서 같이 학습</b>: <code>for p in model.trf_blocks[-1].parameters(): p.requires_grad = True</code>, <code>for p in model.final_norm.parameters(): p.requires_grad = True</code></li></ul>
+<h3>1-6. LoRA</h3>
+<p class="card">h = W·x + (α / r) · x·A·B &nbsp; A:(in, r) kaiming 초기화 &nbsp; B:(r, out) <b>0으로 초기화</b> (시작 시 ΔW = 0)<br>학습 파라미터 수 ≈ r·(in + out) (층당)</p>
+<pre><code>self.A = nn.Parameter(torch.empty(in_dim, rank)); nn.init.kaiming_uniform_(self.A, a=math.sqrt(5))
+self.B = nn.Parameter(torch.zeros(rank, out_dim))
+forward: (self.alpha / self.rank) * (x @ self.A @ self.B)
+LinearWithLoRA.forward: self.linear(x) + self.lora(x)
+replace_linear_with_lora: for name, m in model.named_children():
+    if isinstance(m, nn.Linear): setattr(model, name, LinearWithLoRA(m, rank, alpha))
+    else: 재귀</code></pre>
+<p class="warn"><b>순서 주의</b>: LoRA 실습은 head 교체 → 모든 파라미터 freeze → <code>replace_linear_with_lora(model, rank, alpha)</code> 순이다. head를 freeze보다 먼저 바꾸므로 새 head도 freeze되고, head도 <code>nn.Linear</code>라 LoRA가 붙는다. 새로 만들어진 LoRA 층(A, B)만 <code>requires_grad=True</code>라 이것만 학습된다. 1-5 일반 분류 미세튜닝(freeze → head 교체 → 마지막 블록·final_norm 해제)과 순서가 다르다.</p>
+<h3>1-7. Instruction tuning (Ch7)</h3>
+<pre><code># 프롬프트 형식 (Alpaca)
+"Below is an instruction ... \n\n### Instruction:\n{instruction}" + ("\n\n### Input:\n{input}" if input else "")
++ "\n\n### Response:\n{output}"
+# collate: 배치 안 최대 길이 +1로 pad
+inputs  = padded[:-1]            # 마지막 제외
+targets = padded[1:]             # 한 칸 shift
+mask = targets == pad_token_id; idx = torch.nonzero(mask).squeeze()
+if idx.numel() > 1: targets[idx[1:]] = -100     # 첫 pad(=EOS)는 남기고 나머지 pad는 loss 제외
+# cross_entropy의 ignore_index 기본값이 -100
+response 추출: generated_text[len(input_text):].replace("### Response:", "").strip()</code></pre>
+<h3>1-8. DPO</h3>
+<p class="card">L = −log σ( β · [ (log π(y_w|x) − log π(y_l|x)) − (log π_ref(y_w|x) − log π_ref(y_l|x)) ] )<br>y_w = chosen, y_l = rejected, β = 0.1, π_ref는 학습 전 복사본(<b>gradient 없음</b>)</p>
+<pre><code>log_probs = F.log_softmax(logits[:, :-1, :], dim=-1)           # logits는 마지막 제외
+labels    = labels[:, 1:]                                      # 라벨은 첫 토큰 제외 (한 칸 shift)
+sel = torch.gather(log_probs, dim=-1, index=labels.unsqueeze(-1)).squeeze(-1)   # 정답 토큰의 log-prob
+sel = sel * mask[:, 1:];  avg = sel.sum(-1) / mask[:, 1:].sum(-1)               # 응답 토큰만 평균
+model_logratios = chosen_lp - rejected_lp;  ref_logratios = ref_chosen_lp - ref_rejected_lp
+losses = -F.logsigmoid(beta * (model_logratios - ref_logratios)).mean()
+reward_chosen = (model_chosen_lp - ref_chosen_lp).detach()      # reward 모니터링용
+# 마스크: pad 제외 + 프롬프트 토큰 제외 → mask[:prompt_len + 2] = False  (+2는 "\n\n" 구분 토큰)
+with torch.no_grad(): ref_* = reference_model(...)               # ref는 항상 no_grad</code></pre>
+<h3>1-9. 라이브러리 (LLM)</h3>
+<table><tr><th>라이브러리</th><th>쓰임</th></tr>
+<tr><td><code>tiktoken</code></td><td>GPT-2 BPE. <code>get_encoding("gpt2")</code>, <code>encode/decode</code></td></tr>
+<tr><td><code>gensim.downloader</code></td><td>사전학습 단어 벡터(Ch1). <code>api.load("glove-wiki-gigaword-50")</code>, <code>model.similarity(a, b)</code>, <code>most_similar(w, topn=5)</code>, <code>doesnt_match(list)</code></td></tr>
+<tr><td><code>torch.utils.data</code></td><td><code>Dataset</code>, <code>DataLoader</code></td></tr>
+<tr><td><code>pandas</code></td><td><code>pd.read_csv</code> → SpamDataset (<code>data["Text"]</code>, <code>data.iloc[i]["Label"]</code>)</td></tr>
+<tr><td>일반 상식</td><td>cosine similarity = a·b / (‖a‖‖b‖), perplexity = exp(평균 CE)</td></tr></table>
+
+<h2 id="vision">2. Vision (ResNet, ViT, DETR, U-Net)</h2>
+<h3>2-1. 전처리 (torchvision.transforms)</h3>
+<pre><code># CIFAR-10 학습: 증강 → ToTensor → Normalize.  테스트: ToTensor → Normalize (증강 X)
+T.Compose([T.RandomCrop(32, padding=4), T.RandomHorizontalFlip(), T.ToTensor(), T.Normalize(mean, std)])
+# DETR (ImageNet 통계)
+T.Compose([T.Resize(800), T.ToTensor(), T.Normalize([0.485,0.456,0.406], [0.229,0.224,0.225])])
+# Normalize: (x − mean) / std (채널별).  복원(denorm): x * std + mean   (mean/std는 view(1,3,1,1))
+# ToTensor: PIL (H,W,C) uint8 → (C,H,W) float [0,1].  이미지 한 장 → 배치: .unsqueeze(0)</code></pre>
+<h3>2-2. ResNet18 (CIFAR-10)</h3>
+<pre><code>model = models.resnet18(weights=None)
+model.conv1 = nn.Conv2d(3, 64, kernel_size=3, stride=1, padding=1, bias=False)   # 7x7/2 → 3x3/1 (32x32 작은 입력용)
+model.maxpool = nn.Identity()                                                      # 초기 다운샘플 제거
+model.fc = nn.Linear(model.fc.in_features, num_classes)                            # 512 → 10
+# 확률/정확도: probs = F.softmax(logits, dim=1);  conf, pred = probs.max(dim=1)
+# confusion matrix: cm[true, pred] += 1;  class별 정확도 = cm.diagonal() / cm.sum(dim=1)
+# 체크포인트: 최고 val acc일 때 torch.save({'model': model.state_dict(), ...}, path)</code></pre>
+<p class="card"><b>Conv 출력 크기 (일반 상식)</b>: out = ⌊(in + 2·pad − k) / stride⌋ + 1 &nbsp; · 파라미터 수 = k·k·C_in·C_out (+ C_out bias)<br><b>Receptive field (실습 코드)</b>: rf_new = rf + (k − 1)·jump, jump_new = jump·stride &nbsp; (시작 rf=1, jump=1)</p>
+<h3>2-3. Grad-CAM</h3>
+<pre><code>logits = model(x);  score = logits[:, class_idx].sum();  score.backward()    # class_idx 기본 = argmax
+w   = grad.mean(dim=(2, 3), keepdim=True)         # 채널별 가중치 = grad의 공간 평균 (GAP)   (B, C, 1, 1)
+cam = (w * activ).sum(dim=1, keepdim=True)        # 채널 가중합                          (B, 1, H, W)
+cam = F.relu(cam); cam = cam - cam.min(); cam = cam / (cam.max() + 1e-6)     # ReLU → 0~1 정규화
+# activ: forward hook의 output,  grad: backward hook의 grad_output[0]</code></pre>
+<h3>2-4. ViT</h3>
+<pre><code>num_patches = (H // p) * (W // p);   patch_dim = C * p * p
+to_patch_embedding = Sequential(
+    Rearrange('b c (h p1) (w p2) -> b (h w) (p1 p2 c)', p1=p, p2=p),   # (B, N, patch_dim)
+    nn.Linear(patch_dim, dim))                                          # (B, N, dim)
+cls_token = nn.Parameter(torch.randn(1, 1, dim));  pos_embedding = nn.Parameter(torch.randn(1, N + 1, dim))
+x = cat([cls_tokens(B,1,dim), x], dim=1)   # (B, N+1, dim)   ← 토큰 수는 N+1
+x = x + pos_embedding[:, :(n + 1)];  x = transformer(x)
+x = x[:, 0] if pool == 'cls' else x.mean(dim=1);   out = mlp_head(x)   # LayerNorm → Linear(dim, num_classes)
+# Attention
+inner_dim = dim_head * heads;  to_qkv = nn.Linear(dim, inner_dim * 3, bias=False);  scale = dim_head ** -0.5
+q, k, v = to_qkv(x).chunk(3, dim=-1);  rearrange(t, 'b n (h d) -> b h n d', h=h)
+dots = einsum('b h i d, b h j d -> b h i j', q, k) * scale;  attn = softmax(dots, -1)
+out = einsum('b h i j, b h j d -> b h i d', attn, v);  rearrange(out, 'b h n d -> b n (h d)')
+# Block (Pre-Norm):  x = attn(norm(x)) + x ;  x = ff(norm(x)) + x      (PreNorm(dim, fn): fn(LayerNorm(x)))
+# 실습 ViT의 FFN 활성화는 ReLU (논문은 GELU).  학습은 log_softmax + nll_loss (= CrossEntropy)</code></pre>
+<p class="warn"><b>ViT 차원 문제 함정</b>: 패치 수는 (H/p)·(W/p) 이고, CLS를 붙이면 시퀀스 길이는 <b>N+1</b>. attention 행렬은 (B, heads, N+1, N+1). 이미지 크기가 패치 크기로 나누어떨어져야 한다 (<code>assert</code>).</p>
+<h3>2-5. DETR (추론 후처리)</h3>
+<pre><code>outputs = model(img)                                   # pred_logits (B, num_queries, num_classes+1), pred_boxes (B, num_queries, 4)
+probas = outputs['pred_logits'].softmax(-1)[0, :, :-1]  # 마지막 클래스 = "no object" 제외
+keep = probas.max(-1).values > 0.9                      # confidence threshold
+# 박스: (cx, cy, w, h) 0~1 정규화  →  (x0, y0, x1, y1)
+x0 = cx - 0.5*w;  y0 = cy - 0.5*h;  x1 = cx + 0.5*w;  y1 = cy + 0.5*h     # torch.stack(b, dim=1)
+boxes = boxes * torch.tensor([img_w, img_h, img_w, img_h])               # 픽셀 좌표로 (PIL size = (w, h))
+# 어텐션 시각화: encoder self_attn / decoder multihead_attn 에 forward hook → output[1]이 attention weight
+# encoder attn reshape: enc_attn[0].reshape(feat_h, feat_w, feat_h, feat_w)</code></pre>
+<h3>2-6. U-Net</h3>
+<pre><code>DoubleConv: Conv3x3(pad=1) → ReLU → Conv3x3(pad=1) → ReLU          # 크기 유지
+Down: MaxPool2d(2) → DoubleConv                                    # 해상도 1/2, 채널 ↑
+Up:   ConvTranspose2d(in, in//2, kernel_size=2, stride=2)          # 해상도 ×2, 채널 절반
+      F.pad(x1, [dx//2, dx - dx//2, dy//2, dy - dy//2])            # skip과 크기 맞춤
+      x = torch.cat([x2(skip), x1(up)], dim=1)  →  DoubleConv(in, out)   # 채널 = skip + up = in
+OutConv: Conv2d(64, n_classes, kernel_size=1)
+채널: 64 → 128 → 256 → 512 → 1024 (bilinear=True면 마지막 1024//2)
+loss: BCEWithLogitsLoss (logits 그대로, sigmoid 따로 X);  Adam(1e-3) + StepLR(20, 0.5)</code></pre>
+<p class="mut">실습 코드에 IoU/mAP/Dice 계산 코드는 없다. 시험에서 Metric이 나오면 일반 정의로 푼다: IoU = |A∩B| / |A∪B|, Dice = 2|A∩B| / (|A|+|B|), Precision = TP/(TP+FP), Recall = TP/(TP+FN).</p>
+
+<h2 id="ondevice">3. On-Device (양자화 · Distillation · KV Cache Pruning · Speculative Decoding)</h2>
+<h3>3-1. 선형 양자화 (Basic Lab)</h3>
+<p class="card">r = S · (q − Z) &nbsp;(dequantize) &nbsp;&nbsp; q = clamp( round(r / S) + Z, q_min, q_max ) &nbsp;(quantize)<br>
+b비트 부호 있는 정수 범위: q_min = −2^(b−1), q_max = 2^(b−1) − 1 &nbsp;(8비트: −128 ~ 127) &nbsp; · &nbsp; q_max − q_min = 2^b − 1<br>
+<b>비대칭 (activation)</b>: S = (r_max − r_min) / (q_max − q_min), &nbsp; Z = round( q_min − r_min / S ) → [q_min, q_max]로 clip<br>
+<b>대칭 (weight)</b>: Z = 0, &nbsp; S = max|W| / q_max &nbsp; (<code>max(abs().max(), 5e-7)</code>로 0 방지)</p>
+<pre><code>def linear_quantize(fp, bitwidth, scale, zero_point, dtype=torch.int8):
+    scaled  = fp / scale                         # Step 1
+    rounded = torch.round(scaled).to(dtype)      # Step 2
+    shifted = rounded + zero_point               # Step 3
+    return shifted.clamp_(qmin, qmax)            # Step 4 (순서: scale → round → +zp → clamp)
+# per-tensor: scale 하나 · per-channel: 출력 채널(dim 0)마다 scale. weight는 scale.view([-1,1,1,1])로 broadcast
+# bias: S_b = S_x · S_w,  Z_b = 0,  int32로 양자화
+# input zero-point 보정: shifted_bias = q_bias − Σ_j q_W[:, j] · Z_x   →  quantized_bias − quantized_weight.sum(1).to(int32) * input_zero_point
+# 정수 FC:  y_q = ( S_x · S_w / S_y ) · ( q_x · q_Wᵀ + q_b_shifted ) + Z_y   → round → clamp → int8
+output = F.linear(input.to(torch.int32), weight.to(torch.int32), bias)     # int8 곱, int32 누산
+output = output.float() * (input_scale * weight_scale / output_scale) + output_zero_point</code></pre>
+<p class="warn"><b>weight_scale shape</b>: Linear는 (oc,) → <code>.flatten().view(1, -1)</code>, Conv는 <code>.view(1, -1, 1, 1)</code>로 출력과 broadcast 되게 맞춘다.</p>
+<h3>3-2. Conv–BN Fusion</h3>
+<pre><code>factor = bn.weight / sqrt(bn.running_var + bn.eps)
+conv.weight = conv.weight * factor.reshape(-1, 1, 1, 1)           # 출력 채널별로 곱
+conv.bias   = bn.bias − bn.running_mean * factor                  # (conv bias=False일 때)
+# activation 범위(min/max)는 forward hook으로 입출력을 저장해 구함 (calibration)</code></pre>
+<h3>3-3. Advanced: AWQ · SmoothQuant · Rotation</h3>
+<table>
+<tr><th>기법</th><th>핵심 식 / 코드</th></tr>
+<tr><td>Group-wise pseudo quant (비대칭)</td><td><code>w.reshape(-1, group_size)</code> → 행(그룹)별 <code>amax/amin</code>, <code>scales = (max−min).clamp(1e-5) / (2^n − 1)</code>, <code>zeros = −round(min / scales)</code> clamp(0, 2^n−1), <code>w = clamp(round(w/scales) + zeros, 0, 2^n−1)</code>, 복원 <code>(w − zeros) · scales</code></td></tr>
+<tr><td>중요 채널 보호 (scale-up)</td><td>activation 중요도 상위 1% 채널 <code>torch.topk(importance, int(len*0.01))[1]</code> → 양자화 전 <code>W[:, idx] *= s</code>, 양자화 후 <code>W[:, idx] /= s</code> (s=1~3 비교)</td></tr>
+<tr><td>AWQ scale 탐색</td><td><code>s_x = x.abs().mean(0)</code>, <code>scales = s_x ** ratio</code> (ratio = 0, 0.05, …, 0.95: 격자 20개), <code>scales /= sqrt(scales.max() · scales.min())</code>, <code>W *= scales → quantize → W /= scales</code>, loss = MSE(원본 출력, 양자화 출력) 최소인 ratio 선택, 매번 <code>load_state_dict(org_sd)</code>로 복원</td></tr>
+<tr><td>LN/FC 짝 보정</td><td><code>ln.weight.div_(s); ln.bias.div_(s); fc.weight.mul_(s.view(1,-1))</code> (LN 출력은 작아지고 FC 입력 축이 커져 곱이 불변)</td></tr>
+<tr><td>absmax 대칭 양자화 (W8A8)</td><td><code>scales = w.abs().max(dim=-1, keepdim=True)[0].clamp(1e-5) / (2^(n−1) − 1)</code>, <code>w = w.div(scales).round().mul(scales)</code>. weight=per-channel(출력 채널, dim=-1 reduce), activation=per-token(토큰별) 또는 per-tensor</td></tr>
+<tr><td>SmoothQuant</td><td><code>s_j = max|X_j|^α / max|W_j|^(1−α)</code> (α=0.5), <code>X ← X / s</code>(= LN weight/bias를 s로 나눔), <code>W ← W · s</code>. 코드: <code>act_scales.pow(alpha) / weight_scales.pow(1 − alpha)</code>. weight_scales는 <code>fc.weight.abs().max(dim=0)</code> (입력 채널 기준)</td></tr>
+<tr><td>Rotation (QuaRot/SpinQuant)</td><td>직교행렬 R: <code>Q, R_ = torch.linalg.qr(torch.randn(n, n))</code>, <code>Q *= sign(diag(R_))</code>. 임베딩 <code>W @ R</code>, q/k/v/gate/up proj <code>W @ R</code>, o_proj/down_proj <code>R.T @ W</code>. 먼저 LayerNorm(RMSNorm)을 다음 Linear에 fuse. outlier를 퍼뜨려 양자화 오차 ↓, 출력은 불변(RᵀR = I)</td></tr>
+</table>
+<p class="mut">평가: perplexity = exp( Σ NLL / (nsamples · (block_size − 1)) ). 한 칸 shift(<code>logits[:, :-1]</code> vs <code>tokens[:, 1:]</code>)라 블록당 예측 토큰은 block_size − 1개다. 낮을수록 좋다.<br>모델 크기: <code>get_model_size(model, data_width)</code> = 파라미터 수 × data_width, 단위는 <b>비트</b>다. MiB로 바꾸려면 <code>/ 1024 / 1024 / 8</code> (Basic 실습은 <code>Byte = 8; KiB = 1024 * Byte; MiB = 1024 * KiB</code> 정의 후 <code>/ MiB</code>). Advanced 실습은 group-wise면 <code>data_width += (16 + 4) / group_size</code>로 그룹마다 저장하는 scale·zero 비트를 더한다. MACs는 <code>torchprofile.profile_macs</code>.</p>
+<h3>3-4. Knowledge Distillation</h3>
+<p class="card">L = w_soft · T² · KL( softmax(z_t / T) ‖ softmax(z_s / T) ) + w_ce · CE(z_s, y)<br>KL = Σ p_t · (log p_t − log p_s) &nbsp; · &nbsp; T² 는 gradient 크기 보정 (Hinton)</p>
+<pre><code>with torch.no_grad(): teacher_logits = teacher(inputs)                  # teacher는 gradient X (eval)
+student_logits = student(inputs)
+soft_targets = F.softmax(teacher_logits / T, dim=-1)
+student_prob = F.softmax(student_logits / T, dim=-1)
+soft_loss = torch.sum(soft_targets * (soft_targets.log() - student_prob.log()), dim=1).mean() * (T**2)
+loss = soft_target_loss_weight * soft_loss + ce_loss_weight * ce_loss(student_logits, labels)   # 정답 라벨 CE는 T 없이
+# 변형 1: hidden 표현 정렬 (cosine)
+hidden_loss = cosine_loss(student_hidden, teacher_hidden, target=torch.ones(inputs.size(0)).cuda())   # nn.CosineEmbeddingLoss, target=1 → 유사도 ↑
+loss = hidden_rep_loss_weight * hidden_loss + ce_loss_weight * ce
+# 변형 2: feature map 회귀 (student에 regressor로 채널/크기 맞춤)
+loss = feature_map_weight * mse_loss(regressor_feature_map, teacher_feature_map) + ce_loss_weight * ce</code></pre>
+<p class="warn"><b>KD 함정</b>: 모델이 (logits, hidden) 튜플을 반환한다. teacher는 <code>_, teacher_hidden = teacher(x)</code>, student는 <code>logits, hidden = student(x)</code> 로 받는다. soft target은 <b>teacher softmax(T)</b>가 앞(타깃), student가 뒤(예측)이다. 온도 T↑ → 분포가 평평해져 "dark knowledge" 노출.</p>
+<h3>3-5. KV Cache Pruning</h3>
+<p class="card">KV cache 바이트 = 2(K와 V) · batch · n_layers · <b>n_kv_heads</b> · seq_len · head_dim · dtype_bytes &nbsp;(FP16/BF16=2, FP32=4)<br>head_dim = hidden_size / num_attention_heads &nbsp;·&nbsp; GQA면 n_kv_heads &lt; n_q_heads</p>
+<pre><code># attn_kv shape = [B, H, Q, K]  (K = 캐시된 key 개수).  score가 높은 K개를 budget만큼 남김
+StreamingLLM: scores = torch.arange(K).float().repeat(B, H, 1)     # 최근일수록 큼
+              scores[:, :, :n_sink] = float("inf")                  # 앞 n_sink(4)개 attention sink는 항상 유지
+H2O:          scores = attn_kv.sum(dim=-2)                          # 모든 query가 준 attention 누적 (Q 축 합)  → [B,H,K]
+              (<code>recent_size = budget // 2</code>, <code>scores[..., -recent_size:] = inf</code>: 최근 절반은 무조건 유지 + 나머지는 누적 점수 상위)
+              선택: <code>keep = scores.topk(budget, dim=-1).indices.sort(-1).values</code> (원래 순서로 정렬)
+H2O-norm:     scores / count,  count = torch.arange(K, 0, -1)       # j번째 key를 볼 수 있었던 query 수로 나눔
+SnapKV:       scores = attn_kv[:, :, -w:, :].sum(dim=2)             # 마지막 w개 query(관측 윈도우)만 합산
+              pooled[:, :, j] = scores[:, :, max(0,j-half):min(K,j+half+1)].max(dim=-1).values   # kernel 범위 max-pooling
+              scores[:, :, -w:] = float("inf")                      # 관측 윈도우는 유지</code></pre>
+<p class="mut">Passkey 평가: 긴 filler 속 비밀키 위치(depth 0.1~0.9)를 바꿔가며 pruning 후에도 답하는지 확인. 정확도 = 정답 키가 생성 텍스트에 포함되는지.<br>이 실습에 <b>weight pruning(magnitude 등) 코드는 없다</b>. 시험 포인트의 "Pruning: 중요도 기준으로 대상 제거"는 KV 토큰 중요도(score) 선택으로 나온다. 일반 상식: magnitude pruning은 |w|가 작은 것부터 mask 0, sparsity = 0의 비율.</p>
+<h3>3-6. Speculative Decoding</h3>
+<pre><code>draft:  for _ in range(gamma): x, cache = greedy_step(draft_model, x, cache); tokens.append(x)    # 작은 모델이 γ개 순차 생성
+        drafted = torch.cat(tokens, dim=-1)
+verify: verify_ids = torch.cat([x, drafted], dim=-1)          # 마지막 확정 토큰 + draft γ개를 한 번에 target에 넣음 (병렬 1 forward)
+        preds = target(verify_ids, past_key_values=cache, use_cache=True).logits[0].argmax(-1)
+accept: n = 0
+        for i in range(gamma):
+            if drafted[0, i] == preds[i]: n += 1       # 앞에서부터 비교, 첫 불일치에서 break
+            else: break
+        new_tokens = torch.cat([drafted[:, :n], preds[n].view(1, 1)], dim=1)   # n개 수락 + target의 예측 1개(보정/보너스)
+# 한 라운드에 확정되는 토큰: 최소 1개, 최대 γ + 1개.  결과는 target greedy와 동일 (손실 없는 가속)
+# EAGLE/DFlash 쪽 빈칸: tree_mask[child] |= tree_mask[parent];  best_candidate = accept_lengths.argmax();  accept_length = accept_lengths[best_candidate]
+#   draft_hidden = draft_hidden[:, -num_draft:, :];  draft_logits = model.compute_logits(draft_hidden, output_head);  draft_tokens = argmax(draft_logits, -1)</code></pre>
+
+<h2 id="data">4. 데이터: 시계열 · 추천</h2>
+<h3>4-1. 시계열 (yfinance, LSTM/Conv1d/RNN, Encoder–Decoder)</h3>
+<pre><code>df = yf.download('GOOG', start=..., end=...)           # 컬럼 Open/High/Low/Close/Volume
+train_len = math.ceil(len(df) * 0.8);  train = df[:train_len][['Open']];  test = df[train_len:][['Open']]   # 시간 순서 split (shuffle X)
+scaler = MinMaxScaler(feature_range=(0, 1))
+train_scaled = scaler.fit_transform(train.values)      # fit은 train에만!
+test_scaled  = scaler.transform(test.values)           # test는 transform만 (data leakage 방지)
+# x' = (x − min) / (max − min);  복원 scaler.inverse_transform(pred.reshape(-1, 1))
+# 슬라이딩 윈도우 (look-back L = 50)
+for i in range(len(data) - L):
+    features.append(data[i : i + L]);  labels.append(data[i + L, 0])      # X: (N, L, 1),  y: (N,)
+# Seq2seq(다중 스텝)면 range(len − L − target_len), labels = data[i+L : i+L+target_len]  → y: (N, target_len, 1)</code></pre>
+<table>
+<tr><th>모델</th><th>코드</th></tr>
+<tr><td>LSTM</td><td><code>nn.LSTM(input_size, hidden_size, num_layers, batch_first=True)</code> → out (B, L, H) → <code>nn.Linear(hidden_size, 1)</code> → (B, L, 1) → 마지막 시점 <code>[:, -1, 0]</code></td></tr>
+<tr><td>RNN</td><td><code>nn.RNN(input_size, hidden_size, num_layers, batch_first=True)</code>, <code>out, h = rnn(x)</code>. h: (num_layers, B, H)</td></tr>
+<tr><td>Conv1d</td><td><code>nn.Conv1d(in_channels=input_size, out_channels=hidden_size, kernel_size=2, stride=1)</code>. 입력은 (B, C, L)이라 <code>x.transpose(1, 2)</code> → conv → 다시 <code>transpose(1, 2)</code> → <code>Linear(hidden_size, 1)</code>. 길이 L → L − k + 1</td></tr>
+<tr><td>Enc–Dec</td><td>Encoder: <code>_, h = rnn(x); return h</code>. Decoder: <code>out, h = rnn(x, h); out = fc(out)</code> (<code>fc: Linear(hidden, input_size)</code>). 디코더 첫 입력 = <code>source[:, -1, :].unsqueeze(1)</code>, 이후 입력 = 직전 출력, 결과 <code>torch.stack(preds, dim=1)</code></td></tr>
+</table>
+<p class="card"><b>RMSE</b> = √( mean (y − ŷ)² ) = <code>np.sqrt(mean_squared_error(y_test, pred))</code> &nbsp;·&nbsp; <b>MAPE</b> = mean( |y − ŷ| / |y| ) = <code>mean_absolute_percentage_error(y_test, pred)</code> (곱하기 100 안 함, 0.06 = 6%)<br>두 함수 모두 인자 순서 <b>(정답, 예측)</b></p>
+<h3>4-2. 추천 (MovieLens): NCF</h3>
+<pre><code>df.userId = LabelEncoder().fit_transform(df.userId.values)       # id를 0..N-1로 (Embedding 인덱스용)
+train_test_split(df, test_size=0.1, random_state=42, stratify=df.rating.values)
+class NCF(nn.Module):
+    user_embedding = nn.Embedding(n_users, 32);  movie_embedding = nn.Embedding(n_movies, 32)
+    fc1 = nn.Linear(64, 32)          # 64 = user 32 + movie 32 (concat)
+    fc2 = nn.Linear(32, 1)
+    forward: x = torch.cat([u_emb, m_emb], dim=1) → fc1 → ReLU → fc2          # 평점 회귀, loss = MSELoss
+# Precision@K / Recall@K (relevant = rating ≥ 3.5)
+user별 예측 점수로 내림차순 정렬 → 상위 k;  hits = 상위 k 중 relevant 수
+Precision@k = hits / k;   Recall@k = hits / (user의 전체 relevant 수)</code></pre>
+<h3>4-3. 추천: NGCF (그래프)</h3>
+<p class="card">
+degree norm: 1 / √(d_u · d_i) &nbsp;(<code>1.0 / torch.sqrt(deg[src] * deg[dst])</code>)<br>
+m_(u←i) = norm · ( W₁·h_i + W₂·(h_i ⊙ h_u) ) &nbsp;&nbsp; m_(u←u) = W₁·h_u (self-loop)<br>
+h_u^(l) = LeakyReLU( m_(u←u) + Σ_{i∈N(u)} m_(u←i) ) &nbsp; (negative_slope = 0.2)<br>
+최종 임베딩 = 모든 층 출력 <b>concat</b> (<code>torch.concat(layer_outputs, dim=-1)</code>, 초기 임베딩 H⁰ 포함)<br>
+BPR loss = −mean( log σ( ŷ_ui − ŷ_uj ) ) + λ·(‖e_u‖² + ‖e_i‖² + ‖e_j‖²) / B, &nbsp; ŷ = e_u · e_i (내적)<br>
+NDCG@k = DCG / IDCG, &nbsp; DCG = Σ 1 / log₂(rank + 2) (rank는 0부터)</p>
+<pre><code>edge_index = tensor([src(user), dst(movie + num_users)])         # item id는 user 수만큼 offset
+deg.index_add_(0, src, ones);  deg.index_add_(0, dst, ones)      # 노드 차수
+agg.index_add_(0, dst, msg_for_dst)                              # 메시지를 목적지 노드에 합산
+self.node_embeddings = nn.Embedding(num_users + num_items, dim);  nn.init.xavier_uniform_(weight)
+user_features = final[:num_users];  item_features = final[num_users:]
+neg_item = torch.randint(0, num_movies, (batch,))                # negative sampling
+scores = item_features @ user_emb;  torch.topk(scores, k)        # 추천 상위 k</code></pre>
+<p class="warn"><b>정답 노트북 주의</b>: <code>RecSys_GCF_sol</code>의 <code>aggregated_messages.index_add(0, src, edge_messages_for_src)</code>는 언더스코어가 없는 out-of-place 연산이라 결과가 버려진다(user 쪽 이웃 메시지가 반영 안 됨). 시험 빈칸에는 in-place <code>index_add_</code>로 쓰는 것이 맞다.</p>
+<h3>4-4. 라이브러리 (데이터)</h3>
+<table><tr><th>라이브러리</th><th>쓰임</th></tr>
+<tr><td><code>sklearn.preprocessing</code></td><td><code>MinMaxScaler</code> (fit/transform/inverse_transform), <code>LabelEncoder</code></td></tr>
+<tr><td><code>sklearn.model_selection</code></td><td><code>train_test_split(test_size, random_state, stratify)</code></td></tr>
+<tr><td><code>sklearn.metrics</code></td><td><code>mean_squared_error</code>, <code>mean_absolute_percentage_error</code> (정답, 예측 순)</td></tr>
+<tr><td><code>yfinance</code></td><td><code>yf.download(ticker, start, end)</code></td></tr>
+<tr><td><code>torch_geometric</code></td><td><code>download_url</code>, <code>extract_zip</code> (그래프 데이터 다운로드), 연산은 직접 구현</td></tr>
+<tr><td><code>pandas / numpy</code></td><td><code>df[:n][['Open']]</code>, <code>np.array(features)</code> → <code>torch.tensor(dtype=torch.float32)</code></td></tr></table>
+
+<h2 id="rag">5. RAG (LlamaIndex, CRAG, Agentic RAG, MCP)</h2>
+<h3>5-1. LlamaIndex 기본</h3>
+<pre><code>from llama_index.core import VectorStoreIndex, SimpleDirectoryReader, Document, PromptTemplate, Settings, get_response_synthesizer
+from llama_index.core.node_parser import SentenceSplitter
+documents = SimpleDirectoryReader("data").load_data()           # 파일 → Document 리스트
+parser = SentenceSplitter(chunk_size=1024, chunk_overlap=200)    # chunk_size는 토큰 단위
+nodes = parser.get_nodes_from_documents(documents)
+text_splitter = SentenceSplitter(chunk_size=200, chunk_overlap=50)
+index = VectorStoreIndex.from_documents(documents, transformations=[text_splitter])   # 임베딩 생성 + 저장 (splitter 생략 시 기본 설정)
+query_engine = index.as_query_engine()                           # retriever + synthesizer
+retriever = index.as_retriever(similarity_top_k=2);  ret = retriever.retrieve(query)   # NodeWithScore 리스트, ret[i].text / .node.get_content()
+Settings.llm = OpenAI(model=...);  Settings.embed_model = OpenAIEmbedding(model="text-embedding-3-small")
+# 인덱스 관리
+index.insert(Document(text=..., id_="new_doc_id"))               # 추가
+index.update_ref_doc(doc, update_kwargs={"delete_kwargs": {"delete_from_docstore": True}})   # 수정
+index.refresh_ref_docs([doc]);  index.delete_ref_doc(doc.doc_id, delete_from_docstore=True)   # 갱신 / 삭제
+# 외부 문서 로드
+WikipediaReader().load_data(page_names, auto_suggest=False)</code></pre>
+<h3>5-2. Custom Query Engine (retrieve → prompt → generate)</h3>
+<pre><code>class OurCustomQueryEngine(CustomQueryEngine):
+    retriever: BaseRetriever;  response_synthesizer: BaseSynthesizer;  llm: OpenAI;  qa_prompt: PromptTemplate
+    def custom_query(self, query_str: str):
+        nodes = self.retriever.retrieve(query_str)
+        context_str = "\n\n".join([n.node.get_content() for n in nodes])
+        response = self.llm.complete(self.qa_prompt.format(context_str=context_str, query_str=query_str))
+        return str(response)
+PromptTemplate("Context information is below.\n---\n{context_str}\n---\nGiven the context information and not prior knowledge, answer the query.\nQuery: {query_str}\nAnswer: ")
+get_response_synthesizer(response_mode="compact")
+# 직접 OpenAI 호출: openai.chat.completions.create(model=..., messages=[{"role":"system",..},{"role":"user",..}], temperature=0).choices[0].message.content</code></pre>
+<p class="card"><b>chunk 설정</b>: chunk_size 작음(200) → 정밀하지만 문맥 끊김, 큼(1024) → 문맥은 풍부하지만 노이즈·비용↑. overlap은 경계에서 문맥이 잘리는 것을 완화한다. <code>similarity_top_k</code>↑ → recall↑, context 길이·노이즈↑.<br><b>임베딩 검색 = cosine similarity</b>: <code>np.dot(E, q) / (np.linalg.norm(E, axis=1) * np.linalg.norm(q))</code> 후 상위 k를 <code>np.argsort(-scores)[:k]</code>.</p>
+<h3>5-3. CRAG 실습 (Task 1 ~ 2, 평가)</h3>
+<pre><code>데이터: bz2.open(path, 'rt') 로 줄마다 json.loads;  항목 키: query, answer, alt_ans, domain, question_type, static_or_dynamic, search_results
+전처리: BeautifulSoup(html["page_result"], features="lxml").get_text(" ", strip=True)         # HTML → 텍스트
+        blingfire.text_to_sentences_and_offsets(document)  → (_, offsets);  document[start:end]   # 문장 단위 chunk
+임베딩: openai.embeddings.create(model="text-embedding-3-small", input=texts).data[i].embedding   → np.array
+검색:   LlamaIndexRetriever: SentenceSplitter(chunk_size=512, chunk_overlap=0) → VectorStoreIndex → as_retriever(similarity_top_k=topk)
+RAG:    retrieve(상위 chunk) → Reader.generate_response(query, retrieved) → answer
+KG 보강: KGQueryEngine (LLM이 질의 생성 → KG API 호출) 결과를 retrieved_results에 extend 로 합침  (web search 결과 + KG 결과)</code></pre>
+<h3>5-4. LLM-as-Judge 평가 (CRAG)</h3>
+<ul>
+<li>프롬프트 입력: Question, Ground Truth 리스트(<code>[answer] + alt_ans</code>), Model Prediction. 출력은 JSON <code>{"Accuracy": "True"/"False"}</code></li>
+<li>규칙: 정답 목록 중 하나와 일치 → True / "모르겠다·정보 부족" → <b>항상 False</b> / 정답이 "invalid question"이면 예측이 정확히 "invalid question"일 때만 True</li>
+<li><code>parse_response</code>: <code>response.lower()</code> → <code>json.loads</code> → <code>"accuracy" in resp and resp["accuracy"] in (True, "true")</code> 이면 1, 아니면 −1 (파싱 실패도 −1)</li>
+<li>점수 계산 루프: 소문자로 바꾼 예측 == 정답 → <code>n_correct_exact</code> / 예측에 "i don't know" 포함 → <code>n_miss</code> / 나머지는 LLM judge(<code>parse_response</code>)가 1이면 <code>n_correct</code>. <code>n_hallucinate = N - n_correct_exact - n_correct - n_miss</code>, <b><code>CRAG_score = n_correct_exact + 0.5*n_correct - n_hallucinate</code></b> (환각은 감점, 모른다고 하면 0점)</li>
+<li>실습 평가 레벨: L0(검색 없음) → L1(1회 검색+답) → L2(검증: <code>verify_answer</code>로 근거 지지 여부 확인) → Agentic(planner가 매 단계 다음 action 하나를 결정: 검색·KG 호출·answer)</li></ul>
+<h3>5-5. MCP (Model Context Protocol)</h3>
+<pre><code># 서버 (fastmcp)
+from fastmcp import FastMCP
+mcp = FastMCP(name="Finance KG MCP Server")
+@mcp.tool()                      # LLM이 호출하는 함수: docstring + 타입힌트가 tool 설명/스키마가 됨
+def get_price_history(ticker_name: str): ...
+@mcp.resource("...")             # 읽기 전용 데이터 (예: 회사명 포맷 예시)
+실행: fastmcp run finance_MCP.py --transport sse --port 8081 --host 0.0.0.0     # 클라이언트 URL: http://127.0.0.1:8081/sse
+# 클라이언트 (llama-index-tools-mcp) — async
+from llama_index.tools.mcp import BasicMCPClient, McpToolSpec
+from llama_index.core.agent.workflow import FunctionAgent, ToolCall, ToolCallResult
+mcp_client = BasicMCPClient(external_mcp_server)
+mcp_tool = McpToolSpec(client=mcp_client)
+tools = await mcp_tool.to_tool_list_async()          # MCP tool → LlamaIndex tool
+agent = FunctionAgent(tools=tools, llm=llm, system_prompt=...)    # LLM이 tool 선택·인자 생성·호출</code></pre>
+<p class="mut">API 서버는 <code>uvicorn server:app --port 8000</code>(FastAPI), MCP 서버는 별도 venv(<code>uv venv</code>)에서 실행한다(클라이언트와 <code>mcp</code> 패키지 버전이 달라서). 질의 시 API 키는 환경변수 <code>OPENAI_API_KEY</code>.</p>
+
+<h2 id="trap">6. 자주 헷갈리는 것 (빈칸 변형 대비)</h2>
+<table>
+<tr><th>항목</th><th>맞는 것</th></tr>
+<tr><td>Attention scale</td><td><code>/ keys.shape[-1] ** 0.5</code> (d_k, 헤드 차원). 마스크는 softmax <b>전</b>에 −inf</td></tr>
+<tr><td>Causal mask</td><td><code>torch.triu(torch.ones(T, T), diagonal=1)</code> 가 True인 곳(미래)을 가림</td></tr>
+<tr><td>next-token 정답</td><td>입력보다 <b>한 칸 뒤</b>(<code>[i+1 : i+L+1]</code>), logits는 <code>[:, :-1]</code> / label은 <code>[:, 1:]</code></td></tr>
+<tr><td>분류 vs 생성의 출력 위치</td><td>분류: <code>[:, -1, :]</code> (마지막 토큰 1개), 생성: 모든 위치 학습, 추론 시 마지막 위치만 사용</td></tr>
+<tr><td>LoRA B 초기화</td><td>0 (A만 랜덤). 스케일 = α / r</td></tr>
+<tr><td>CrossEntropy 입력</td><td>logits(softmax 전) + 정수 라벨. LLM은 <code>flatten(0, 1)</code>로 (B·T, V) 로 맞춤. <code>BCEWithLogitsLoss</code>도 sigmoid 전 logits</td></tr>
+<tr><td>DPO</td><td>reference는 <code>no_grad</code>, 마스크로 응답 토큰만, β·(policy logratio − ref logratio), <code>-F.logsigmoid</code></td></tr>
+<tr><td>양자화 순서</td><td>x / scale → round → + zero_point → clamp.  복원 = scale · (q − zero_point)</td></tr>
+<tr><td>scale 분모</td><td>비대칭: (max − min) / (q_max − q_min).  대칭: max|x| / q_max</td></tr>
+<tr><td>KD</td><td>soft loss에만 T, <b>T²</b>를 곱함. teacher softmax가 target, teacher는 no_grad</td></tr>
+<tr><td>KV cache 크기</td><td>맨 앞의 <b>2</b>(K, V), head 수는 <b>KV head</b> 수(GQA)</td></tr>
+<tr><td>Speculative</td><td>draft γ개 + target 검증 1번. 수락 개수 n이면 확정 n + 1개</td></tr>
+<tr><td>스케일러</td><td>train에 fit, test는 transform만. 예측 후 inverse_transform</td></tr>
+<tr><td>Conv1d 입력</td><td>(B, C, L) → 시계열 (B, L, C)는 transpose(1, 2) 필요. LSTM/RNN은 <code>batch_first=True</code>면 (B, L, C) 그대로</td></tr>
+<tr><td>sklearn 인자 순서</td><td><code>metric(y_true, y_pred)</code></td></tr>
+<tr><td>평가 모드</td><td><code>model.eval()</code> + <code>torch.no_grad()</code> 를 평가에서 반드시, 학습 복귀 시 <code>model.train()</code></td></tr>
+<tr><td>device</td><td>입력 텐서 <code>.to(device)</code> 와 모델 device 일치. 결과 numpy 변환은 <code>.cpu().numpy()</code></td></tr>
+</table>
+<p class="mut">이 페이지는 실습 노트북의 정답 코드에서 정리했다. 개념 이론은 퀴즈 페이지의 이론 문항과 강의 자료를 같이 본다. <a href="../">← 퀴즈 목록</a></p>
+</main></body></html>
