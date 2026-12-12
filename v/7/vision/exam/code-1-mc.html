@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vision 코드 빈칸 1단계 · 4지선다</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+
+.menu{float:left;margin:0 10px 0 0;padding:7px;line-height:0;border-radius:10px}
+.menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#drawer{margin:0;inset:0 auto 0 0;width:min(340px,90vw);height:100%;max-height:none;padding:0;border:0;
+border-right:1px solid var(--line);background:var(--bg);color:var(--fg);box-shadow:8px 0 32px #0003}
+#drawer[open]{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
+#drawer::backdrop{background:#0005}
+#drawer .in{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
+.dh span{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.dh button{border:0;background:none;padding:2px 8px;font-size:1.1rem;color:var(--mut)}
+.dtop{display:flex;gap:18px;padding:4px 18px 14px;border-bottom:1px solid var(--line)}
+.dtop a{padding:2px 0;border-bottom:2px solid var(--line);color:var(--fg);font-size:.92rem;font-weight:600;text-decoration:none}
+.dtop a:hover{border-color:var(--acc)}
+#dlist{flex:1;overflow-y:auto;padding:0 18px 28px}
+.ds{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding-bottom:6px;
+border-bottom:1px solid var(--fg);font-size:1.02rem;font-weight:800}
+.ds span{font-size:.78rem;font-weight:400;color:var(--mut)}
+.rd{display:grid;grid-template-columns:40px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rn{padding-top:4px;font-size:.85rem;font-weight:700}.rd.done .rn{color:var(--ok)}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.pl a{position:relative;display:flex;justify-content:space-between;gap:6px;padding:4px 6px 9px;border-radius:4px;
+font-size:.8rem;color:var(--fg);text-decoration:none}.pl a:hover{background:var(--card)}
+.pl a small{color:var(--mut);font-size:.72rem}.pl a.done small{color:var(--ok);font-weight:700}
+.pl i{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;
+background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p)*100%) 100% no-repeat,var(--line)}
+.pl a.done i{background:var(--ok)}
+.pl a.cur{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700}
+.pl a.cur small{color:inherit}
+.dh button:focus-visible,.dtop a:focus-visible,.pl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.prog{height:3px;margin:8px 0 0;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:calc(var(--r,0)*100%);background:var(--ok);transition:width .3s ease}
+h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin:36px 0 4px}
+.q{padding:18px 20px;margin:14px 0;border-radius:14px;box-shadow:0 1px 2px #0000000a;transition:border-color .2s,box-shadow .2s}
+.q h3{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:999px;background:var(--code);letter-spacing:.01em}
+.q.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--okbg)}.q.wrong{border-color:var(--no);box-shadow:0 0 0 3px var(--nobg)}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+.opt{min-width:0;align-items:center;padding:11px 14px;border-radius:10px;transition:border-color .15s,background .15s,transform .1s}
+.opt.code-opt{align-items:flex-start}
+.opt b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--code);font-size:.85rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.opt:active:not(:disabled){transform:scale(.995)}
+.opt.ok b{background:var(--ok);color:#fff}.opt.no b{background:var(--no);color:#fff}
+.opt:disabled:not(.ok):not(.no){opacity:.55}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+button:focus-visible,.mine:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.answer{padding:12px 14px;border-radius:0 8px 8px 0;animation:rise .2s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-4px)}}
+#reset,.reveal{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grade button{margin-left:8px}
+@media (prefers-reduced-motion:reduce){.answer{animation:none}.prog i,.q,.opt{transition:none}}
+</style></head><body><main>
+<header><button class="menu" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>퀴즈 목록</span>
+<button id="dx" aria-label="닫기">✕</button></div>
+<div class="dtop"><a href="../../index.html">홈</a><a href="../../cheatsheet/">치트시트</a></div>
+<div id="dlist"></div></div></dialog><h1>Vision 시험 대비 · 코드 빈칸 1단계 · 4지선다</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="dim-1-mc.html" class="">차원 · 4지선다</a><a href="code-1-mc.html" class="cur">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
+<div class="prog"><i id="prog"></i></div>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>18</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">시험처럼 코드의 일부가 비어 있는 문제다. '작성 필요' 자리에 들어갈 코드를 고른다. 출처: 01_Intro p.17, 02_DNN_CNN p.11–40, 03_Attention p.10–19, 04_Applications p.6–9, 29, 65, 81</p>
+<h2>출제 포인트 1-1 · 주요 layer의 의미와 구성</h2><section class="q" id="C1"><h3>C1 · 4지선다 · CNN 분류기의 FC 입력</h3><p>CIFAR-10(32×32 RGB, 10클래스) 분류용 작은 CNN. 입력은 <code>(B, 3, 32, 32)</code> = (Batch 크기, Channel, 높이, 너비)다. <code>self.features</code>로 특징을 뽑은 뒤 <code>torch.flatten</code>으로 펼쳐 <code>self.fc</code>로 분류한다.</p><pre><code>class SmallCNN(nn.Module):
+    def __init__(self, num_classes=10):
+        super().__init__()
+        self.features = nn.Sequential(
+            nn.Conv2d(3, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+            nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+        )
+        <span class="blank">### 작성 필요 ###</span>
+
+    def forward(self, x):
+        return self.fc(torch.flatten(self.features(x), 1))</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>self.fc = nn.Linear(32, num_classes)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>self.fc = nn.Linear(16 * 16 * 16, num_classes)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>self.fc = nn.Linear(num_classes, 32 * 8 * 8)</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>self.fc = nn.Linear(32 * 8 * 8, num_classes)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>padding=1인 3×3 conv는 크기를 유지하고 MaxPool2d(2)가 절반으로 줄인다: 32 → 16 → 8. 채널 32 × 8 × 8 = 2048을 펼쳐 넣는다.</p><p class="src">근거: 02_DNN_CNN.pdf p.20, 36</p></div></section><section class="q" id="C2"><h3>C2 · 4지선다 · 흑백 소형 이미지용 ResNet</h3><p>ImageNet용 ResNet18(<code>conv1</code>이 RGB 3채널 입력 7×7 stride 2, 뒤에 <code>maxpool</code>)을 흑백(1채널) 28×28 이미지 5분류에 맞춘다. 작은 이미지라 해상도를 초반에 줄이지 않게 한다.</p><pre><code>model = models.resnet18(weights=None)
+<span class="blank">### 작성 필요 ###</span>
+model.maxpool = nn.Identity()
+model.fc = nn.Linear(model.fc.in_features, 5)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>model.conv1 = nn.Conv2d(3, 64, kernel_size=3, stride=1, padding=1, bias=False)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>model.conv1 = nn.Conv2d(1, 3, kernel_size=3, stride=1, padding=1, bias=False)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>model.conv1 = nn.Conv2d(64, 1, kernel_size=3, stride=1, padding=1, bias=False)</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>model.conv1 = nn.Conv2d(1, 64, kernel_size=3, stride=1, padding=1, bias=False)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>첫 conv의 입력 채널은 이미지 채널(흑백 1), 출력은 다음 층이 기대하는 64다. 실습은 3채널 CIFAR라 <code>Conv2d(3, 64, ...)</code>였다.</p><p class="src">근거: 01_ResNet18_CIFAR10 <code>build_resnet18_for_cifar10</code></p></div></section><section class="q" id="C3"><h3>C3 · 4지선다 · Conv로 만든 patch embedding</h3><p>ViT의 patch embedding: 이미지를 <code>patch</code>×<code>patch</code> 크기의 겹치지 않는 patch로 자르고 각 patch를 <code>dim</code> 차원 Vector로 선형 투영하는 일을 <code>Conv2d</code> 하나로 한다. 입력은 <code>(B, C, H, W)</code>, 출력은 <code>(B, N, dim)</code> (N = patch 수)이다.</p><pre><code>class PatchEmbed(nn.Module):
+    def __init__(self, in_ch=3, patch=4, dim=128):
+        super().__init__()
+        <span class="blank">### 작성 필요 ###</span>
+
+    def forward(self, x):                      # (B, C, H, W)
+        x = self.proj(x)                       # (B, dim, H/p, W/p)
+        return x.flatten(2).transpose(1, 2)    # (B, N, dim)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>self.proj = nn.Conv2d(in_ch, dim, kernel_size=patch, stride=1)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>self.proj = nn.Conv2d(in_ch, dim, kernel_size=3, padding=1)</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>self.proj = nn.Conv2d(in_ch, dim, kernel_size=patch, stride=patch)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>self.proj = nn.Linear(in_ch * patch * patch, dim)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>kernel = stride = patch면 겹치지 않는 패치마다 가중치 하나로 투영한다. 32/4 = 8이라 8×8 = 64개 Token이 나온다.</p><p class="src">근거: 03_Attention.pdf p.12–13, 02_ViT_CIFAR10 <code>to_patch_embedding</code></p></div></section><section class="q" id="C4"><h3>C4 · 4지선다 · [CLS]와 위치 Embedding</h3><p>ViT의 <code>forward</code>. patch Token <code>(B, N, D)</code> = (Batch 크기, patch 수, Embedding 차원) 앞에 학습되는 [CLS] Token을 하나 붙이고, 위치 Embedding <code>self.pos_embedding</code> <code>(1, N+1, D)</code>를 더한다. 분류는 Encoder 출력의 0번 Token으로 한다.</p><pre><code>def forward(self, img):
+    x = self.patch_embed(img)                  # (B, N, D)
+    cls = self.cls_token.expand(x.shape[0], -1, -1)   # (B, 1, D)
+    <span class="blank">### 작성 필요 ###</span>
+    x = self.encoder(x)
+    return self.head(x[:, 0])</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>x = torch.cat([cls, x], dim=-1) + self.pos_embedding</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>x = torch.cat([x, cls], dim=1) + self.pos_embedding</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>x = torch.cat([cls, x], dim=1) + self.pos_embedding</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>x = torch.cat([cls, x], dim=0) + self.pos_embedding</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>Token 축(dim=1)으로 맨 앞에 붙여 <code>(B, N+1, D)</code>를 만든다. 뒤에 붙이면 <code>x[:, 0]</code>이 [CLS]가 아니다.</p><p class="src">근거: 03_Attention.pdf p.14, 02_ViT_CIFAR10 <code>ViT.forward</code></p></div></section><section class="q" id="C5"><h3>C5 · 4지선다 · U-Net skip 연결</h3><p>U-Net 디코더의 <code>Up</code> 블록. 아래 층 디코더 특징 <code>x1</code>을 <code>ConvTranspose2d</code>로 2배 올린 뒤, 같은 해상도의 인코더 특징 <code>x2</code>(skip connection)와 합친다. 모양은 (Batch, Channel, 높이, 너비)이고, 뒤의 <code>self.conv</code>는 <code>DoubleConv(2C, C)</code>라 Channel 2C를 입력으로 받는다.</p><pre><code>def forward(self, x1, x2):    # x1: (B, 2C, h, w) 디코더, x2: (B, C, 2h, 2w) 인코더
+    x1 = self.up(x1)             # ConvTranspose2d(2C, C, 2, stride=2) → (B, C, 2h, 2w)
+    <span class="blank">### 작성 필요 ###</span>
+    return self.conv(x)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>x = torch.cat([x2, x1], dim=0)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>x = x1 + x2</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>x = torch.cat([x2, x1], dim=1)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>x = torch.cat([x2, x1], dim=-1)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>U-Net의 skip은 채널 축(dim=1) concat이다. 더하면 채널이 C라 2C를 기대하는 conv에서 오류가 난다.</p><p class="src">근거: 04_Applications.pdf p.81, 04_Unet <code>Up</code></p></div></section><h2>출제 포인트 1-2 · 모델의 결과와 정답을 학습으로 연결</h2><section class="q" id="C6"><h3>C6 · 4지선다 · 학습 step</h3><p>이미지 분류 학습 루프. <code>loader</code>가 주는 Batch 하나(<code>images</code>, 정답 <code>labels</code>)로 가중치를 한 번 갱신한다. <code>criterion</code>은 <code>nn.CrossEntropyLoss()</code>다.</p><pre><code>for images, labels in loader:
+    images, labels = images.to(device), labels.to(device)
+    <span class="blank">### 작성 필요 (4줄) ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>loss = criterion(model(images), labels)
+loss.backward()
+optimizer.zero_grad()
+optimizer.step()</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>optimizer.zero_grad()
+loss = criterion(model(images), labels)
+optimizer.step()
+loss.backward()</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>optimizer.zero_grad()
+loss = criterion(model(images), labels)
+loss.backward()
+optimizer.step()</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>optimizer.zero_grad()
+loss = criterion(labels, model(images))
+loss.backward()
+optimizer.step()</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>기울기 초기화 → 순전파와 손실 → 역전파 → 갱신. <code>backward</code> 뒤에 <code>zero_grad</code>하면 기울기가 사라지고, <code>step</code> 뒤에 <code>backward</code>하면 갱신할 기울기가 없다. 손실에는 (logits, 정답) 순서로 넣는다.</p><p class="src">근거: 01_ResNet18_CIFAR10 <code>train_one_epoch</code></p></div></section><section class="q" id="C7"><h3>C7 · 4지선다 · 이진 분할 예측 마스크</h3><p><code>logits</code>: <code>(B, 1, H, W)</code> = sigmoid 전 값 $z$. $$\hat{y} = \mathbb{1}\big[\sigma(z) &gt; 0.5\big]$$ 빈칸: <code>pred_mask</code> (float 0/1).</p><pre><code>logits = model(imgs)
+pred_mask = <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>(logits &gt; 0.5).float()</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>logits.argmax(dim=1, keepdim=True).float()</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>(torch.softmax(logits, dim=1) &gt; 0.5).float()</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>(torch.sigmoid(logits) &gt; 0.5).float()</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>손실 안에 들어 있던 sigmoid를 추론에서는 직접 적용한다. 채널이 1개라 softmax는 항상 1, argmax는 항상 0이다.</p><p class="src">근거: 04_Unet <code>visualize_predictions</code></p></div></section><section class="q" id="C8"><h3>C8 · 4지선다 · Grad-CAM 채널 가중치</h3><p><code>activ</code> $A$, <code>grad</code> = 클래스 점수 $y$의 $A$에 대한 gradient. 둘 다 <code>(B, C, H, W)</code> = (Batch 크기, Channel, 높이, 너비). $$w_c = \frac{1}{HW}\sum_{h,w} \frac{\partial y}{\partial A_c(h, w)}, \qquad \text{cam} = \mathrm{ReLU}\Big(\sum_c w_c A_c\Big)$$ 빈칸: <code>w</code> <code>(B, C, 1, 1)</code>.</p><pre><code><span class="blank">### 작성 필요 ###</span>
+cam = F.relu((w * activ).sum(dim=1, keepdim=True))</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>w = grad.mean(dim=1, keepdim=True)</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>w = grad.mean(dim=(2, 3), keepdim=True)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>w = grad.mean(dim=(2, 3))</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>w = grad.mean(dim=(0, 1), keepdim=True)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>공간 축 평균으로 채널마다 중요도 하나를 만든다. <code>keepdim=True</code>여야 <code>(B, C, 1, 1)</code>이 activation에 broadcast된다.</p><p class="src">근거: 01_ResNet18_CIFAR10 <code>GradCAM</code></p></div></section><section class="q" id="C9"><h3>C9 · 4지선다 · 정확도 세기</h3><p>분류 모델 평가. Batch마다 맞힌 개수를 더해 전체 정확도를 구한다. <code>logits</code>는 <code>(B, C)</code> = (Batch 크기, 클래스 수), <code>y</code>는 정답 클래스 번호 <code>(B,)</code>다.</p><pre><code>@torch.no_grad()
+def accuracy(model, loader):
+    model.eval()
+    correct, total = 0, 0
+    for x, y in loader:
+        logits = model(x)
+        <span class="blank">### 작성 필요 ###</span>
+        total += y.size(0)
+    return correct / total</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>correct += (logits.argmax(dim=1) == y).sum().item()</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>correct += (logits.argmax(dim=0) == y).sum().item()</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>correct += (logits.argmax(dim=1) == y).float().mean().item()</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>correct += (logits.max(dim=1).values == y).sum().item()</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>클래스 축(dim=1)의 argmax가 예측이다. Batch 평균을 더하면 <code>total</code>로 나눌 때 틀린다. <code>max().values</code>는 확률이지 클래스 번호가 아니다.</p><p class="src">근거: 01_ResNet18_CIFAR10 <code>accuracy_top1</code></p></div></section><h2>출제 포인트 2 · 의도에 맞는 데이터 구성</h2><section class="q" id="C10"><h3>C10 · 4지선다 · 정규화 되돌리기</h3><p><code>x</code>: <code>(B, 3, H, W)</code>, <code>mean</code>, <code>std</code>: <code>(1, 3, 1, 1)</code>. 정규화: $x' = (x - \mu_c) / \sigma_c$. 빈칸: 원래 $x$ 반환.</p><pre><code>def denorm(x, mean, std):
+    mean = torch.tensor(mean).view(1, 3, 1, 1)
+    std = torch.tensor(std).view(1, 3, 1, 1)
+    <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>return x * std + mean</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>return (x - mean) / std</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>return x * mean + std</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>return (x + mean) * std</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>정규화가 <code>(x − mean)/std</code>이므로 역은 <code>x·std + mean</code>이다.</p><p class="src">근거: 01_ResNet18_CIFAR10 <code>denorm</code></p></div></section><section class="q" id="C11"><h3>C11 · 4지선다 · 분할 Dataset</h3><p>U-Net 이진 분할용 Dataset. 흑백 이미지와 0/1 마스크(각각 <code>(H, W)</code> = (높이, 너비) float32 numpy)를 Tensor로 돌려준다. <code>DataLoader</code>가 Batch로 묶어 U-Net(<code>Conv2d</code> 입력 <code>(B, C, H, W)</code>)과 <code>BCEWithLogitsLoss</code>(모델 출력 <code>(B, 1, H, W)</code>와 같은 모양의 float 정답 필요)에 그대로 넣을 수 있어야 한다.</p><pre><code>class MaskDataset(Dataset):
+    def __init__(self, images, masks):
+        self.images, self.masks = images, masks
+
+    def __len__(self):
+        return len(self.images)
+
+    def __getitem__(self, i):
+        <span class="blank">### 작성 필요 (2줄) ###</span>
+        return img, mask</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>img = torch.from_numpy(self.images[i]).unsqueeze(0)
+mask = torch.from_numpy(self.masks[i]).unsqueeze(0)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>img = torch.from_numpy(self.images[i])
+mask = torch.from_numpy(self.masks[i])</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>img = torch.from_numpy(self.images[i]).unsqueeze(-1)
+mask = torch.from_numpy(self.masks[i]).unsqueeze(-1)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>img = torch.from_numpy(self.images[i]).unsqueeze(0)
+mask = torch.from_numpy(self.masks[i]).long()</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>샘플은 <code>(C, H, W)</code>라 Channel 차원을 맨 앞에 붙인다. BCE의 타깃은 logits와 같은 모양의 float다.</p><p class="src">근거: 04_Unet <code>SyntheticCircleDataset</code></p></div></section><section class="q" id="C12"><h3>C12 · 4지선다 · 박스 좌표 변환</h3><p><code>boxes</code>: <code>(N, 4)</code> = <code>(cx, cy, w, h)</code> (중심 x, 중심 y, 너비, 높이) → <code>(x1, y1, x2, y2)</code> (왼쪽 위, 오른쪽 아래). $$x_1 = c_x - \tfrac{w}{2},\ \ y_1 = c_y - \tfrac{h}{2},\ \ x_2 = c_x + \tfrac{w}{2},\ \ y_2 = c_y + \tfrac{h}{2}$$</p><pre><code>def cxcywh_to_xyxy(boxes):
+    cx, cy, w, h = boxes.unbind(1)
+    <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>return torch.stack([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], dim=0)</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>return torch.stack([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], dim=1)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>return torch.stack([cx - w, cy - h, cx + w, cy + h], dim=1)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>return torch.stack([cx, cy, cx + w, cy + h], dim=1)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>중심에서 너비·높이의 절반씩 빼고 더한다. <code>dim=1</code>로 쌓아야 <code>(N, 4)</code>가 되고, <code>dim=0</code>이면 <code>(4, N)</code>이다.</p><p class="src">근거: 03_DETR <code>box_cxcywh_to_xyxy</code></p></div></section><h2>출제 포인트 3 · torchvision.transforms로 이미지 변형</h2><section class="q" id="C13"><h3>C13 · 4지선다 · train 변환</h3><p>이미지 분류의 train 전처리(torchvision <code>T.Compose</code>, 입력은 PIL 이미지). augmentation(<code>RandomResizedCrop</code>으로 64×64로 자르기, 좌우 뒤집기) 뒤에 Tensor로 바꾸고 Channel별 <code>mean</code>, <code>std</code>로 정규화한다.</p><pre><code>mean, std = [0.5, 0.5, 0.5], [0.5, 0.5, 0.5]
+train_tf = T.Compose([
+    T.RandomResizedCrop(64, scale=(0.8, 1.0)),
+    T.RandomHorizontalFlip(),
+    <span class="blank">### 작성 필요 (2줄) ###</span>
+])</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>T.Normalize(mean, std),
+T.ToTensor(),</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>T.ToTensor(),
+T.Normalize(mean, std),</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>T.ToTensor(),</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>T.Normalize(mean, std),</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p><code>Normalize</code>는 Tensor를 받으므로 <code>ToTensor</code> 뒤에 온다. 0인 픽셀은 (0 − 0.5)/0.5 = −1이 된다.</p><p class="src">근거: 01_Intro.pdf p.17, 01_ResNet18_CIFAR10 <code>train_tfms</code></p></div></section><section class="q" id="C14"><h3>C14 · 4지선다 · 이미지 한 장 추론</h3><p>학습된 분류 모델에 이미지 파일 한 장을 넣어 추론한다. <code>test_tf</code>는 PIL 이미지를 <code>(3, H, W)</code> Tensor로 바꾸는 test 전처리이고, 모델은 Batch 축이 있는 <code>(B, 3, H, W)</code> = (Batch 크기, Channel, 높이, 너비)를 받는다.</p><pre><code>img = Image.open(path).convert(&quot;RGB&quot;)
+x = <span class="blank">### 작성 필요 ###</span>
+logits = model(x)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>test_tf(img).unsqueeze(-1)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>test_tf(img)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>test_tf(img)[None, None]</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>test_tf(img).unsqueeze(0)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>변환 결과는 <code>(3, H, W)</code>이고 <code>unsqueeze(0)</code>이 맨 앞에 Batch 차원을 붙인다.</p><p class="src">근거: 01_Intro.pdf p.17, 03_DETR <code>detect</code></p></div></section><h2>출제 포인트 4 · 평가 Metric의 원리와 방법</h2><section class="q" id="C15"><h3>C15 · 4지선다 · IoU</h3><p>박스 <code>a</code>, <code>b</code>: <code>(x1, y1, x2, y2)</code> = (왼쪽 위 x, y, 오른쪽 아래 x, y). <code>inter</code> = 겹친 넓이. $$\mathrm{IoU} = \frac{\text{inter}}{\text{area}_a + \text{area}_b - \text{inter}}$$ 빈칸: IoU 반환.</p><pre><code>def box_iou(a, b):
+    ix1, iy1 = max(a[0], b[0]), max(a[1], b[1])
+    ix2, iy2 = min(a[2], b[2]), min(a[3], b[3])
+    inter = max(0, ix2 - ix1) * max(0, iy2 - iy1)
+    area_a = (a[2] - a[0]) * (a[3] - a[1])
+    area_b = (b[2] - b[0]) * (b[3] - b[1])
+    <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>return inter / (area_a + area_b - inter)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>return inter / (area_a + area_b)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>return inter / min(area_a, area_b)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>return (area_a + area_b - inter) / inter</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>합집합은 두 넓이의 합에서 두 번 센 교집합을 뺀 것이다.</p><p class="src">근거: 04_Applications.pdf p.6</p></div></section><section class="q" id="C16"><h3>C16 · 4지선다 · Precision과 Recall</h3><p><code>tp</code>, <code>fp</code>, <code>fn</code>: 한 클래스의 TP, FP, FN 개수. $$\text{precision} = \frac{TP}{TP + FP}, \qquad \text{recall} = \frac{TP}{TP + FN}$$</p><pre><code>def precision_recall(tp, fp, fn):
+    <span class="blank">### 작성 필요 (2줄) ###</span>
+    return precision, recall</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>precision = tp / (tp + fn)
+recall = tp / (tp + fp)</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>precision = tp / (tp + fp)
+recall = tp / (tp + fn)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>precision = tp / (tp + fp + fn)
+recall = tp / (tp + fn)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>precision = tp / (tp + fp)
+recall = tp / (tp + fp + fn)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>Precision은 예측한 것 중 맞은 비율(FP가 분모), Recall은 정답 중 찾은 비율(FN이 분모)이다.</p><p class="src">근거: 04_Applications.pdf p.7–9</p></div></section><section class="q" id="C17"><h3>C17 · 4지선다 · 혼동 행렬</h3><p>분류 평가. 정답 <code>labels</code>와 예측 <code>preds</code>(각각 클래스 번호 1D Tensor)로 혼동 행렬 <code>cm[정답, 예측]</code>(행 = 정답 클래스, 열 = 예측 클래스, 값 = 개수)을 채운 뒤 클래스별 정확도(= 그 클래스의 Recall)를 구한다.</p><pre><code>cm = torch.zeros(num_classes, num_classes, dtype=torch.long)
+for t, p in zip(labels, preds):
+    <span class="blank">### 작성 필요 ###</span>
+per_class_acc = cm.diagonal() / cm.sum(dim=1)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>cm[t, p] += 1</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>cm[p, t] += 1</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>cm[t, t] += 1</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>cm[p, p] += 1</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>행이 정답, 열이 예측이다. 뒤집으면 행 합이 예측 개수가 되어 Precision을 구하게 된다.</p><p class="src">근거: 01_ResNet18_CIFAR10 <code>confusion_and_perclass</code></p></div></section><section class="q" id="C18"><h3>C18 · 4지선다 · mIoU</h3><p><code>pred</code>, <code>target</code>: <code>(H, W)</code>, 픽셀별 클래스 번호. $P_c$, $T_c$ = 클래스 $c$의 예측·정답 픽셀 집합. $$\mathrm{IoU}_c = \frac{|P_c \cap T_c|}{|P_c \cup T_c|}, \qquad \mathrm{mIoU} = \frac{1}{C}\sum_c \mathrm{IoU}_c$$ <code>p</code>, <code>t</code>: 클래스 <code>c</code>인 픽셀이 True인 bool 마스크. 빈칸: IoU를 <code>ious</code>에 추가.</p><pre><code>def miou(pred, target, num_classes):
+    ious = []
+    for c in range(num_classes):
+        p, t = pred == c, target == c
+        <span class="blank">### 작성 필요 ###</span>
+    return sum(ious) / len(ious)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>ious.append((p &amp; t).sum().item() / t.sum().item())</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>ious.append((p &amp; t).sum().item() / (p | t).sum().item())</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>ious.append((p | t).sum().item() / (p &amp; t).sum().item())</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>ious.append((p == t).float().mean().item())</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>픽셀 집합의 교집합(<code>&amp;</code>)을 합집합(<code>|</code>)으로 나눈다. 정답 픽셀만 분모에 두면 Recall이고, <code>p == t</code>는 픽셀 정확도다.</p><p class="src">근거: 04_Applications.pdf p.65</p></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+document.getElementById('prog').style.setProperty('--r',(r+w)/qs.length);
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+
+(()=>{const $=i=>document.getElementById(i),d=$('drawer'),idx=new URL('../../index.html',location.href),
+pre=(idx.pathname.match(/\/v\/\d+\//)||['/'])[0].slice(1),here=location.href.split(/[?#]/)[0],
+h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;},
+done=href=>{const k=encodeURIComponent('qz:'+pre+href),
+v=(document.cookie.split('; ').find(c=>c.startsWith(k+'='))||'=').split('=')[1];return v.replace(/-/g,'').length;},
+P=fetch(idx).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/html')).catch(()=>null);
+function render(doc){if(!doc)return;const L=$('dlist');L.replaceChildren();let sub,sh,SD,ST;
+const fin=()=>{if(sh)sh.lastChild.textContent=SD+' / '+ST+' 문제';};
+doc.querySelectorAll('tr').forEach(tr=>{const th=tr.querySelector('th');if(!th)return;
+const m=th.textContent.trim().match(/^(.*)\s(\S+)$/)||[0,th.textContent.trim(),''];
+if(m[1]!==sub){fin();sub=m[1];SD=ST=0;sh=h('div','ds',m[1]);sh.append(h('span'));L.append(sh);}
+const row=h('div','rd'),pl=h('div','pl');let ok=1;
+tr.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href'),T=+a.querySelector('small').textContent.match(/\d+/)[0],
+D=Math.min(done(href),T),e=h('a'),bar=h('i');e.href=new URL(href,idx).href;bar.style.setProperty('--p',D/T);
+e.append(h('span','',a.firstChild.textContent.trim()),h('small','',D>=T?'✓':D+'/'+T),bar);
+if(D>=T)e.classList.add('done');else ok=0;
+if(e.href===here){e.classList.add('cur');e.setAttribute('aria-current','page');}
+SD+=D;ST+=T;pl.append(e);});
+if(ok)row.classList.add('done');row.append(h('span','rn',m[2]),pl);L.append(row);});fin();}
+$('menu').onclick=()=>{P.then(render).then(()=>{d.showModal();const c=d.querySelector('.cur');
+if(c)c.scrollIntoView({block:'center'});});};
+$('dx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close();};})();
+</script></body></html>
