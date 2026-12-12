@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vision 5회차 이론 · 4지선다</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+</style></head><body><main>
+<header><h1>Vision 5회차 시험 대비 · 이론 · 4지선다</h1><nav><a href="theory-1-mc.html" class="cur">이론 · 4지선다</a></nav>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>10</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">보기를 누르면 바로 채점된다. 출처: 02_DNN_CNN p.19–26, 37–39, 03_Attention p.9–22</p>
+<h2>이론 · CNN 합성곱 층의 설계 이유</h2><section class="q" id="Q1"><h3>Q1 · 4지선다</h3><p>100×100 흑백 이미지를 뉴런 1,000개의 완전 연결(FCN) 은닉층에 넣으면 Parameter가 10,000,000개다. 같은 이미지를 작은 Kernel의 합성곱으로 처리하면 Parameter가 크게 줄고 과적합도 줄어든다. 줄어드는 핵심 이유는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>입력 이미지의 해상도를 자동으로 절반으로 줄이기 때문이다</span></button><button class="opt" data-ok="1"><b>②</b><span>같은 Kernel 가중치를 이미지의 여러 영역에 재사용하고(Parameter 공유), 각 뉴런이 지역 패치에만 연결되기 때문이다</span></button><button class="opt" data-ok="0"><b>③</b><span>활성화 함수를 쓰지 않아 가중치가 필요 없기 때문이다</span></button><button class="opt" data-ok="0"><b>④</b><span>은닉층의 뉴런이 모든 픽셀에 같은 가중치 하나를 곱하기 때문이다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>합성곱은 작은 Kernel을 이미지 위에서 미끄러뜨리며 같은 가중치를 재사용하고(Parameter 공유), 지역 영역만 본다(지역 연결). 같은 패턴은 어디에 나타나도 검출된다(이동 불변성).</p><p class="src">근거: 02_DNN_CNN.pdf p.19</p></div></section><section class="q" id="Q2"><h3>Q2 · 4지선다</h3><p>3×3 합성곱을 두 번 쌓는 것과 5×5 합성곱을 한 번 쓰는 것은 유효 수용 영역이 같은 5×5다. 3×3 두 번 쌓기가 더 좋은 점으로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Parameter가 더 많지만 계산이 더 빠르다</span></button><button class="opt" data-ok="0"><b>②</b><span>수용 영역이 5×5보다 넓어진다</span></button><button class="opt" data-ok="0"><b>③</b><span>비선형 활성화가 1번뿐이라 학습이 더 안정된다</span></button><button class="opt" data-ok="1"><b>④</b><span>Parameter가 더 적고(채널을 무시하면 2×3×3 = 18 대 25), 비선형 활성화가 2번 들어가 특징을 더 깊게 학습한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>3×3 두 번은 Parameter가 더 적고, 비선형 활성화가 2번이며, 계산이 더 빠르고, 더 깊은 특징을 학습한다. 5×5 한 번은 Parameter가 25로 더 많고 얕다.</p><p class="src">근거: 02_DNN_CNN.pdf p.22</p></div></section><section class="q" id="Q3"><h3>Q3 · 4지선다</h3><p>1×1 합성곱(pointwise convolution)의 주된 역할은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>feature map의 높이·너비는 유지한 채 Channel 사이 정보를 섞고 Channel 수를 줄이거나 늘린다</span></button><button class="opt" data-ok="0"><b>②</b><span>feature map의 높이·너비를 절반으로 줄인다</span></button><button class="opt" data-ok="0"><b>③</b><span>이웃 픽셀 사이의 공간 정보를 넓게 모은다</span></button><button class="opt" data-ok="0"><b>④</b><span>feature map을 평탄화하지 않고 Softmax를 적용한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>1×1 합성곱은 공간 크기를 바꾸지 않고 Channel 방향으로만 섞는다. 완전 연결층(Vector·행렬 곱)과 같은 연산이기도 하다.</p><p class="src">근거: 02_DNN_CNN.pdf p.23</p></div></section><section class="q" id="Q4"><h3>Q4 · 4지선다</h3><p>Depthwise convolution은 입력 Channel N개에 Filter N개를 쓴다. 이것만 쓰면 Channel 사이에 정보가 섞이지 않는다. 이를 보완하려고 보통 뒤에 붙이는 층은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Max pooling</span></button><button class="opt" data-ok="1"><b>②</b><span>1×1(pointwise) 합성곱</span></button><button class="opt" data-ok="0"><b>③</b><span>Transposed convolution</span></button><button class="opt" data-ok="0"><b>④</b><span>Dropout</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>Depthwise separable convolution은 depthwise 뒤에 pointwise 합성곱을 붙여 Channel 사이 특징을 섞는다. 계산과 Parameter가 줄어 MobileNet 같은 경량 모델에 쓰인다.</p><p class="src">근거: 02_DNN_CNN.pdf p.25</p></div></section><section class="q" id="Q5"><h3>Q5 · 4지선다</h3><p>Stride, Padding, Pooling이 하는 일을 맞게 짝지은 것은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>Padding: 크기 축소를 막고 경계 픽셀에도 Filter가 작동하게 한다 / Stride: 위치를 건너뛰어 이미지를 줄인다 / Pooling: 가까운 픽셀을 요약해 크기를 줄이고 견고함을 더한다</span></button><button class="opt" data-ok="0"><b>②</b><span>Padding: 이미지를 줄인다 / Stride: 경계 픽셀을 보존한다 / Pooling: Channel 수를 늘린다</span></button><button class="opt" data-ok="0"><b>③</b><span>Padding: 가까운 픽셀을 요약한다 / Stride: Channel 사이 정보를 섞는다 / Pooling: 경계에 0을 채운다</span></button><button class="opt" data-ok="0"><b>④</b><span>셋 모두 학습되는 Parameter를 가지고 있다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>Stride가 2이면 가로·세로가 절반이 된다. Pooling(Max, Average)은 학습되는 Parameter 없이 요약한다.</p><p class="src">근거: 02_DNN_CNN.pdf p.20</p></div></section><h2>이론 · ResNet과 잔차 학습</h2><section class="q" id="Q6"><h3>Q6 · 4지선다</h3><p>ResNet 논문은 plain 네트워크를 깊게 쌓으면 오차가 오르는 degradation problem을 지적했다. 이 문제의 원인으로 슬라이드가 제시한 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>과적합 때문이다. 깊은 네트워크는 학습 데이터를 외워 검증 오차가 오른다</span></button><button class="opt" data-ok="1"><b>②</b><span>과적합이 아니다. 학습 오차도 깊은 plain 네트워크가 더 높으므로, 깊은 네트워크에서 항등 사상(identity mapping)을 학습하는 최적화가 어려운 것이다</span></button><button class="opt" data-ok="0"><b>③</b><span>기울기 소실 때문이며 Batch Normalization으로도 전혀 해결되지 않는다</span></button><button class="opt" data-ok="0"><b>④</b><span>활성화 함수가 없어서 층을 쌓아도 하나의 선형 층과 같아지기 때문이다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>학습 중에도 깊은 plain 네트워크가 얕은 것보다 오차가 높으므로 과적합이 아니다. 기울기 소실은 Batch Normalization, 가중치 초기화 등으로 어느 정도 해결됐다. 남은 원인은 최적화의 어려움이다.</p><p class="src">근거: 02_DNN_CNN.pdf p.37</p></div></section><section class="q" id="Q7"><h3>Q7 · 4지선다</h3><p>Skip connection이 있는 ResNet의 잔차 학습이 degradation problem에 효과적인 이유로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>초기 가중치가 0 근처이고 가중치가 조금씩 바뀌는 쪽이 학습하기 쉬운데, 잔차 학습은 0 근처에서 바뀌는 항을 학습하면 되기 때문이다</span></button><button class="opt" data-ok="0"><b>②</b><span>skip connection이 Parameter 수를 절반으로 줄이기 때문이다</span></button><button class="opt" data-ok="0"><b>③</b><span>skip connection이 활성화 함수를 없애기 때문이다</span></button><button class="opt" data-ok="0"><b>④</b><span>skip connection이 입력 해상도를 높여 주기 때문이다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>가중치가 크게 바뀌면 모델 복잡도가 커져 과적합할 수 있으므로 조금씩 바뀌는 쪽이 좋고, skip connection은 최적화 동역학을 매끄럽게 한다. 초기 가중치(Xavier, He)와 활성화 함수의 비선형 영역이 모두 0 근처라는 점과 맞물린다.</p><p class="src">근거: 02_DNN_CNN.pdf p.38, 02_DNN_CNN.pdf p.39</p></div></section><h2>이론 · Vision Transformer</h2><section class="q" id="Q8"><h3>Q8 · 4지선다</h3><p>ViT 논문이 CNN의 한계로 든 것과 ViT가 이를 푸는 방식으로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>CNN은 Parameter가 너무 많아 학습이 안 된다. ViT는 합성곱을 더 많이 쌓아 해결한다</span></button><button class="opt" data-ok="0"><b>②</b><span>CNN은 이미지를 패치로 자를 수 없다. ViT는 픽셀을 하나씩 Token으로 쓴다</span></button><button class="opt" data-ok="1"><b>③</b><span>CNN은 지역성 같은 귀납 편향 때문에 먼 거리 의존성에 약하고 데이터·모델을 키워도 성능이 포화한다. ViT는 self-attention으로 모든 패치가 서로를 보는 전역 수용 영역을 갖는다</span></button><button class="opt" data-ok="0"><b>④</b><span>CNN은 위치 정보를 쓸 수 없다. ViT는 위치 정보가 필요 없다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>ViT는 이미지를 패치의 시퀀스로 다루고 Transformer Encoder에 넣는다. 데이터셋 규모를 키우면 ViT는 성능이 크게 오르고 CNN은 포화한다. 단, ViT는 매우 큰 데이터셋이 필요해 작은 데이터셋에서는 과적합하기 쉽다.</p><p class="src">근거: 03_Attention.pdf p.9, 03_Attention.pdf p.20, 03_Attention.pdf p.22</p></div></section><section class="q" id="Q9"><h3>Q9 · 4지선다</h3><p>ViT에서 [CLS] Token의 역할로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>이미지의 첫 번째 패치를 대체하는 위치 Embedding이다</span></button><button class="opt" data-ok="0"><b>②</b><span>패치 사이의 attention을 막는 mask 역할을 한다</span></button><button class="opt" data-ok="0"><b>③</b><span>학습이 끝나면 버려지는 dropout용 Token이다</span></button><button class="opt" data-ok="1"><b>④</b><span>모든 패치 Token에 attend해 전역 정보를 모으고, 그 출력이 MLP head에 들어가는 고정 크기 특징 Vector가 된다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>[CLS] Token은 패치 앞에 붙는 학습 가능한 Token이고 모든 패치를 attention으로 요약한다. 그 출력이 MLP head를 거쳐 분류 logit이 된다.</p><p class="src">근거: 03_Attention.pdf p.10, 03_Attention.pdf p.19</p></div></section><section class="q" id="Q10"><h3>Q10 · 4지선다</h3><p>ViT는 이미지를 $P \times P$ 패치로 잘라 패치 수 $N = HW / P^2$인 Token 시퀀스로 만들고 self-attention을 한다. 패치 크기 $P$를 16에서 8로 줄이면 attention map의 크기는 어떻게 되는가?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>패치 수가 4배가 되고 attention map도 4배가 된다</span></button><button class="opt" data-ok="0"><b>②</b><span>패치 수는 그대로이고 attention map만 4배가 된다</span></button><button class="opt" data-ok="1"><b>③</b><span>패치 수가 4배가 되고 attention map(패치 수의 제곱)은 16배가 된다</span></button><button class="opt" data-ok="0"><b>④</b><span>패치 수가 절반이 되고 attention map은 4분의 1이 된다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>$P$가 절반이면 $P^2$이 4분의 1이므로 패치 수 $N$은 4배다. attention map은 $N \times N$이므로 16배다. 이것이 self-attention 계산량이 $O(N^2)$이라는 ViT의 한계다.</p><p class="src">근거: 03_Attention.pdf p.12, 03_Attention.pdf p.22</p></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-3).join('/')),
+BASE=location.pathname.split('/').slice(0,-3).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+</script></body></html>

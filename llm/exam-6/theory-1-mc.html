@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM 6회차 이론 · 4지선다</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+</style></head><body><main>
+<header><h1>LLM 6회차 시험 대비 · 이론 · 4지선다</h1><nav><a href="theory-1-mc.html" class="cur">이론 · 4지선다</a></nav>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>10</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">보기를 누르면 바로 채점된다. 출처: docs/concepts (lora, kv-cache, attention-variants, sampling, optimizer, instruction-tuning, preference-alignment)</p>
+<h2>이론 · 미세 튜닝(LoRA, 지시 튜닝)</h2><section class="q" id="Q1"><h3>Q1 · 4지선다</h3><p>LoRA는 원래 가중치 $W$를 고정하고 두 작은 행렬 $A$, $B$의 곱 $\Delta W = AB$만 학습한다. $A$는 무작위, $B$는 0으로 초기화하는 이유는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>$B$가 0이면 $W$까지 함께 학습되어 정확도가 오르기 때문이다</span></button><button class="opt" data-ok="0"><b>②</b><span>$A$와 $B$를 모두 0으로 두면 gradient가 너무 커지기 때문이다</span></button><button class="opt" data-ok="0"><b>③</b><span>$B$가 0이면 rank $r$이 자동으로 줄어 Parameter가 더 적어지기 때문이다</span></button><button class="opt" data-ok="1"><b>④</b><span>처음에는 $\Delta W = 0$이라 원래 모델과 똑같이 동작하고, 학습이 $B$부터 시작되기 때문이다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>$B=0$이므로 시작 시점의 $\Delta W=0$이다. 모델이 원래 사전 학습 모델과 같은 출력에서 출발하고, 학습으로 보정값이 조금씩 생긴다.</p><p class="src">근거: LoRA 개념</p></div></section><section class="q" id="Q2"><h3>Q2 · 4지선다</h3><p>$d \times d$ 가중치를 직접 학습하는 대신 rank $r$인 LoRA로 학습하면 학습 Parameter가 어떻게 달라지는가? (bias는 무시한다)</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>$d^2$개에서 $d + r$개로 줄어든다</span></button><button class="opt" data-ok="0"><b>②</b><span>$d^2$개에서 $r^2$개로 줄어든다</span></button><button class="opt" data-ok="1"><b>③</b><span>$d^2$개에서 $2dr$개로 줄어든다</span></button><button class="opt" data-ok="0"><b>④</b><span>$d^2$개 그대로이고 메모리만 줄어든다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>$A$는 $d \times r$, $B$는 $r \times d$이므로 합이 $2dr$이다. $r \ll d$이면 학습 Parameter가 크게 준다.</p><p class="src">근거: LoRA 개념</p></div></section><section class="q" id="Q3"><h3>Q3 · 4지선다</h3><p>QLoRA는 LoRA에서 무엇을 더 줄이는가?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>LoRA 행렬 $A$, $B$의 rank를 자동으로 0에 가깝게 줄인다</span></button><button class="opt" data-ok="0"><b>②</b><span>optimizer를 Adam에서 경사하강법으로 바꾼다</span></button><button class="opt" data-ok="1"><b>③</b><span>고정해 둔 원래 가중치 $W$를 4비트(NF4)로 양자화해 메모리를 줄인다</span></button><button class="opt" data-ok="0"><b>④</b><span>학습 데이터의 Token 수를 4분의 1로 줄인다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>QLoRA는 고정한 $W$를 4비트(NF4)로 양자화해 메모리를 더 줄인다. LoRA 보정 행렬만 학습한다는 점은 같다.</p><p class="src">근거: LoRA 개념</p></div></section><section class="q" id="Q4"><h3>Q4 · 4지선다</h3><p>분류 미세 튜닝과 지시 미세 튜닝을 비교한 것으로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>분류는 출력 층을 클래스 수로 바꾸고 출력이 Label이지만, 지시 튜닝은 출력 층을 그대로 두고 출력이 문장이다</span></button><button class="opt" data-ok="0"><b>②</b><span>분류는 출력 층을 그대로 두고 출력이 문장이지만, 지시 튜닝은 출력 층을 클래스 수로 바꾼다</span></button><button class="opt" data-ok="0"><b>③</b><span>둘 다 출력 층을 클래스 수로 바꾸고 출력이 Label이다</span></button><button class="opt" data-ok="0"><b>④</b><span>분류는 템플릿에 넣은 지시를 입력으로 쓰고, 지시 튜닝은 본문만 입력으로 쓴다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>지시 튜닝은 지시와 기대 응답의 쌍으로 학습해 모델이 지시에 따라 문장으로 답하게 한다. 입력은 정해진 템플릿에 넣은 지시, 손실에서 뺄 위치는 −100으로 표시한다.</p><p class="src">근거: 지시 튜닝 개념</p></div></section><h2>이론 · 선호 학습</h2><section class="q" id="Q5"><h3>Q5 · 4지선다</h3><p>RLHF(PPO)와 DPO의 차이로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>RLHF는 보상 모델을 따로 학습하고 강화학습을 하지만, DPO는 보상 모델 없이 선호 쌍에 대한 손실을 직접 최소화한다</span></button><button class="opt" data-ok="0"><b>②</b><span>DPO는 보상 모델을 따로 학습하고, RLHF는 보상 모델 없이 선호 쌍으로 학습한다</span></button><button class="opt" data-ok="0"><b>③</b><span>둘 다 보상 모델을 쓰지만 DPO만 강화학습을 쓴다</span></button><button class="opt" data-ok="0"><b>④</b><span>RLHF는 chosen/rejected 쌍이 필요하고, DPO는 prompt와 응답 하나면 된다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>RLHF 데이터는 prompt, 응답, 평가이고 보상 모델을 따로 학습한다. DPO 데이터는 prompt, chosen, rejected이고 이 쌍에 대한 손실을 직접 최소화한다.</p><p class="src">근거: 선호 학습 개념</p></div></section><section class="q" id="Q6"><h3>Q6 · 4지선다</h3><p>선호 학습에서 두 응답 중 하나가 더 선호될 확률은 어떻게 나타내는가?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>두 응답의 점수 차이를 그대로 확률로 쓴다</span></button><button class="opt" data-ok="1"><b>②</b><span>두 응답의 점수 차이에 sigmoid를 적용한다 (Bradley–Terry)</span></button><button class="opt" data-ok="0"><b>③</b><span>두 응답의 점수 합에 ReLU를 적용한다</span></button><button class="opt" data-ok="0"><b>④</b><span>더 긴 응답을 선호 확률 1로 둔다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>선호 확률은 점수 차이의 sigmoid다. 클래스가 2개인 softmax가 sigmoid와 같다는 사실과 이어진다. RLHF와 DPO 모두 원래 모델에서 너무 멀어지지 않게 한다.</p><p class="src">근거: 선호 학습 개념, Softmax 개념</p></div></section><h2>이론 · 추론 효율과 생성</h2><section class="q" id="Q7"><h3>Q7 · 4지선다</h3><p>KV Cache가 추론에서 얻는 것과 치르는 것을 맞게 짝지은 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>얻는 것: 메모리가 준다 / 치르는 것: 연산량이 늘어난다</span></button><button class="opt" data-ok="0"><b>②</b><span>얻는 것: 정확도가 오른다 / 치르는 것: 학습 Parameter가 늘어난다</span></button><button class="opt" data-ok="0"><b>③</b><span>얻는 것: 문맥 길이 제한이 없어진다 / 치르는 것: 없다</span></button><button class="opt" data-ok="1"><b>④</b><span>얻는 것: 이전 Token의 Key·Value를 다시 계산하지 않아 연산량이 준다 / 치르는 것: Token 수, 층 수, head 수에 비례하는 메모리</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>KV Cache는 연산량을 메모리와 맞바꾼다. 크기는 $2 \times n \times d_h \times n_h \times l \times$(값 하나의 바이트 수)이다.</p><p class="src">근거: KV Cache 개념</p></div></section><section class="q" id="Q8"><h3>Q8 · 4지선다</h3><p>GQA(Grouped-Query Attention)가 KV Cache 메모리를 줄이는 방법과 그 대가는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>가까운 Token만 본다. 대가는 먼 문맥을 직접 보지 못하는 것이다</span></button><button class="opt" data-ok="1"><b>②</b><span>여러 Query head가 같은 Key·Value를 공유한다. 대가는 head별 Key·Value의 다양성이 줄어드는 것이다</span></button><button class="opt" data-ok="0"><b>③</b><span>압축한 latent만 캐시한다. 대가는 복원용 projection이 필요한 것이다</span></button><button class="opt" data-ok="0"><b>④</b><span>Key·Value를 4비트로 양자화한다. 대가는 연산량이 늘어나는 것이다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>GQA는 여러 Query head가 K, V를 공유해 캐시를 줄인다. 두 번째 보기는 sliding window, 세 번째는 MLA의 설명이다.</p><p class="src">근거: Attention 변형 개념, KV Cache 개념</p></div></section><section class="q" id="Q9"><h3>Q9 · 4지선다</h3><p>Temperature와 Top-K는 둘 다 다음 Token 선택에 쓰이지만 하는 일이 다르다. 맞게 설명한 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Temperature는 상위 K개 밖의 Token을 배제하고, Top-K는 logits를 $T$로 나눈다</span></button><button class="opt" data-ok="1"><b>②</b><span>Temperature는 logits를 $T$로 나눠 분포의 모양(뾰족함)을 바꾸고, Top-K는 상위 K개 밖의 Token을 $-\infty$로 만들어 후보에서 배제한다</span></button><button class="opt" data-ok="0"><b>③</b><span>둘 다 후보 Token 수를 줄이며 분포 모양은 바꾸지 않는다</span></button><button class="opt" data-ok="0"><b>④</b><span>둘 다 같은 입력에 항상 같은 결과를 내도록 만든다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>$T$가 크면 분포가 퍼져 다양해지고 작으면 확신이 강해진다. Top-K는 낮은 확률의 Token을 아예 후보에서 뺀다. 같은 입력에 항상 같은 결과를 내는 것은 최댓값 선택이다.</p><p class="src">근거: Sampling 개념</p></div></section><h2>이론 · 학습 메모리</h2><section class="q" id="Q10"><h3>Q10 · 4지선다</h3><p>Adam optimizer로 학습할 때 같은 모델을 추론할 때보다 메모리가 훨씬 더 필요한 이유 중 하나는?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>Parameter마다 관성(1차 moment)과 분산(2차 moment)을 추가로 저장하기 때문이다</span></button><button class="opt" data-ok="0"><b>②</b><span>학습할 때만 Token Embedding이 두 배로 늘어나기 때문이다</span></button><button class="opt" data-ok="0"><b>③</b><span>학습할 때는 가중치를 항상 fp64로 저장하기 때문이다</span></button><button class="opt" data-ok="0"><b>④</b><span>Adam은 이전 Batch의 입력 데이터 전체를 저장하기 때문이다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>Adam은 Momentum(관성)과 RMSprop(분산)을 합친 것이라 Parameter마다 두 값을 더 저장한다. LoRA처럼 학습 Parameter를 줄이면 이 optimizer 메모리도 줄어든다.</p><p class="src">근거: Optimizer 개념, LoRA 개념</p></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-3).join('/')),
+BASE=location.pathname.split('/').slice(0,-3).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+</script></body></html>
