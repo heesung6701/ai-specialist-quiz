@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAG 2회차 이론 · 4지선다</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+
+.menu{float:left;margin:0 10px 0 0;padding:7px;line-height:0;border-radius:10px}
+.menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#drawer{margin:0;inset:0 auto 0 0;width:min(340px,90vw);height:100%;max-height:none;padding:0;border:0;
+border-right:1px solid var(--line);background:var(--bg);color:var(--fg);box-shadow:8px 0 32px #0003}
+#drawer[open]{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
+#drawer::backdrop{background:#0005}
+#drawer .in{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
+.dh span{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.dh button{border:0;background:none;padding:2px 8px;font-size:1.1rem;color:var(--mut)}
+.dtop{display:flex;gap:18px;padding:4px 18px 14px;border-bottom:1px solid var(--line)}
+.dtop a{padding:2px 0;border-bottom:2px solid var(--line);color:var(--fg);font-size:.92rem;font-weight:600;text-decoration:none}
+.dtop a:hover{border-color:var(--acc)}
+#dlist{flex:1;overflow-y:auto;padding:0 18px 28px}
+.ds{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding-bottom:6px;
+border-bottom:1px solid var(--fg);font-size:1.02rem;font-weight:800}
+.ds span{font-size:.78rem;font-weight:400;color:var(--mut)}
+.rd{display:grid;grid-template-columns:40px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rn{padding-top:4px;font-size:.85rem;font-weight:700}.rd.done .rn{color:var(--ok)}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.pl a{position:relative;display:flex;justify-content:space-between;gap:6px;padding:4px 6px 9px;border-radius:4px;
+font-size:.8rem;color:var(--fg);text-decoration:none}.pl a:hover{background:var(--card)}
+.pl a small{color:var(--mut);font-size:.72rem}.pl a.done small{color:var(--ok);font-weight:700}
+.pl i{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;
+background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p)*100%) 100% no-repeat,var(--line)}
+.pl a.done i{background:var(--ok)}
+.pl a.cur{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700}
+.pl a.cur small{color:inherit}
+.dh button:focus-visible,.dtop a:focus-visible,.pl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.prog{height:3px;margin:8px 0 0;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:calc(var(--r,0)*100%);background:var(--ok);transition:width .3s ease}
+h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin:36px 0 4px}
+.q{padding:18px 20px;margin:14px 0;border-radius:14px;box-shadow:0 1px 2px #0000000a;transition:border-color .2s,box-shadow .2s}
+.q h3{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:999px;background:var(--code);letter-spacing:.01em}
+.q.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--okbg)}.q.wrong{border-color:var(--no);box-shadow:0 0 0 3px var(--nobg)}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+.opt{min-width:0;align-items:center;padding:11px 14px;border-radius:10px;transition:border-color .15s,background .15s,transform .1s}
+.opt.code-opt{align-items:flex-start}
+.opt b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--code);font-size:.85rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.opt:active:not(:disabled){transform:scale(.995)}
+.opt.ok b{background:var(--ok);color:#fff}.opt.no b{background:var(--no);color:#fff}
+.opt:disabled:not(.ok):not(.no){opacity:.55}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+button:focus-visible,.mine:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.answer{padding:12px 14px;border-radius:0 8px 8px 0;animation:rise .2s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-4px)}}
+#reset,.reveal{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grade button{margin-left:8px}
+@media (prefers-reduced-motion:reduce){.answer{animation:none}.prog i,.q,.opt{transition:none}}
+</style></head><body><main>
+<header><button class="menu" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>퀴즈 목록</span>
+<button id="dx" aria-label="닫기">✕</button></div>
+<div class="dtop"><a href="../../index.html">홈</a><a href="../../cheatsheet/">치트시트</a></div>
+<div id="dlist"></div></div></dialog><h1>RAG 2회차 시험 대비 · 이론 · 4지선다</h1><nav><a href="theory-1-mc.html" class="cur">이론 · 4지선다</a><a href="dim-1-mc.html" class="">차원 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
+<div class="prog"><i id="prog"></i></div>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>16</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">보기를 누르면 바로 채점된다. 출처: session3 Advanced RAG, session4 Agentic RAG, NL2SQL·MCP, 1·2일차 실습 노트북</p>
+<h2>출제 포인트 1-1 · RAG 구성 요소와 흐름</h2><section class="q" id="Q1"><h3>Q1 · 4지선다</h3><p>LLM에게 최신 정보나 드문 사실을 질문하면 그럴듯하지만 틀린 답을 낼 수 있다. RAG가 이 문제를 줄이는 방법은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>LLM을 최신 문서로 다시 Pretraining해 Parameter에 지식을 넣는다</span></button><button class="opt" data-ok="1"><b>②</b><span>질문과 관련된 외부 문서를 검색해 프롬프트의 근거로 함께 넣어 준다</span></button><button class="opt" data-ok="0"><b>③</b><span>Temperature를 높여 다양한 답을 만들게 한다</span></button><button class="opt" data-ok="0"><b>④</b><span>질문을 더 길게 다시 써서 LLM이 오래 생각하게 한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>RAG는 모델을 다시 학습하지 않고, 질문에 맞는 문서를 검색해 Reader(LLM)의 입력 근거로 넣는다. 그래서 학습 시점 이후의 정보나 드문 사실도 근거와 함께 답할 수 있다.</p><p class="src">근거: RAG 노트북</p></div></section><section class="q" id="Q2"><h3>Q2 · 4지선다</h3><p>Reader 프롬프트에 "Using only the references listed above, answer the following question"이라고 적는 가장 큰 목적은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>LLM이 답을 더 길고 자세하게 쓰게 한다</span></button><button class="opt" data-ok="0"><b>②</b><span>참고 자료의 Token 수를 자동으로 줄인다</span></button><button class="opt" data-ok="0"><b>③</b><span>질문을 다른 언어로 번역한다</span></button><button class="opt" data-ok="1"><b>④</b><span>검색된 참고 자료 밖의 지식으로 답하지 못하게 해 근거에 기반한 답을 하게 한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>"참고 자료만 사용하라"는 지시는 LLM이 자기 기억으로 답을 지어내는 것을 막는다. 근거가 없으면 "모르겠다"로 답하게 하는 것과도 이어진다.</p><p class="src">근거: Task_1 노트북</p></div></section><h2>출제 포인트 1-2 · 검색 품질을 높이는 구성</h2><section class="q" id="Q3"><h3>Q3 · 4지선다</h3><p>사내 위키에서 "환불 어떻게?"를 BM25로 검색했더니 정답 문서("환불 신청 절차 v3.2")가 Top-10 밖으로 밀렸다. Query Rewriting이 이 문제를 푸는 방식은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>LLM이 질문을 "환불 신청 절차", "환불 가능 조건"처럼 키워드가 풍부한 여러 검색어로 다시 쓰고, 각각 검색한 결과를 RRF로 합친다</span></button><button class="opt" data-ok="0"><b>②</b><span>질문을 영어로 번역해 한 번만 검색한다</span></button><button class="opt" data-ok="0"><b>③</b><span>BM25의 TF 계산을 끄고 문서 길이만으로 순위를 정한다</span></button><button class="opt" data-ok="0"><b>④</b><span>검색 결과 Top-K를 10에서 1000으로 늘린다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>"어떻게" 같은 흔한 단어가 점수를 좌우해 정답 문서가 밀렸다. Rewriting은 검색 인덱스가 매칭할 핵심 키워드로 질문을 확장하고, 여러 검색 결과를 RRF로 합친다. LLM 호출이 질의당 1회 늘어난다.</p><p class="src">근거: Advanced RAG p.6, Advanced RAG p.7</p></div></section><section class="q" id="Q4"><h3>Q4 · 4지선다</h3><p>Step-Back Prompting이 가장 효과적인 질문은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>"Error TS-999"처럼 고유명사를 정확히 일치시켜야 하는 질문</span></button><button class="opt" data-ok="0"><b>②</b><span>"AI란?"처럼 이미 일반적인 질문</span></button><button class="opt" data-ok="1"><b>③</b><span>"1954년 8~11월에 어느 학교에 다녔나?"처럼 시점·세부 조건이 구체적이라 한 단계 일반화한 배경 정보가 필요한 질문</span></button><button class="opt" data-ok="0"><b>④</b><span>검색 없이 계산만 하면 되는 질문</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>조건이 지나치게 구체적이면 직접 일치하는 chunk가 없다. 한 단계 일반화한 질문("학력 이력")을 먼저 검색해 배경을 얻고 원래 질문에 적용한다. TimeQA에서 +27%가 보고됐다. 고유명사 정확 일치는 BM25가 낫고, 이미 일반적인 질문은 더 추상화할 필요가 없다.</p><p class="src">근거: Advanced RAG p.13, Advanced RAG p.14</p></div></section><section class="q" id="Q5"><h3>Q5 · 4지선다</h3><p>사내 규정상 문서를 외부 API로 보낼 수 없고 GPU 서버는 있다. 1차 검색 Top-50을 재정렬(Rerank)하려면 어떤 구성이 맞는가?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Cohere Rerank API를 호출한다</span></button><button class="opt" data-ok="0"><b>②</b><span>LLM-as-Reranker로 외부 LLM API에 후보를 보낸다</span></button><button class="opt" data-ok="0"><b>③</b><span>Reranker 없이 Top-K만 5로 줄인다</span></button><button class="opt" data-ok="1"><b>④</b><span>BGE-Reranker 같은 Cross-encoder를 직접 서빙(Self-hosting)한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>Self-hosting Cross-encoder는 데이터가 밖으로 나가지 않고 도메인 Fine-tuning도 가능하지만 GPU 인프라가 필요하다. Cohere API와 외부 LLM Reranker는 문서를 외부로 보낸다.</p><p class="src">근거: Advanced RAG p.21, Advanced RAG p.26</p></div></section><section class="q" id="Q6"><h3>Q6 · 4지선다</h3><p>Anthropic이 공개한 Contextual Retrieval 결과에서 Embeddings만 쓰면 Top-20 Failure Rate가 5.7%였다. Contextual Embeddings + Contextual BM25 + Reranker를 모두 합친 Failure Rate는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>3.7%</span></button><button class="opt" data-ok="0"><b>②</b><span>2.9%</span></button><button class="opt" data-ok="1"><b>③</b><span>1.9%</span></button><button class="opt" data-ok="0"><b>④</b><span>5.0%</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>5.7% → Contextual Embeddings 3.7%(−35%) → Contextual BM25 추가 2.9%(−49%) → Reranker 추가 1.9%(−67%)다. 기법을 쌓을수록 Failure Rate가 줄었다.</p><p class="src">근거: Advanced RAG p.29</p></div></section><section class="q" id="Q7"><h3>Q7 · 4지선다</h3><p>두 번째 검색 질의가 첫 번째 검색 결과에 의존하는 Multi-hop 질문을 한 번의 Dense 검색으로 풀기 어려운 가장 직접적인 이유는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Dense 검색은 한 번에 문서를 1개만 반환하기 때문이다</span></button><button class="opt" data-ok="0"><b>②</b><span>Embedding 차원이 질문 길이보다 작기 때문이다</span></button><button class="opt" data-ok="0"><b>③</b><span>BM25가 Multi-hop 질문을 지원하지 않기 때문이다</span></button><button class="opt" data-ok="1"><b>④</b><span>중간 엔티티를 아직 모르면 다음 Hop에 필요한 문서가 질문과 직접 유사하지 않아 Top-K에서 빠질 수 있다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>Embedding 검색은 질문과 의미적으로 가까운 문서를 우선한다. 중간 엔티티("자녀가 누구인가")를 모르면 다음 Hop 문서가 질문과 직접 닮지 않아 누락된다. 그래서 반복 검색이나 GraphRAG 같은 보완이 필요하다.</p><p class="src">근거: Advanced RAG p.36</p></div></section><section class="q" id="Q8"><h3>Q8 · 4지선다</h3><p>Query Decomposition이 이득을 가장 적게 주는 질문은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>Hop 1의 답이 있어야 Hop 2를 검색할 수 있는 의존적 Multi-hop 질문</span></button><button class="opt" data-ok="0"><b>②</b><span>"Apple과 Google의 매출 차이"처럼 서로 독립적인 하위 질문으로 나뉘는 질문</span></button><button class="opt" data-ok="0"><b>③</b><span>여러 항목을 비교하는 질문</span></button><button class="opt" data-ok="0"><b>④</b><span>하위 질문마다 따로 검색해도 되는 복합 질문</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>분해한 하위 질문을 각각 검색하려면 서로 독립적이어야 한다. 앞 Hop의 답에 의존하면 분해만으로는 부족하고 1차 검색 → 부분 답 → 2차 검색을 반복하는 Iterative RAG가 필요하다.</p><p class="src">근거: Advanced RAG p.37</p></div></section><section class="q" id="Q9"><h3>Q9 · 4지선다</h3><p>슬라이드의 권장 도입 순서에서 1단계(기본 Retrieval 품질 개선)로 꼽은 기법은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>GraphRAG와 Agentic RAG</span></button><button class="opt" data-ok="0"><b>②</b><span>Query Decomposition과 Iterative RAG</span></button><button class="opt" data-ok="0"><b>③</b><span>Parent-Child Retrieval과 Metadata Filtering</span></button><button class="opt" data-ok="1"><b>④</b><span>Hybrid Search + RRF, 그리고 Reranking</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>1단계는 Hybrid Search + RRF와 Reranking(Hybrid Top-50~150 → Reranker Top-5~10)이다. 2단계는 Contextual Retrieval·HyDE·Step-Back·Metadata Filtering, 3단계는 복합 질문 대응(Decomposition·Agentic·GraphRAG)이다.</p><p class="src">근거: Advanced RAG p.47</p></div></section><h2>출제 포인트 1-3 · 평가, Agentic RAG, Graph RAG</h2><section class="q" id="Q10"><h3>Q10 · 4지선다</h3><p>정답을 5문장으로 쪼갰더니 4문장이 검색된 chunk에서 확인되고 1문장은 chunk에 없었다. 슬라이드 정의에 따른 Context Recall은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>0.20</span></button><button class="opt" data-ok="0"><b>②</b><span>0.50</span></button><button class="opt" data-ok="1"><b>③</b><span>0.80</span></button><button class="opt" data-ok="0"><b>④</b><span>1.00</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>Context Recall = (정답 문장 중 context로 뒷받침되는 비율) = 4/5 = 0.80이다. 검색 단계가 정답에 필요한 정보 1개를 빠뜨렸다는 뜻이다.</p><p class="src">근거: Agentic RAG p.17</p></div></section><section class="q" id="Q11"><h3>Q11 · 4지선다</h3><p>LLM-as-Judge가 두 답을 비교할 때 먼저 제시된 답을 더 좋게 평가하는 Position bias를 줄이는 방법은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Judge를 7B 소형 오픈소스 모델로 바꾼다</span></button><button class="opt" data-ok="0"><b>②</b><span>더 긴 답을 선택하도록 지시한다</span></button><button class="opt" data-ok="1"><b>③</b><span>두 답의 제시 순서를 무작위로 섞어 평가한다</span></button><button class="opt" data-ok="0"><b>④</b><span>생성한 모델과 같은 모델을 Judge로 쓴다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>Position bias는 순서를 무작위화하면 줄어든다. 길이 편향(Verbosity)은 답변 길이 통제, Self-preference는 다른 모델로 Judge하는 것으로 줄인다. 작은 모델은 신뢰성이 부족하다.</p><p class="src">근거: Agentic RAG p.23</p></div></section><section class="q" id="Q12"><h3>Q12 · 4지선다</h3><p>시스템 프롬프트 5K Token을 Anthropic Prompt Caching으로 캐시하면, Cache가 적중한 호출에서 그 5K Token의 입력 단가는 기본 입력 단가의 몇 배인가?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>0.1배</span></button><button class="opt" data-ok="0"><b>②</b><span>1.0배</span></button><button class="opt" data-ok="0"><b>③</b><span>1.25배</span></button><button class="opt" data-ok="0"><b>④</b><span>2.0배</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>Cache read는 기본 입력의 0.1배(−90%)다. Cache write는 5분 캐시가 1.25배, 1시간 캐시가 2.0배다. 5분 캐시는 한 번만 다시 읽어도 본전이다.</p><p class="src">근거: Agentic RAG p.27</p></div></section><section class="q" id="Q13"><h3>Q13 · 4지선다</h3><p>Agent loop에 <code>max_iterations</code>(보통 5~10)를 두는 이유는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>한 번에 호출할 수 있는 도구를 하나로 제한하기 위해서다</span></button><button class="opt" data-ok="1"><b>②</b><span>도구 호출이 끝없이 반복되는 무한 루프를 막기 위해서다</span></button><button class="opt" data-ok="0"><b>③</b><span>LLM의 답변 길이를 줄이기 위해서다</span></button><button class="opt" data-ok="0"><b>④</b><span>Cache write 횟수를 세기 위해서다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>LLM이 계속 <code>tool_use</code>를 내면 루프가 끝나지 않는다. 최대 반복 횟수를 강제해 비용과 지연이 끝없이 늘어나는 것을 막는다.</p><p class="src">근거: Agentic RAG p.11</p></div></section><h2>출제 포인트 2-1 · LlamaIndex</h2><section class="q" id="Q14"><h3>Q14 · 4지선다</h3><p><code>SentenceSplitter(chunk_size=200, chunk_overlap=50)</code>에서 <code>chunk_overlap=50</code>의 목적은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>chunk마다 Embedding 차원을 50으로 줄인다</span></button><button class="opt" data-ok="1"><b>②</b><span>인접한 chunk가 일부를 공유해 chunk 경계에서 문맥이 끊기는 것을 줄인다</span></button><button class="opt" data-ok="0"><b>③</b><span>검색 Top-K를 50으로 고정한다</span></button><button class="opt" data-ok="0"><b>④</b><span>문서의 앞 50 Token만 인덱싱한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>Overlap은 chunk 경계 근처의 문장이 양쪽 chunk에 함께 들어가게 한다. 중요한 문장이 경계에서 잘려 한쪽에서 의미를 잃는 것을 줄인다.</p><p class="src">근거: Llama_index 노트북</p></div></section><h2>출제 포인트 2-2 · MCP</h2><section class="q" id="Q15"><h3>Q15 · 4지선다</h3><p>Text2SQL MCP 서버에서 쓰기 질의(DROP, DELETE 등)를 막는 가장 근본적인 방법은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>프롬프트에 "DROP은 쓰지 마"라고 적는다</span></button><button class="opt" data-ok="1"><b>②</b><span>쓰기 권한이 없는 DB 사용자로 연결하고, 질의 종류는 AST 파싱으로 검증한다</span></button><button class="opt" data-ok="0"><b>③</b><span>LLM이 만든 SQL의 길이를 제한한다</span></button><button class="opt" data-ok="0"><b>④</b><span>스키마(Resource)를 LLM에게 보여 주지 않는다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>프롬프트 지시는 LLM이 어길 수 있다. DB 권한 자체를 읽기 전용으로 두는 것이 가장 확실하고, sqlparse 같은 AST 검증과 금지어 검사는 보조다.</p><p class="src">근거: NL2SQL·MCP p.14</p></div></section><section class="q" id="Q16"><h3>Q16 · 4지선다</h3><p>LLM이 만든 SQL을 <code>run_read_only_sql</code> 도구로 실행했더니 오류가 났다. 슬라이드가 권하는 처리는?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>구체적인 오류 메시지를 LLM에게 돌려줘 스스로 고쳐 다시 호출하게 한다</span></button><button class="opt" data-ok="0"><b>②</b><span>오류를 숨기고 빈 결과를 반환한다</span></button><button class="opt" data-ok="0"><b>③</b><span>서버를 재시작한다</span></button><button class="opt" data-ok="0"><b>④</b><span>사용자에게 SQL을 직접 쓰라고 안내한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>Error Recovery: SQL이 실패하면 구체적인 오류 메시지를 LLM에 돌려주고 self-correct해 도구를 다시 호출하게 한다. 오류를 숨기면 LLM이 고칠 단서가 없다.</p><p class="src">근거: NL2SQL·MCP p.14</p></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-3).join('/')),
+BASE=location.pathname.split('/').slice(0,-3).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+document.getElementById('prog').style.setProperty('--r',(r+w)/qs.length);
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+
+(()=>{const $=i=>document.getElementById(i),d=$('drawer'),idx=new URL('../../index.html',location.href),
+pre=(idx.pathname.match(/\/v\/\d+\//)||['/'])[0].slice(1),here=location.href.split(/[?#]/)[0],
+h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;},
+done=href=>{const k=encodeURIComponent('qz:'+pre+href),
+v=(document.cookie.split('; ').find(c=>c.startsWith(k+'='))||'=').split('=')[1];return v.replace(/-/g,'').length;},
+P=fetch(idx).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/html')).catch(()=>null);
+function render(doc){if(!doc)return;const L=$('dlist');L.replaceChildren();let sub,sh,SD,ST;
+const fin=()=>{if(sh)sh.lastChild.textContent=SD+' / '+ST+' 문제';};
+doc.querySelectorAll('tr').forEach(tr=>{const th=tr.querySelector('th');if(!th)return;
+const m=th.textContent.trim().match(/^(.*)\s(\S+)$/)||[0,th.textContent.trim(),''];
+if(m[1]!==sub){fin();sub=m[1];SD=ST=0;sh=h('div','ds',m[1]);sh.append(h('span'));L.append(sh);}
+const row=h('div','rd'),pl=h('div','pl');let ok=1;
+tr.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href'),T=+a.querySelector('small').textContent.match(/\d+/)[0],
+D=Math.min(done(href),T),e=h('a'),bar=h('i');e.href=new URL(href,idx).href;bar.style.setProperty('--p',D/T);
+e.append(h('span','',a.firstChild.textContent.trim()),h('small','',D>=T?'✓':D+'/'+T),bar);
+if(D>=T)e.classList.add('done');else ok=0;
+if(e.href===here){e.classList.add('cur');e.setAttribute('aria-current','page');}
+SD+=D;ST+=T;pl.append(e);});
+if(ok)row.classList.add('done');row.append(h('span','rn',m[2]),pl);L.append(row);});fin();}
+$('menu').onclick=()=>{P.then(render).then(()=>{d.showModal();const c=d.querySelector('.cur');
+if(c)c.scrollIntoView({block:'center'});});};
+$('dx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close();};})();
+</script></body></html>
