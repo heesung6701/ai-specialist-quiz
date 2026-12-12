@@ -49,20 +49,53 @@ a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
 <div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>5</b></span>
 <span id="res" hidden><b style="color:var(--ok)">✓</b></span>
 <label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
-<p class="note">1단계와 같은 빈칸을 직접 쓴다. 정답과 같은 동작이면 다른 표기도 맞다. 출처: 01_Intro p.17, 02_DNN_CNN p.11–40, 03_Attention p.10–19, 04_Applications p.6–9, 29, 65, 81</p>
-<h2>출제 포인트 1-1 · 주요 layer의 의미와 구성</h2><section class="q" id="C1"><h3>C1 · 작성 · BatchNorm 직접 구현</h3><p>학습 모드 <code>nn.BatchNorm2d</code>(γ = 1, β = 0)를 직접 만든다. <code>x</code>는 <code>(B, C, H, W)</code> = (Batch 크기, Channel, 높이, 너비)이고 <strong>Channel마다</strong> Batch·높이·너비 전체에서 평균과 분산(모분산, <code>unbiased=False</code>)을 구해 정규화한다.</p><pre><code>def my_bn(x, eps=1e-5):
-    <span class="blank">### 작성 필요 (3줄) ###</span>
-    return out</code></pre><textarea class='mine' rows='4' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>mean = x.mean(dim=(0, 2, 3), keepdim=True)
-var = x.var(dim=(0, 2, 3), keepdim=True, unbiased=False)
-out = (x - mean) / torch.sqrt(var + eps)</code></pre></div><p>Channel 축(<code>dim=1</code>)만 남기고 <code>(0, 2, 3)</code>을 줄인다. <code>(1, 2, 3)</code>은 샘플마다 정규화(LayerNorm 방식)다. 분산에는 <code>sqrt</code>를 해야 표준편차이고, <code>var()</code> 기본은 표본 분산(n−1)이다.</p><p class="src">근거: 04_Unet</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C2"><h3>C2 · 작성 · 합성곱 출력 크기</h3><p>합성곱의 출력 한 변을 계산한다. 입력 한 변 <code>n</code>, kernel <code>k</code>, stride <code>s</code>, padding <code>p</code>, dilation <code>d</code>(기본 1, kernel 칸 사이 간격)다. 소수점은 버린다(<code>//</code>).</p><pre><code>def conv_out(n, k, s, p, d=1):
-    <span class="blank">### 작성 필요 ###</span></code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>return (n + 2 * p - d * (k - 1) - 1) // s + 1</code></pre></div><p>일반식은 $\lfloor(n + 2p - d(k-1) - 1)/s\rfloor + 1$이다. dilation을 무시하면 <code>d=2</code>에서 틀리고, <code>/</code>는 정수가 아닌 값이 나오며, padding은 양쪽에 붙으므로 <code>2p</code>다.</p><p class="src">근거: 02_DNN_CNN.pdf p.20</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>출제 포인트 1-2 · 모델의 결과와 정답을 학습으로 연결</h2><section class="q" id="C3"><h3>C3 · 작성 · Softmax-CE의 gradient</h3><p>softmax + cross entropy(평균)의 logit gradient를 직접 구한다. <code>logits</code> <code>(N, C)</code> = (샘플 수, Class 수), <code>y</code> <code>(N,)</code> = 정답 Class 번호다. 확률 <code>p</code>에서 정답 칸을 1만큼 뺀 뒤 샘플 수로 나눈다.</p><pre><code>def ce_grad(logits, y):
-    <span class="blank">### 작성 필요 (3줄) ###</span></code></pre><textarea class='mine' rows='4' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>p = torch.softmax(logits, dim=1)
-p[torch.arange(len(y)), y] -= 1
-return p / len(y)</code></pre></div><p><code>p − one-hot</code>에서 정답 칸만 <code>p − 1</code>이다. 손실이 샘플 평균이라 <code>N</code>으로 나눠야 한다. softmax는 Class 축(<code>dim=1</code>)이다.</p><p class="src">근거: 02_DNN_CNN.pdf p.8, 02_DNN_CNN.pdf p.10</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C4"><h3>C4 · 작성 · Gaussian heatmap 정답</h3><p>CenterNet 식 정답 heatmap. <code>(H, W)</code>(높이, 너비, <strong>H ≠ W</strong> 가능) 격자에서 물체 중심 <code>(cx, cy)</code>(x = 열, y = 행)를 중심으로 하는 2D Gaussian $\exp(-((x-cx)^2 + (y-cy)^2) / (2\sigma^2))$를 만든다.</p><pre><code>def gaussian_heatmap(H, W, cx, cy, sigma):
-    <span class="blank">### 작성 필요 (2줄) ###</span></code></pre><textarea class='mine' rows='3' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>ys, xs = torch.meshgrid(torch.arange(H), torch.arange(W), indexing=&#x27;ij&#x27;)
-return torch.exp(-((xs - cx) ** 2 + (ys - cy) ** 2) / (2 * sigma ** 2))</code></pre></div><p><code>indexing='ij'</code>면 첫 반환값이 행 좌표(y), 둘째가 열 좌표(x)다. 순서를 바꾸면 H ≠ W에서 좌표가 뒤집힌다. 지수에는 −와 <code>2σ²</code>(σ의 제곱)가 필요하다.</p><p class="src">근거: 04_Applications.pdf p.23</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>출제 포인트 4 · 평가 Metric의 원리와 방법</h2><section class="q" id="C5"><h3>C5 · 작성 · Top-k 정확도</h3><p>top-k 정확도. <code>logits</code> <code>(N, C)</code> = (샘플 수, Class 수), <code>y</code> <code>(N,)</code> 정답 Class 번호다. 점수가 높은 상위 <code>k</code>개 Class 번호 <code>topk</code> <code>(N, k)</code> 안에 정답이 있으면 맞은 것으로 센다.</p><pre><code>def topk_acc(logits, y, k):
-    topk = logits.topk(k, dim=1).indices
-    <span class="blank">### 작성 필요 ###</span></code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>return (topk == y[:, None]).any(dim=1).float().mean().item()</code></pre></div><p><code>y[:, None]</code>로 <code>(N, 1)</code>을 만들어 <code>(N, k)</code>와 비교하고 한 행에서 하나라도 같으면(<code>any</code>) 맞다. <code>all</code>은 k개가 전부 정답이어야 해서 틀리고, <code>topk[:, 0]</code>은 top-1이다. <code>topk == y</code>는 <code>(N, k)</code>와 <code>(N,)</code>의 모양이 안 맞는다.</p><p class="src">근거: 02_DNN_CNN.pdf p.42</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section>
+<p class="note">1단계와 같은 빈칸을 직접 쓴다. 정답과 같은 동작이면 다른 표기도 맞다. 출처: 02_DNN_CNN p.25–26, 04_Applications p.7–9, 14, 23, 82</p>
+<h2>① Depthwise separable 합성곱 (확장)</h2><section class="q" id="C1"><h3>C1 · 작성 · Depthwise separable 블록</h3><p>MobileNet식 블록. 입력 <code>(B, cin, H, W)</code>에 ① 3×3 depthwise 합성곱(<code>stride</code> 적용, Channel마다 따로, padding 1, bias 없음) → BatchNorm → ReLU, ② 1×1 pointwise 합성곱(<code>cout</code>으로 섞음, bias 없음) → BatchNorm → ReLU를 차례로 적용한다. <code>nn.Sequential</code>의 층을 순서대로 쓴다.</p><pre><code>class DWBlock(nn.Module):
+    def __init__(self, cin, cout, stride=1):
+        super().__init__()
+        self.net = nn.Sequential(
+            <span class="blank">### 작성 필요 (4줄) ###</span>
+        )
+
+    def forward(self, x):
+        return self.net(x)</code></pre><textarea class='mine' rows='5' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>nn.Conv2d(cin, cin, 3, stride=stride, padding=1, groups=cin, bias=False),
+nn.BatchNorm2d(cin), nn.ReLU(),
+nn.Conv2d(cin, cout, 1, bias=False),
+nn.BatchNorm2d(cout), nn.ReLU(),</code></pre></div><p><code>groups=cin</code>이어야 depthwise이고, BatchNorm은 바로 앞 합성곱의 출력 Channel 수(depthwise 뒤는 <code>cin</code>, pointwise 뒤는 <code>cout</code>)에 맞춘다. 마지막 ReLU가 없으면 출력에 음수가 남고, <code>groups</code>가 없으면 일반 합성곱이라 Parameter가 훨씬 많다.</p><p class="src">근거: 02_DNN_CNN.pdf p.25</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>② 전치 합성곱 · U-Net 디코더 (확장)</h2><section class="q" id="C2"><h3>C2 · 작성 · U-Net Up 블록</h3><p>U-Net 디코더 블록. 아래 층 특징 <code>x</code> <code>(B, cin, H, W)</code>를 전치 합성곱으로 <code>(B, cout, 2H, 2W)</code>로 올린 뒤, 같은 해상도의 인코더 특징 <code>skip</code> <code>(B, cout, 2H, 2W)</code>를 <strong>Channel 방향으로 이어 붙여</strong>(<code>skip</code>이 앞) <code>self.conv</code>에 통과시킨다. <code>self.conv</code>는 이어 붙인 Channel 수 <code>2·cout</code>을 입력으로 받는다.</p><pre><code>class Up(nn.Module):
+    def __init__(self, cin, cout):
+        super().__init__()
+        self.up = nn.ConvTranspose2d(cin, cout, 2, stride=2)
+        self.conv = nn.Conv2d(2 * cout, cout, 3, padding=1)
+
+    def forward(self, x, skip):
+        <span class="blank">### 작성 필요 (3줄) ###</span></code></pre><textarea class='mine' rows='4' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>x = self.up(x)
+x = torch.cat([skip, x], dim=1)
+return self.conv(x)</code></pre></div><p>skip connection은 Channel 축(<code>dim=1</code>)으로 이어 붙여 Channel이 <code>2·cout</code>이 된다. 더하면 Channel이 <code>cout</code>이라 <code>self.conv</code>의 입력과 맞지 않고, <code>dim=2</code>는 높이를 늘리며, skip을 쓰지 않으면 <code>self.conv</code>가 받는 Channel 수와 어긋난다.</p><p class="src">근거: 04_Applications.pdf p.82, 02_DNN_CNN.pdf p.26</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>③ Focal loss · 다중 Class (확장)</h2><section class="q" id="C3"><h3>C3 · 작성 · 다중 Class focal loss</h3><p>Class가 여러 개인 focal loss. <code>logits</code> <code>(N, C)</code> = (샘플 수, Class 수), <code>y</code> <code>(N,)</code>는 정답 Class 번호(LongTensor)다. <code>p = softmax(logits)</code>에서 <strong>각 샘플의 정답 Class 확률 <code>pt</code></strong> <code>(N,)</code>를 뽑아 <code>(1 − pt)^γ · (−log pt)</code>의 평균을 낸다.</p><pre><code>def focal_ce(logits, y, gamma=2.0):
+    p = torch.softmax(logits, dim=-1)
+    <span class="blank">### 작성 필요 ###</span>
+    return (-((1 - pt) ** gamma) * torch.log(pt)).mean()</code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>pt = p.gather(1, y[:, None]).squeeze(1)</code></pre></div><p>샘플마다 자기 정답 Class의 열을 골라야 하므로 열 축(<code>dim=1</code>)으로 <code>gather</code>한다. <code>max</code>는 정답이 아니라 가장 높은 확률을 뽑고, <code>p[:, y]</code>는 <code>(N, N)</code>을 만들며, <code>dim=0</code>은 샘플 축을 따라 골라 모양과 값이 틀린다.</p><p class="src">근거: 04_Applications.pdf p.23</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>④ NMS · Class별 (확장)</h2><section class="q" id="C4"><h3>C4 · 작성 · Class별 NMS</h3><p>Class가 다른 박스끼리는 서로 지우지 않도록 <strong>Class마다 따로</strong> NMS를 한다. <code>boxes</code>는 <code>(x1, y1, x2, y2)</code> 리스트, <code>scores</code>는 <code>(N,)</code> Tensor, <code>labels</code>는 Class 번호 리스트다. <code>nms(boxes, scores, thr)</code>는 점수가 높은 순으로 남긴 박스의 <strong>번호</strong>(입력 리스트 기준) 리스트를 돌려주는 함수로 이미 주어져 있다. 한 Class의 박스만 모아 <code>nms</code>를 부르고, 남은 번호를 <strong>원래 전체 번호</strong>로 되돌려 모은다.</p><pre><code>def class_nms(boxes, scores, labels, thr):
+    keep = []
+    for c in sorted(set(labels)):
+        idx = [i for i, l in enumerate(labels) if l == c]
+        sub = nms([boxes[i] for i in idx], scores[idx], thr)
+        <span class="blank">### 작성 필요 ###</span>
+    return sorted(keep)</code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>keep += [idx[j] for j in sub]</code></pre></div><p>Class마다 <code>nms</code>가 돌려주는 번호는 그 Class 안의 번호라 <code>idx[j]</code>로 전체 번호로 되돌려야 한다. <code>keep += sub</code>는 번호가 섞이고, <code>keep = ...</code>는 앞 Class의 결과를 덮어쓰며, <code>[:1]</code>은 Class마다 하나만 남긴다.</p><p class="src">근거: 04_Applications.pdf p.14</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>⑤ AP · TP 판정 (확장)</h2><section class="q" id="C5"><h3>C5 · 작성 · TP 판정 (1:1 매칭)</h3><p>한 Class의 예측 박스 <code>pred_boxes</code>(confidence 내림차순)와 정답 박스 <code>gt_boxes</code>로 각 예측의 TP(1)/FP(0)를 판정한다. 예측마다 <strong>아직 짝이 없는</strong> 정답 중 IoU가 가장 크고 <code>thr</code> 이상인 것을 찾는다(<code>iou(a, b)</code>는 주어져 있다). 찾았으면 그 정답을 짝 지어 <code>used</code>에 넣고 TP, 못 찾았으면 FP다. 한 정답에는 예측 하나만 짝이 될 수 있다. <code>best</code>는 찾은 정답 번호(없으면 −1)다.</p><pre><code>def match_tp(pred_boxes, gt_boxes, thr=0.5):
+    used = set()
+    flags = []
+    for p in pred_boxes:
+        best, best_iou = -1, thr
+        for g, gb in enumerate(gt_boxes):
+            if g in used:
+                continue
+            v = iou(p, gb)
+            if v &gt;= best_iou:
+                best, best_iou = g, v
+        <span class="blank">### 작성 필요 (5줄) ###</span>
+    return flags</code></pre><textarea class='mine' rows='6' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>if best &gt;= 0:
+    used.add(best)
+    flags.append(1)
+else:
+    flags.append(0)</code></pre></div><p>짝이 된 정답을 <code>used</code>에 넣어야 같은 정답을 두 번째로 맞힌 예측(중복 검출)이 FP가 된다. 정답 번호 0도 유효하므로 <code>best &gt;= 0</code>으로 비교하고(<code>&gt; 0</code>은 0번 정답을 놓친다), TP면 1, FP면 0을 넣는다.</p><p class="src">근거: 04_Applications.pdf p.7, 04_Applications.pdf p.8</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section>
 </main><script>
 const qs=[...document.querySelectorAll('.q')];
 const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-3).join('/')),

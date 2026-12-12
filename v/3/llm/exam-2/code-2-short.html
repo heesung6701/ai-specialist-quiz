@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM 2회차 코드 빈칸 2단계 · 작성</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+</style></head><body><main>
+<header><h1>LLM 2회차 시험 대비 · 코드 빈칸 2단계 · 작성</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="cur">코드 빈칸 2단계 · 작성</a></nav>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>12</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">1단계와 같은 빈칸을 직접 쓴다. 정답과 같은 동작이면 다른 표기도 맞다. 출처: slides1 p.13–74, slides2 p.3–91</p>
+<h2>출제 포인트 1-1 · 주요 layer의 의미와 동작</h2><section class="q" id="C1"><h3>C1 · 작성 · mask 버퍼 자르기</h3><p><code>context_length</code>(모델 최대 Token 수) 크기의 causal mask를 <code>register_buffer</code>로 한 번 만들어 두고, 실제 입력의 Token 수 <code>T ≤ context_length</code>에 맞게 잘라 쓴다. <code>self.mask</code>는 <code>float</code>이고 1이 미래 위치(가릴 칸)다. <code>x</code>는 <code>(B, T, d)</code> = (Batch 크기, Token 수, 차원)이다.</p><pre><code>class CausalSA(nn.Module):
+    def __init__(self, d, context_length):
+        super().__init__()
+        self.Wq = nn.Linear(d, d, bias=False)
+        self.Wk = nn.Linear(d, d, bias=False)
+        self.Wv = nn.Linear(d, d, bias=False)
+        self.register_buffer(&quot;mask&quot;, torch.triu(torch.ones(context_length, context_length), diagonal=1))
+
+    def forward(self, x):
+        B, T, d = x.shape
+        q, k, v = self.Wq(x), self.Wk(x), self.Wv(x)
+        scores = q @ k.transpose(1, 2)                      # (B, T, T)
+        <span class="blank">### 작성 필요 ###</span>
+        weights = torch.softmax(scores / d**0.5, dim=-1)
+        return weights @ v</code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>scores = scores.masked_fill(self.mask.bool()[:T, :T], -torch.inf)</code></pre></div><p>mask는 <code>(context_length, context_length)</code>이므로 <code>[:T, :T]</code>로 두 축을 다 잘라야 <code>(T, T)</code> score와 맞는다. <code>masked_fill</code>은 bool mask가 필요하다(<code>.bool()</code>). <code>~</code>를 붙이면 과거를 가린다.</p><p class="src">근거: slides1.pdf p.54, Causal Masking 개념, Chapter_3 Attention</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C2"><h3>C2 · 작성 · LayerNorm 직접 구현</h3><p><code>nn.LayerNorm</code>을 직접 만든다. 입력 <code>x</code> <code>(B, T, d)</code> = (Batch 크기, Token 수, Embedding 차원)에서 Token마다 평균을 빼고 분산(표본 분산이 아닌 <strong>모분산</strong>, <code>unbiased=False</code>)의 제곱근으로 나눈다. 그 뒤 학습 Parameter <code>scale</code>, <code>shift</code>를 적용한다.</p><pre><code>class LN(nn.Module):
+    def __init__(self, d, eps=1e-5):
+        super().__init__()
+        self.eps = eps
+        self.scale = nn.Parameter(torch.ones(d))
+        self.shift = nn.Parameter(torch.zeros(d))
+
+    def forward(self, x):
+        <span class="blank">### 작성 필요 (3줄) ###</span>
+        return self.scale * norm + self.shift</code></pre><textarea class='mine' rows='4' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>mean = x.mean(dim=-1, keepdim=True)
+var = x.var(dim=-1, keepdim=True, unbiased=False)
+norm = (x - mean) / torch.sqrt(var + self.eps)</code></pre></div><p>Token마다(<code>dim=-1</code>) 평균을 빼고 모분산으로 나눈다. <code>var()</code> 기본값은 표본 분산(n−1)이라 값이 달라진다. <code>dim=0</code>은 Batch 방향이라 BatchNorm 방식이고, 평균을 빼지 않으면 RMSNorm이다.</p><p class="src">근거: slides1.pdf p.64, LayerNorm 개념, Chapter_4 GPT</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C3"><h3>C3 · 작성 · FeedForward 구성</h3><p>GPT의 <code>FeedForward</code>: 입력 차원 <code>d</code>를 <strong>4배</strong>로 늘리는 <code>Linear</code>, <code>GELU</code>, 다시 <code>d</code>로 줄이는 <code>Linear</code>를 <code>nn.Sequential</code>로 묶어 <code>self.layers</code>에 담는다. 입출력 모양은 <code>(B, T, d)</code>로 같다.</p><pre><code>class FF(nn.Module):
+    def __init__(self, d):
+        super().__init__()
+        <span class="blank">### 작성 필요 ###</span>
+
+    def forward(self, x):
+        return self.layers(x)</code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>self.layers = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))</code></pre></div><p>늘렸다가(<code>d → 4d</code>) 활성화를 거치고 되돌린다(<code>4d → d</code>). 활성화가 마지막에 있으면 두 <code>Linear</code>가 합쳐져 하나의 선형 변환과 같아진다. 마지막이 <code>4d</code>면 입출력 모양이 달라 residual 덧셈이 안 된다.</p><p class="src">근거: slides1.pdf p.67, FeedForward 개념, Chapter_4 GPT</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>출제 포인트 1-2 · 입력부터 출력까지 Tensor 흐름</h2><section class="q" id="C4"><h3>C4 · 작성 · Top-k 필터</h3><p>Top-k 샘플링용 필터. <code>logits</code> <code>(B, V)</code> = (Batch 크기, 어휘 크기)에서 Batch의 각 행마다 상위 <code>k</code>개 값 가운데 <strong>가장 작은 값</strong>을 <code>kth</code>로 구해 두고, 그보다 작은 logit을 <code>-inf</code>로 바꾼다.</p><pre><code>def top_k_logits(logits, k):
+    <span class="blank">### 작성 필요 ###</span>
+    return logits.masked_fill(logits &lt; kth, -torch.inf)</code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>kth = torch.topk(logits, k).values[:, -1:]</code></pre></div><p><code>topk(...).values</code>는 큰 순서로 정렬되어 있어 마지막 열 <code>[:, -1:]</code>이 상위 k개 중 최솟값이다. <code>[:, 0:1]</code>은 최댓값이라 1개만 남는다. <code>[:, -1]</code>은 <code>(B,)</code>라 <code>(B, V)</code>와 broadcast되지 않는다. <code>indices</code>는 값이 아니라 위치다.</p><p class="src">근거: slides2.pdf p.7</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C5"><h3>C5 · 작성 · Temperature 샘플링</h3><p>다음 Token 샘플링. <code>logits</code> <code>(B, V)</code> = (Batch 크기, 어휘 크기)를 <code>temperature</code>로 나눈 뒤 어휘 방향으로 softmax해 확률을 만들고, <code>multinomial</code>로 Token을 하나 뽑는다.</p><pre><code>def sample(logits, temperature):
+    <span class="blank">### 작성 필요 ###</span>
+    return torch.multinomial(probs, num_samples=1)</code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>probs = torch.softmax(logits / temperature, dim=-1)</code></pre></div><p>logit을 temperature로 <strong>나눈 뒤</strong> 어휘 축(<code>dim=-1</code>)으로 softmax한다. 곱하면 효과가 반대다. softmax 뒤에 나누면 모든 확률이 같은 비율로 변해 temperature가 무의미하다. <code>dim=0</code>은 Batch 방향이다.</p><p class="src">근거: slides2.pdf p.6, Sampling 개념</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C6"><h3>C6 · 작성 · KV cache 이어 붙이기</h3><p>Token 하나를 생성할 때마다 새 Key, Value를 cache에 이어 붙인다. <code>cache_k</code>, <code>cache_v</code>는 <code>(B, H, T_past, d)</code> = (Batch 크기, head 수, 지금까지 Token 수, head 차원)이고 <code>new_k</code>, <code>new_v</code>는 <code>(B, H, 1, d)</code>다. 이어 붙인 뒤에도 순서는 과거 → 새 Token이다.</p><pre><code>def append_kv(cache_k, cache_v, new_k, new_v):
+    <span class="blank">### 작성 필요 (2줄) ###</span>
+    return cache_k, cache_v</code></pre><textarea class='mine' rows='3' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>cache_k = torch.cat([cache_k, new_k], dim=2)
+cache_v = torch.cat([cache_v, new_v], dim=2)</code></pre></div><p>Token 축은 <code>(B, H, T, d)</code>의 <code>dim=2</code>다. 그 축으로, 과거 뒤에 새 것을 붙인다. 다른 축으로 붙이려 하면 나머지 축 크기가 달라 오류가 난다. 새 것을 앞에 두면 Token 순서가 바뀐다.</p><p class="src">근거: KV Cache 개념</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C7"><h3>C7 · 작성 · 분류 정확도</h3><p>GPT 분류 모델의 정확도. <code>model(x)</code>의 출력 <code>logits</code>는 <code>(B, T, C)</code> = (Batch 크기, Token 수, 클래스 수)이고 <code>y</code>는 문장별 정답 클래스 <code>(B,)</code>다. 문장을 대표하는 위치의 logit에서 가장 큰 클래스를 예측으로 삼아 맞힌 문장 수를 센다.</p><pre><code>def accuracy(model, x, y):
+    with torch.no_grad():
+        logits = model(x)
+    <span class="blank">### 작성 필요 (2줄) ###</span>
+    return correct / len(y)</code></pre><textarea class='mine' rows='3' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>pred = logits[:, -1, :].argmax(dim=-1)
+correct = (pred == y).sum().item()</code></pre></div><p>causal mask 때문에 마지막 Token만 문장 전체를 보므로 <code>logits[:, -1, :]</code>를 쓰고, 클래스 축(<code>dim=-1</code>)에서 <code>argmax</code>한다. 첫 Token은 자기 자신만 본다. <code>argmax(dim=0)</code>은 Batch 방향이다.</p><p class="src">근거: slides2.pdf p.53, Chapter_6 분류</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>출제 포인트 1-3 · 무엇을 학습하고, 학습에 필요한 작업</h2><section class="q" id="C8"><h3>C8 · 작성 · LoRA 가중치 합치기</h3><p>학습이 끝난 LoRA를 원래 가중치에 합쳐 추론 때 추가 계산이 없게 한다. <code>base</code>는 <code>nn.Linear(in, out)</code>, <code>A</code>는 <code>(in, r)</code>, <code>B</code>는 <code>(r, out)</code>이고 보정값은 <code>scale * (x @ A @ B)</code>다. <code>nn.Linear</code>의 <code>weight</code>는 <code>(out, in)</code> 모양이다. <code>merged</code>는 <code>base</code>와 같은 Linear이고 먼저 <code>base</code>의 값을 복사한다.</p><pre><code>def merge_lora(base, A, B, scale):
+    merged = nn.Linear(base.in_features, base.out_features)
+    merged.load_state_dict(base.state_dict())
+    <span class="blank">### 작성 필요 (2줄) ###</span>
+    return merged</code></pre><textarea class='mine' rows='3' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>with torch.no_grad():
+    merged.weight += scale * (A @ B).T</code></pre></div><p><code>A @ B</code>는 <code>(in, out)</code>이라 <code>weight</code>의 <code>(out, in)</code>에 맞추려면 <code>.T</code>가 필요하다. 보정은 <strong>더한다</strong>(<code>+=</code>). 복사하면 원래 가중치를 잃는다. 학습 Parameter를 직접 수정하려면 <code>torch.no_grad()</code> 안에서 해야 한다.</p><p class="src">근거: slides2.pdf p.58, LoRA 개념, Chapter_6 LoRA</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C9"><h3>C9 · 작성 · 모든 Linear에 LoRA 붙이기</h3><p>모델 안의 모든 <code>nn.Linear</code>를 아래 <code>LoRALinear</code>(Linear를 감싸 LoRA 보정을 더하는 클래스)로 바꾼다. 자식 모듈을 순회하다가 <code>Linear</code>면 교체하고, 아니면 그 안으로 들어가 재귀한다.</p><pre><code>class LoRALinear(nn.Module):
+    def __init__(self, base, r, alpha):
+        super().__init__()
+        self.base = base
+        self.A = nn.Parameter(torch.randn(base.in_features, r) * 0.01)
+        self.B = nn.Parameter(torch.zeros(r, base.out_features))
+        self.scale = alpha / r
+
+    def forward(self, x):
+        return self.base(x) + self.scale * (x @ self.A @ self.B)
+
+
+def add_lora(module, r, alpha):
+    for name, child in module.named_children():
+        if isinstance(child, nn.Linear):
+            <span class="blank">### 작성 필요 ###</span>
+        else:
+            add_lora(child, r, alpha)</code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>setattr(module, name, LoRALinear(child, r, alpha))</code></pre></div><p>모듈 안의 자식을 바꾸려면 <code>setattr(부모, 이름, 새 모듈)</code>을 해야 한다. <code>child = ...</code>는 지역 변수만 바꾸고, <code>module.name = ...</code>은 'name'이라는 이름의 속성을 만든다. 새 모듈이 감쌀 것은 <code>module</code>이 아니라 원래 <code>child</code>다.</p><p class="src">근거: slides2.pdf p.57, slides2.pdf p.58, LoRA 개념, Chapter_6 LoRA</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C10"><h3>C10 · 작성 · 응답 평균 로그 확률</h3><p>DPO에서 쓰는 한 응답의 평균 로그 확률. <code>logits</code> <code>(B, T, V)</code> = (Batch 크기, Token 수, 어휘 크기), <code>labels</code> <code>(B, T)</code> = 각 위치의 정답 Token ID(손실에서 뺄 자리는 −100)다. 정답 Token의 로그 확률을 모은 뒤 −100이 아닌 위치에서만 평균을 낸다.</p><pre><code>def avg_logprob(logits, labels):
+    mask = labels != -100
+    safe = labels.masked_fill(~mask, 0)
+    <span class="blank">### 작성 필요 (2줄) ###</span></code></pre><textarea class='mine' rows='3' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>logp = F.log_softmax(logits, dim=-1).gather(-1, safe.unsqueeze(-1)).squeeze(-1)
+return (logp * mask).sum(-1) / mask.sum(-1)</code></pre></div><p>어휘 축(<code>dim=-1</code>)으로 <code>log_softmax</code>한 뒤 <code>gather</code>로 정답 Token의 값만 꺼낸다. 확률(<code>softmax</code>)이 아니라 로그 확률이어야 하고, −100 자리는 mask로 빼고 남은 개수로 나눠야 한다. <code>dim=1</code>은 Token 축이다.</p><p class="src">근거: slides2.pdf p.90, Chapter_7 DPO</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>출제 포인트 2 · 의도에 맞는 데이터 구성</h2><section class="q" id="C11"><h3>C11 · 작성 · 분류 Dataset 샘플 만들기</h3><p>스팸 분류용 Dataset의 샘플 하나를 만든다. <code>ids</code>는 문장의 Token ID 리스트이고 <code>max_length</code>는 모든 샘플이 가져야 할 길이다. 더 길면 <strong>앞에서부터</strong> <code>max_length</code>개만 남기고(자르기), 짧으면 뒤를 <code>pad_id</code>(50256)로 채운다.</p><pre><code>def encode_sample(ids, max_length, pad_id=50256):
+    <span class="blank">### 작성 필요 (2줄) ###</span>
+    return torch.tensor(ids)</code></pre><textarea class='mine' rows='3' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>ids = ids[:max_length]
+ids = ids + [pad_id] * (max_length - len(ids))</code></pre></div><p>자르기는 앞에서(<code>[:max_length]</code>), padding은 뒤에 붙인다. <code>[-max_length:]</code>는 뒤쪽을 남기고, 앞에 padding하면 마지막 Token(분류에 쓰는 위치)이 padding이 된다. 뒤에 <code>max_length</code>를 통째로 더하면 길이가 2배다.</p><p class="src">근거: slides2.pdf p.50, Chapter_6 분류</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C12"><h3>C12 · 작성 · 지시 튜닝 입력·타깃 만들기</h3><p>지시 튜닝 Batch 만들기. <code>seqs</code>는 길이가 다른 Token ID 리스트들이다. 가장 긴 길이 <code>L</code>에 맞춰 뒤를 <code>pad_id</code>로 채워 <code>padded</code> <code>(B, L)</code> = (Batch 크기, Token 수)를 만든 뒤, 입력(<code>inputs</code>)과 한 칸 민 정답(<code>targets</code>)을 나눈다.</p><pre><code>def make_batch(seqs, pad_id=50256):
+    L = max(len(s) for s in seqs)
+    padded = torch.tensor([s + [pad_id] * (L - len(s)) for s in seqs])   # (B, L)
+    <span class="blank">### 작성 필요 (2줄) ###</span>
+    return inputs, targets</code></pre><textarea class='mine' rows='3' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>inputs = padded[:, :-1]
+targets = padded[:, 1:]</code></pre></div><p>타깃은 각 위치의 <strong>다음</strong> Token이므로 Token 축(<code>dim=1</code>)에서 입력은 마지막을 빼고(<code>[:, :-1]</code>), 타깃은 처음을 뺀다(<code>[:, 1:]</code>). <code>[:-1]</code>은 Batch 축을 자르는 것이다.</p><p class="src">근거: slides2.pdf p.75, slides2.pdf p.76, Chapter_7 Instructions</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+</script></body></html>
