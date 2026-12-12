@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM 2회차 이론 · 4지선다</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+
+.menu{float:left;margin:0 10px 0 0;padding:7px;line-height:0;border-radius:10px}
+.menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#drawer{margin:0;inset:0 auto 0 0;width:min(340px,90vw);height:100%;max-height:none;padding:0;border:0;
+border-right:1px solid var(--line);background:var(--bg);color:var(--fg);box-shadow:8px 0 32px #0003}
+#drawer[open]{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
+#drawer::backdrop{background:#0005}
+#drawer .in{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
+.dh span{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.dh button{border:0;background:none;padding:2px 8px;font-size:1.1rem;color:var(--mut)}
+.dtop{display:flex;gap:18px;padding:4px 18px 14px;border-bottom:1px solid var(--line)}
+.dtop a{padding:2px 0;border-bottom:2px solid var(--line);color:var(--fg);font-size:.92rem;font-weight:600;text-decoration:none}
+.dtop a:hover{border-color:var(--acc)}
+#dlist{flex:1;overflow-y:auto;padding:0 18px 28px}
+.ds{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding-bottom:6px;
+border-bottom:1px solid var(--fg);font-size:1.02rem;font-weight:800}
+.ds span{font-size:.78rem;font-weight:400;color:var(--mut)}
+.rd{display:grid;grid-template-columns:40px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rn{padding-top:4px;font-size:.85rem;font-weight:700}.rd.done .rn{color:var(--ok)}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.pl a{position:relative;display:flex;justify-content:space-between;gap:6px;padding:4px 6px 9px;border-radius:4px;
+font-size:.8rem;color:var(--fg);text-decoration:none}.pl a:hover{background:var(--card)}
+.pl a small{color:var(--mut);font-size:.72rem}.pl a.done small{color:var(--ok);font-weight:700}
+.pl i{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;
+background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p)*100%) 100% no-repeat,var(--line)}
+.pl a.done i{background:var(--ok)}
+.pl a.cur{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700}
+.pl a.cur small{color:inherit}
+.dh button:focus-visible,.dtop a:focus-visible,.pl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.prog{height:3px;margin:8px 0 0;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:calc(var(--r,0)*100%);background:var(--ok);transition:width .3s ease}
+h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin:36px 0 4px}
+.q{padding:18px 20px;margin:14px 0;border-radius:14px;box-shadow:0 1px 2px #0000000a;transition:border-color .2s,box-shadow .2s}
+.q h3{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:999px;background:var(--code);letter-spacing:.01em}
+.q.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--okbg)}.q.wrong{border-color:var(--no);box-shadow:0 0 0 3px var(--nobg)}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+.opt{min-width:0;align-items:center;padding:11px 14px;border-radius:10px;transition:border-color .15s,background .15s,transform .1s}
+.opt.code-opt{align-items:flex-start}
+.opt b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--code);font-size:.85rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.opt:active:not(:disabled){transform:scale(.995)}
+.opt.ok b{background:var(--ok);color:#fff}.opt.no b{background:var(--no);color:#fff}
+.opt:disabled:not(.ok):not(.no){opacity:.55}
+button:focus-visible,.mine:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.answer{padding:12px 14px;border-radius:0 8px 8px 0;animation:rise .2s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-4px)}}
+#reset,.reveal{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grade button{margin-left:8px}
+@media (prefers-reduced-motion:reduce){.answer{animation:none}.prog i,.q,.opt{transition:none}}
+</style></head><body><main>
+<header><button class="menu" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>퀴즈 목록</span>
+<button id="dx" aria-label="닫기">✕</button></div>
+<div class="dtop"><a href="../../index.html">홈</a><a href="../../cheatsheet/">치트시트</a></div>
+<div id="dlist"></div></div></dialog><h1>LLM 2회차 시험 대비 · 이론 · 4지선다</h1><nav><a href="theory-1-mc.html" class="cur">이론 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
+<div class="prog"><i id="prog"></i></div>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>16</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">보기를 누르면 바로 채점된다. 출처: slides1 p.13–74, slides2 p.3–91</p>
+<h2>출제 포인트 1-1 · 주요 layer의 의미와 동작</h2><section class="q" id="Q1"><h3>Q1 · 4지선다</h3><p>Token 5개 문장에 causal self-attention을 적용했다. softmax 뒤 attention weights는 <code>(5, 5)</code>이고 행 = Query 위치(0~4), 열 = Key 위치다. 위치 2(세 번째 Token)의 행에서 <strong>0이 아닌</strong> 원소의 개수와 그 합은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>5개, 합 1</span></button><button class="opt" data-ok="0"><b>②</b><span>3개, 합 3</span></button><button class="opt" data-ok="0"><b>③</b><span>2개, 합 1</span></button><button class="opt" data-ok="1"><b>④</b><span>3개, 합 1</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>위치 2는 자기 자신과 앞의 0, 1만 본다. 미래 칸은 <code>-inf</code>로 가려져 softmax 뒤 0이고, 남은 3개의 합이 1이다(softmax는 행 합이 1).</p><p class="src">근거: slides1.pdf p.49, slides1.pdf p.54, Causal Masking 개념, Chapter_3 Attention</p></div></section><section class="q" id="Q2"><h3>Q2 · 4지선다</h3><p>Self-attention의 softmax 결과(attention weights) <code>(B, T, T)</code> = (Batch 크기, Query 위치, Key 위치)에 학습 중 dropout(p = 0.1)을 적용한다. 한 Query 행에서 일어나는 일은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Query 위치의 개수가 줄어 출력 Token 수 T가 작아진다</span></button><button class="opt" data-ok="0"><b>②</b><span>Key 벡터의 차원이 줄어든다</span></button><button class="opt" data-ok="1"><b>③</b><span>일부 Key 위치의 가중치가 0이 되어 특정 Token에만 의존하지 않도록 규제된다</span></button><button class="opt" data-ok="0"><b>④</b><span>행의 합이 항상 정확히 1로 다시 정규화된다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>dropout은 일부 원소를 0으로 만든다(남은 값은 1/(1−p)배). 출력 모양은 그대로이고, 추론(<code>eval</code>)에서는 꺼진다. 어디에 적용하는지는 구현에 따라 다르지만 attention weights에 적용하는 방식이 흔하다.</p><p class="src">근거: slides1.pdf p.62, Chapter_3 Attention</p></div></section><section class="q" id="Q3"><h3>Q3 · 4지선다</h3><p>GPT-2 small의 <code>FeedForward</code>는 <code>Linear(768, 3072) → GELU → Linear(3072, 768)</code>이고 두 <code>Linear</code> 모두 bias가 있다. 학습 Parameter 수는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>4,718,592</span></button><button class="opt" data-ok="0"><b>②</b><span>2,362,368</span></button><button class="opt" data-ok="1"><b>③</b><span>4,722,432</span></button><button class="opt" data-ok="0"><b>④</b><span>9,437,184</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>가중치 768×3072 두 개 = 4,718,592, bias 3072 + 768 = 3,840을 더한다. 한쪽 <code>Linear</code>만 세면 2,362,368이다.</p><p class="src">근거: slides1.pdf p.67, FeedForward 개념, Chapter_4 GPT</p></div></section><section class="q" id="Q4"><h3>Q4 · 4지선다</h3><p>GPT-2 small(Embedding 차원 768)의 Transformer 블록 하나에는 <code>LayerNorm</code>이 2개(Attention 앞, FeedForward 앞) 있다. 각 <code>LayerNorm</code>은 학습 가능한 scale과 shift를 Embedding 차원 크기로 가진다. 블록 안 <code>LayerNorm</code>의 학습 Parameter는 모두 몇 개인가?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>1,536</span></button><button class="opt" data-ok="0"><b>②</b><span>768</span></button><button class="opt" data-ok="0"><b>③</b><span>6,144</span></button><button class="opt" data-ok="1"><b>④</b><span>3,072</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p><code>LayerNorm</code> 하나 = scale 768 + shift 768 = 1,536. 블록에는 2개이므로 3,072다. 정규화에 쓰는 평균·분산은 학습 Parameter가 아니다.</p><p class="src">근거: slides1.pdf p.64, LayerNorm 개념, Chapter_4 GPT</p></div></section><section class="q" id="Q5"><h3>Q5 · 4지선다</h3><p>GPT-2 small의 Token Embedding은 <code>nn.Embedding(50257, 768)</code>이다. 학습 Parameter 수는?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>38,597,376</span></button><button class="opt" data-ok="0"><b>②</b><span>50,257</span></button><button class="opt" data-ok="0"><b>③</b><span>768</span></button><button class="opt" data-ok="0"><b>④</b><span>38,598,144</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>Embedding은 어휘의 Token마다 768차원 Vector를 한 행씩 가진 표다: 50,257 × 768. bias가 없다.</p><p class="src">근거: slides1.pdf p.35, Chapter_4 GPT</p></div></section><h2>출제 포인트 1-2 · 입력부터 출력까지 Tensor 흐름</h2><section class="q" id="Q6"><h3>Q6 · 4지선다</h3><p>Token ID <code>ids</code> <code>(4, 10)</code> = (Batch 크기, Token 수)를 입력층에 넣는다. <code>tok_emb = nn.Embedding(1000, 256)</code>, <code>pos_emb = nn.Embedding(10, 256)</code>일 때 <code>tok_emb(ids) + pos_emb(torch.arange(10))</code>의 모양은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(4, 10, 512)</code></span></button><button class="opt" data-ok="1"><b>②</b><span><code>(4, 10, 256)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(4, 20, 256)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(10, 256)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p><code>tok_emb(ids)</code>는 <code>(4, 10, 256)</code>, <code>pos_emb(torch.arange(10))</code>는 <code>(10, 256)</code>이고 Batch 방향으로 broadcast되어 더해진다. 더하기라 차원은 늘지 않는다.</p><p class="src">근거: slides1.pdf p.25, Chapter_4 GPT</p></div></section><section class="q" id="Q7"><h3>Q7 · 4지선다</h3><p>Multi-head Attention에서 head별 Query, Key가 <code>(B, H, T, d)</code> = (Batch 크기, head 수, Token 수, head 차원)다. <code>q @ k.transpose(-2, -1)</code>로 attention score를 구한다. B = 2, H = 12, T = 6, d = 64이면 score의 모양은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span><code>(2, 12, 6, 6)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(2, 12, 6, 64)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(2, 6, 6, 12)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(2, 6, 768)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p><code>(T, d) @ (d, T) = (T, T)</code>로 마지막 두 축만 곱해진다. Batch와 head 축은 그대로 남아 head마다 <code>T×T</code> score가 나온다.</p><p class="src">근거: slides1.pdf p.55, Chapter_3 Attention</p></div></section><section class="q" id="Q8"><h3>Q8 · 4지선다</h3><p>텍스트 생성에서 다음 Token을 고르려고 마지막 위치의 logit <code>(B, V)</code> = (Batch 크기, 어휘 크기)를 <code>logits / temperature</code>로 나눈 뒤 softmax해 샘플링한다. <code>temperature = 0.1</code>처럼 1보다 훨씬 작게 하면 분포는 어떻게 되는가?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>분포가 평평해져 어휘 전체가 비슷한 확률로 뽑힌다</span></button><button class="opt" data-ok="1"><b>②</b><span>가장 큰 logit의 Token에 확률이 몰려 greedy(argmax)에 가까워진다</span></button><button class="opt" data-ok="0"><b>③</b><span>분포는 그대로이고 샘플링 방식만 argmax로 바뀐다</span></button><button class="opt" data-ok="0"><b>④</b><span>softmax 확률의 합이 1보다 작아진다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>작은 값으로 나누면 logit 차이가 커져 가장 큰 Token의 확률이 1에 가까워진다. 크게 하면 평평해져 다양하게 뽑힌다. 확률의 합은 항상 1이다.</p><p class="src">근거: slides2.pdf p.6, Sampling 개념</p></div></section><section class="q" id="Q9"><h3>Q9 · 4지선다</h3><p>Top-k 샘플링(<code>k = 3</code>)은 logit <code>(B, V)</code>에서 상위 3개만 남기고 나머지를 <strong>어떤 값으로</strong> 바꾼 뒤 softmax하는가?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>0 (softmax 뒤에도 확률이 남음)</span></button><button class="opt" data-ok="0"><b>②</b><span>상위 3개 값의 평균</span></button><button class="opt" data-ok="0"><b>③</b><span>삭제하고 어휘 크기를 3으로 줄임</span></button><button class="opt" data-ok="1"><b>④</b><span><code>-inf</code> (softmax 뒤 확률 0)</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p><code>exp(-inf) = 0</code>이라 뽑힐 수 없다. 0으로 바꾸면 <code>exp(0) = 1</code>이라 오히려 확률이 생긴다. <code>-inf</code>는 causal mask와 같은 방식이다.</p><p class="src">근거: slides2.pdf p.7</p></div></section><section class="q" id="Q10"><h3>Q10 · 4지선다</h3><p>Transformer 디코더로 Token을 한 개씩 생성할 때 <strong>KV cache</strong>는 무엇을 저장해 두고 다시 쓰는가?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>이전 Token들의 Query</span></button><button class="opt" data-ok="0"><b>②</b><span>이전 단계의 attention score 행렬 전체</span></button><button class="opt" data-ok="1"><b>③</b><span>이전 Token들의 Key와 Value</span></button><button class="opt" data-ok="0"><b>④</b><span>이전 단계의 logits <code>(B, T, V)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>새 Token의 Query는 이전 Token의 Key·Value와만 계산하면 된다. 이전 Token의 K, V는 다시 변하지 않으므로 저장해 재계산을 피한다. Query는 그 단계에서만 쓰인다.</p><p class="src">근거: KV Cache 개념</p></div></section><h2>출제 포인트 1-3 · 무엇을 학습하고, 학습에 필요한 작업</h2><section class="q" id="Q11"><h3>Q11 · 4지선다</h3><p><code>nn.Linear(1024, 4096)</code>을 rank r = 16 LoRA로 감쌌다. 새로 학습되는 A <code>(1024, 16)</code>, B <code>(16, 4096)</code>의 Parameter 수는? (원래 가중치는 동결)</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>81,920</span></button><button class="opt" data-ok="0"><b>②</b><span>4,194,304</span></button><button class="opt" data-ok="0"><b>③</b><span>16,384</span></button><button class="opt" data-ok="0"><b>④</b><span>5,120</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>A = 1024×16 = 16,384, B = 16×4096 = 65,536, 합 81,920이다. 원래 가중치 4,194,304개를 모두 학습하는 것에 비해 약 2%다.</p><p class="src">근거: slides2.pdf p.57, slides2.pdf p.58, LoRA 개념, Chapter_6 LoRA</p></div></section><section class="q" id="Q12"><h3>Q12 · 4지선다</h3><p>LoRA는 보정값 <code>x @ A @ B</code>에 <code>scale = alpha / r</code>을 곱해 더한다. <code>alpha = 32</code>, <code>r = 8</code>이면 <code>scale</code>은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>0.25</span></button><button class="opt" data-ok="1"><b>②</b><span>4.0</span></button><button class="opt" data-ok="0"><b>③</b><span>40</span></button><button class="opt" data-ok="0"><b>④</b><span>256</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>32 / 8 = 4. 0.25는 반대로 <code>r / alpha</code>를 계산한 값이다.</p><p class="src">근거: LoRA 개념, Chapter_6 LoRA</p></div></section><section class="q" id="Q13"><h3>Q13 · 4지선다</h3><p>감성 3분류(부정/중립/긍정)를 위해 GPT-2 small의 출력 층을 <code>nn.Linear(768, 3)</code>(bias 있음)으로 바꿨다. 이 새 층의 학습 Parameter 수는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>2,304</span></button><button class="opt" data-ok="0"><b>②</b><span>768</span></button><button class="opt" data-ok="0"><b>③</b><span>3</span></button><button class="opt" data-ok="1"><b>④</b><span>2,307</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>가중치 768×3 = 2,304에 bias 3개를 더한다. 원래 <code>Linear(768, 50257)</code> 출력 층(약 3,860만 개)보다 훨씬 작다.</p><p class="src">근거: slides2.pdf p.52, Chapter_6 분류</p></div></section><section class="q" id="Q14"><h3>Q14 · 4지선다</h3><p>DPO 손실 <code>-logsigmoid(beta * logits)</code>에서 <code>beta</code>를 크게 하면 어떻게 되는가? (<code>logits</code>는 policy와 reference의 chosen/rejected 로그 확률 차이)</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>policy가 reference에서 덜 벗어나도록 제약이 강해진다</span></button><button class="opt" data-ok="0"><b>②</b><span>policy가 reference에서 더 자유롭게 벗어난다</span></button><button class="opt" data-ok="0"><b>③</b><span>learning rate와 같아 step 크기만 커진다</span></button><button class="opt" data-ok="0"><b>④</b><span>reference 모델의 Parameter 수가 늘어난다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>$\beta$는 reference와의 차이에 곱해 sigmoid에 넣는다. 클수록 작은 차이에도 손실이 빨리 포화되어 reference 근처에 머문다. reference는 동결 모델이다.</p><p class="src">근거: slides2.pdf p.88, slides2.pdf p.90, Chapter_7 DPO</p></div></section><h2>출제 포인트 2 · 의도에 맞는 데이터 구성</h2><section class="q" id="Q15"><h3>Q15 · 4지선다</h3><p>분류 Dataset은 가장 긴 학습 문장 길이로 모든 문장을 <code>&lt;|endoftext|&gt;</code>(50256)로 padding하고, 검증·테스트 Dataset에는 학습 Dataset이 정한 <code>max_length</code>를 넘겨 쓴다. 이유는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>padding Token이 정답 Class를 알려 주어서</span></button><button class="opt" data-ok="0"><b>②</b><span>짧은 문장의 손실에 더 큰 가중치를 주려고</span></button><button class="opt" data-ok="1"><b>③</b><span>Batch로 쌓는 <code>(B, T)</code>의 T가 같아야 하고, 평가도 학습과 같은 입력 길이 기준이어야 해서</span></button><button class="opt" data-ok="0"><b>④</b><span>검증 데이터는 padding이 필요 없어서</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>Tensor는 모양이 같아야 한 Batch로 쌓인다. 검증 Dataset은 학습 Dataset의 <code>max_length</code>를 받아 같은 길이로 만든다.</p><p class="src">근거: slides2.pdf p.50, Chapter_6 분류</p></div></section><section class="q" id="Q16"><h3>Q16 · 4지선다</h3><p>GPT-2 BPE 토크나이저의 어휘 크기는 50,257개이고 <code>&lt;|endoftext|&gt;</code>도 그 안의 Token 하나다. Token ID로 가능한 값의 범위는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>1 ~ 50,257</span></button><button class="opt" data-ok="1"><b>②</b><span>0 ~ 50,256 (<code>&lt;|endoftext|&gt;</code> = 50,256)</span></button><button class="opt" data-ok="0"><b>③</b><span>0 ~ 50,257</span></button><button class="opt" data-ok="0"><b>④</b><span>0 ~ 50,255</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>ID는 0부터 시작하므로 마지막 ID가 50,256이다. 이 값이 <code>nn.Embedding(50257, d)</code>의 마지막 행에 대응하고, padding과 종료 Token으로 쓰인다.</p><p class="src">근거: slides2.pdf p.4, slides2.pdf p.50, Tokenizer 개념</p></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+document.getElementById('prog').style.setProperty('--r',(r+w)/qs.length);
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+
+(()=>{const $=i=>document.getElementById(i),d=$('drawer'),idx=new URL('../../index.html',location.href),
+pre=(idx.pathname.match(/\/v\/\d+\//)||['/'])[0].slice(1),here=location.href.split(/[?#]/)[0],
+h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;},
+done=href=>{const k=encodeURIComponent('qz:'+pre+href),
+v=(document.cookie.split('; ').find(c=>c.startsWith(k+'='))||'=').split('=')[1];return v.replace(/-/g,'').length;},
+P=fetch(idx).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/html')).catch(()=>null);
+function render(doc){if(!doc)return;const L=$('dlist');L.replaceChildren();let sub,sh,SD,ST;
+const fin=()=>{if(sh)sh.lastChild.textContent=SD+' / '+ST+' 문제';};
+doc.querySelectorAll('tr').forEach(tr=>{const th=tr.querySelector('th');if(!th)return;
+const m=th.textContent.trim().match(/^(.*)\s(\S+)$/)||[0,th.textContent.trim(),''];
+if(m[1]!==sub){fin();sub=m[1];SD=ST=0;sh=h('div','ds',m[1]);sh.append(h('span'));L.append(sh);}
+const row=h('div','rd'),pl=h('div','pl');let ok=1;
+tr.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href'),T=+a.querySelector('small').textContent.match(/\d+/)[0],
+D=Math.min(done(href),T),e=h('a'),bar=h('i');e.href=new URL(href,idx).href;bar.style.setProperty('--p',D/T);
+e.append(h('span','',a.firstChild.textContent.trim()),h('small','',D>=T?'✓':D+'/'+T),bar);
+if(D>=T)e.classList.add('done');else ok=0;
+if(e.href===here){e.classList.add('cur');e.setAttribute('aria-current','page');}
+SD+=D;ST+=T;pl.append(e);});
+if(ok)row.classList.add('done');row.append(h('span','rn',m[2]),pl);L.append(row);});fin();}
+$('menu').onclick=()=>{P.then(render).then(()=>{d.showModal();const c=d.querySelector('.cur');
+if(c)c.scrollIntoView({block:'center'});});};
+$('dx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close();};})();
+</script></body></html>
