@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vision 차원 · 4지선다</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+
+.menu{float:left;margin:0 10px 0 0;padding:7px;line-height:0;border-radius:10px}
+.menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#drawer{margin:0;inset:0 auto 0 0;width:min(340px,90vw);height:100%;max-height:none;padding:0;border:0;
+border-right:1px solid var(--line);background:var(--bg);color:var(--fg);box-shadow:8px 0 32px #0003}
+#drawer[open]{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
+#drawer::backdrop{background:#0005}
+#drawer .in{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
+.dh span{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.dh button{border:0;background:none;padding:2px 8px;font-size:1.1rem;color:var(--mut)}
+.dtop{display:flex;gap:18px;padding:4px 18px 14px;border-bottom:1px solid var(--line)}
+.dtop a{padding:2px 0;border-bottom:2px solid var(--line);color:var(--fg);font-size:.92rem;font-weight:600;text-decoration:none}
+.dtop a:hover{border-color:var(--acc)}
+#dlist{flex:1;overflow-y:auto;padding:0 18px 28px}
+.ds{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding-bottom:6px;
+border-bottom:1px solid var(--fg);font-size:1.02rem;font-weight:800}
+.ds span{font-size:.78rem;font-weight:400;color:var(--mut)}
+.rd{display:grid;grid-template-columns:40px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rn{padding-top:4px;font-size:.85rem;font-weight:700}.rd.done .rn{color:var(--ok)}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.pl a{position:relative;display:flex;justify-content:space-between;gap:6px;padding:4px 6px 9px;border-radius:4px;
+font-size:.8rem;color:var(--fg);text-decoration:none}.pl a:hover{background:var(--card)}
+.pl a small{color:var(--mut);font-size:.72rem}.pl a.done small{color:var(--ok);font-weight:700}
+.pl i{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;
+background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p)*100%) 100% no-repeat,var(--line)}
+.pl a.done i{background:var(--ok)}
+.pl a.cur{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700}
+.pl a.cur small{color:inherit}
+.dh button:focus-visible,.dtop a:focus-visible,.pl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.prog{height:3px;margin:8px 0 0;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:calc(var(--r,0)*100%);background:var(--ok);transition:width .3s ease}
+h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin:36px 0 4px}
+.q{padding:18px 20px;margin:14px 0;border-radius:14px;box-shadow:0 1px 2px #0000000a;transition:border-color .2s,box-shadow .2s}
+.q h3{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:999px;background:var(--code);letter-spacing:.01em}
+.q.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--okbg)}.q.wrong{border-color:var(--no);box-shadow:0 0 0 3px var(--nobg)}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+.opt{min-width:0;align-items:center;padding:11px 14px;border-radius:10px;transition:border-color .15s,background .15s,transform .1s}
+.opt.code-opt{align-items:flex-start}
+.opt b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--code);font-size:.85rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.opt:active:not(:disabled){transform:scale(.995)}
+.opt.ok b{background:var(--ok);color:#fff}.opt.no b{background:var(--no);color:#fff}
+.opt:disabled:not(.ok):not(.no){opacity:.55}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+button:focus-visible,.mine:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.answer{padding:12px 14px;border-radius:0 8px 8px 0;animation:rise .2s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-4px)}}
+#reset,.reveal{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grade button{margin-left:8px}
+@media (prefers-reduced-motion:reduce){.answer{animation:none}.prog i,.q,.opt{transition:none}}
+</style></head><body><main>
+<header><button class="menu" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>퀴즈 목록</span>
+<button id="dx" aria-label="닫기">✕</button></div>
+<div class="dtop"><a href="../../index.html">홈</a><a href="../../cheatsheet/">치트시트</a></div>
+<div id="dlist"></div></div></dialog><h1>Vision 시험 대비 · 차원 · 4지선다</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="dim-1-mc.html" class="cur">차원 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
+<div class="prog"><i id="prog"></i></div>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>17</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">입력 shape와 설정이 주어진다. 코드의 (?) 줄에서 Tensor의 shape를 고른다. 축 의미는 문제에 적혀 있다. 출처: 01_Intro p.17, 02_DNN_CNN p.11–40, 03_Attention p.10–19, 04_Applications p.6–9, 29, 65, 81</p>
+<h2>출제 포인트 1-1 · 주요 layer의 의미와 구성</h2><section class="q" id="D1"><h3>D1 · 차원 · ResNet18 첫 Conv (CIFAR-10)</h3><p>CIFAR-10용 ResNet18이다. 입력은 (128, 3, 32, 32) = (Batch 크기, 채널 수, 높이, 너비)다. 첫 Conv는 <code>Conv2d(3, 64, kernel_size=3, stride=1, padding=1)</code>이고 그 뒤 <code>maxpool</code>은 <code>nn.Identity()</code>로 바꿨다.</p><pre><code>x = self.conv1(x)    # (?)
+x = self.bn1(x)
+x = self.relu(x)
+x = self.maxpool(x)  # Identity</code></pre><p>(?) 줄 <code>conv1</code> 출력의 shape는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(128, 64, 16, 16)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(128, 3, 32, 32)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(128, 64, 30, 30)</code></span></button><button class="opt" data-ok="1"><b>④</b><span><code>(128, 64, 32, 32)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>출력 크기는 (32 + 2·1 − 3)/1 + 1 = 32로 유지되고, 채널만 64가 된다. 16×16은 stride 2나 maxpool을 쓴 경우, 30×30은 padding이 없는 경우다.</p><p class="src">근거: 01_ResNet18_CIFAR10</p></div></section><section class="q" id="D2"><h3>D2 · 차원 · ResNet18 layer3 출력</h3><p>CIFAR-10용 ResNet18이다. <code>layer1</code> 출력은 (128, 64, 32, 32) = (Batch 크기, 채널 수, 높이, 너비)이고, <code>layer2</code>·<code>layer3</code>·<code>layer4</code>는 각각 첫 Block에서 stride 2로 해상도를 절반으로 줄이며 채널 수를 2배로 늘린다(128 → 256 → 512).</p><pre><code>x = self.layer1(x)   # (128, 64, 32, 32)
+x = self.layer2(x)
+x = self.layer3(x)   # (?)</code></pre><p>(?) 줄 <code>layer3</code> 출력의 shape는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(128, 256, 16, 16)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(128, 128, 16, 16)</code></span></button><button class="opt" data-ok="1"><b>③</b><span><code>(128, 256, 8, 8)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(128, 512, 4, 4)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p><code>layer2</code>에서 (128, 128, 16, 16), <code>layer3</code>에서 (128, 256, 8, 8)이 된다. (128, 512, 4, 4)는 <code>layer4</code> 출력이다.</p><p class="src">근거: 01_ResNet18_CIFAR10</p></div></section><section class="q" id="D3"><h3>D3 · 차원 · ResNet18 Global Pooling</h3><p><code>layer4</code> 출력이 (128, 512, 4, 4) = (Batch 크기, 채널 수, 높이, 너비)이다. 분류 Head는 <code>AdaptiveAvgPool2d((1, 1))</code> → <code>flatten(1)</code> → <code>Linear(512, 10)</code>이다.</p><pre><code>x = self.avgpool(x)      # (?)
+x = torch.flatten(x, 1)  # (?)
+x = self.fc(x)           # (?)</code></pre><p>세 번째 줄 <code>fc</code> 출력의 shape는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(128, 512)</code></span></button><button class="opt" data-ok="1"><b>②</b><span><code>(128, 10)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(128, 10, 1, 1)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(10,)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>avgpool은 (128, 512, 1, 1), flatten은 (128, 512), <code>fc</code>는 마지막 축을 클래스 수 10으로 바꿔 (128, 10)이 된다.</p><p class="src">근거: 01_ResNet18_CIFAR10</p></div></section><section class="q" id="D4"><h3>D4 · 차원 · ImageNet용 Stem의 maxpool</h3><p>ImageNet용 표준 ResNet18이다. 입력은 (1, 3, 224, 224) = (Batch 크기, 채널 수, 높이, 너비)다. <code>conv1</code>은 <code>Conv2d(3, 64, 7, stride=2, padding=3)</code>이고 이어서 <code>MaxPool2d(kernel_size=3, stride=2, padding=1)</code>이 온다.</p><pre><code>x = self.conv1(x)     # (1, 64, 112, 112)
+x = self.maxpool(x)   # (?)</code></pre><p>(?) 줄 <code>maxpool</code> 출력의 shape는?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span><code>(1, 64, 56, 56)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(1, 64, 112, 112)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(1, 128, 56, 56)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(1, 64, 55, 55)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>(112 + 2 − 3)/2 + 1 = 56이다. Pooling은 채널 수를 바꾸지 않고 해상도만 줄인다.</p><p class="src">근거: 01_ResNet18_CIFAR10</p></div></section><section class="q" id="D5"><h3>D5 · 차원 · ViT 패치 나누기</h3><p>CIFAR-10용 ViT다. 입력은 (256, 3, 32, 32) = (Batch 크기, 채널 수, 높이, 너비)이고 패치 크기는 4×4다. <code>Rearrange('b c (h p1) (w p2) -&gt; b (h w) (p1 p2 c)')</code>로 패치를 펼친다.</p><pre><code>x = Rearrange(&#x27;b c (h p1) (w p2) -&gt; b (h w) (p1 p2 c)&#x27;, p1=4, p2=4)(img)   # (?)</code></pre><p>(?) 줄 결과의 shape는? (Batch 크기, 패치 수, 패치 하나의 Vector 길이 순서)</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span><code>(256, 64, 48)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(256, 64, 16)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(256, 48, 64)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(256, 1024, 3)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>패치 수는 (32/4)×(32/4) = 64, 패치 하나는 4·4·3 = 48개의 값이다. 채널(3)도 패치 Vector에 포함된다.</p><p class="src">근거: 02_ViT_CIFAR10</p></div></section><section class="q" id="D6"><h3>D6 · 차원 · ViT 패치 Embedding과 CLS</h3><p>CIFAR-10용 ViT다. 이미지를 자른 패치가 (256, 64, 48) = (Batch 크기, 패치 수, 패치 하나의 Vector 길이)이다. <code>Linear(48, 64)</code>로 Embedding 차원 <code>dim</code>=64로 보낸 뒤, 학습되는 CLS Token 하나를 각 이미지 앞에 붙인다.</p><pre><code>x = self.to_patch_embedding(img)         # (256, 64, 64)
+cls_tokens = repeat(self.cls_token, &#x27;1 1 d -&gt; b 1 d&#x27;, b=256)
+x = torch.cat((cls_tokens, x), dim=1)    # (?)</code></pre><p>(?) 줄 이후 <code>x</code>의 shape는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(256, 64, 64)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(256, 64, 65)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(256, 65, 48)</code></span></button><button class="opt" data-ok="1"><b>④</b><span><code>(256, 65, 64)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p><code>dim=1</code>(Token 축)에 CLS 하나를 붙이므로 64개 패치가 65개 Token이 된다. 마지막 축은 Embedding 차원 64로 유지된다.</p><p class="src">근거: 02_ViT_CIFAR10</p></div></section><section class="q" id="D7"><h3>D7 · 차원 · ViT의 QKV 투영</h3><p>ViT Attention이다. 입력 <code>x</code>는 (256, 65, 64) = (Batch 크기, Token 수, <code>dim</code>)이고, 헤드 4개, <code>dim_head</code>=64라서 <code>inner_dim</code>=4×64=256이다. <code>to_qkv</code>는 편향 없는 <code>Linear(64, inner_dim × 3)</code>이고 <code>chunk(3, dim=-1)</code>로 나눈다.</p><pre><code>qkv = self.to_qkv(x).chunk(3, dim=-1)   # 각 (?)</code></pre><p>나뉜 q 하나(헤드 분할 전)의 shape는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(256, 65, 64)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(256, 65, 768)</code></span></button><button class="opt" data-ok="1"><b>③</b><span><code>(256, 65, 256)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(256, 4, 65, 64)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p><code>to_qkv</code>는 마지막 축을 768(=256×3)로 만들고 <code>chunk(3)</code>으로 q, k, v가 각각 256이 된다. 헤드로 나누는 것은 그다음 <code>rearrange</code>다.</p><p class="src">근거: 02_ViT_CIFAR10</p></div></section><section class="q" id="D8"><h3>D8 · 차원 · ViT Attention Score</h3><p>ViT Attention이다. 입력 (256, 65, 64) = (Batch 크기, Token 수, <code>dim</code>)에서 만든 q, k를 헤드 4개로 <code>'b n (h d) -&gt; b h n d'</code> 분할하면 모두 (256, 4, 65, 64) = (Batch 크기, 헤드 수, Token 수, <code>dim_head</code>)이다.</p><pre><code>dots = torch.matmul(q, k.transpose(-1, -2)) * self.scale   # (?)</code></pre><p>(?) 줄 <code>dots</code>의 shape는?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span><code>(256, 4, 65, 65)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(256, 4, 64, 64)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(256, 65, 65)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(256, 4, 65, 64)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>마지막 두 축만 행렬곱한다: (65, 64) @ (64, 65) = (65, 65). 헤드마다 Token×Token Score가 생긴다.</p><p class="src">근거: 02_ViT_CIFAR10</p></div></section><section class="q" id="D9"><h3>D9 · 차원 · ViT 분류 Head 입력</h3><p>마지막 Transformer Block 출력 <code>x</code>는 (256, 65, 64) = (Batch 크기, Token 수, <code>dim</code>)이다. 분류는 CLS Token(0번 위치)만 써서 <code>mlp_head = Linear(64, 10)</code>로 한다.</p><pre><code>x = x[:, 0]              # (?)
+x = self.mlp_head(x)     # (?)</code></pre><p>두 번째 줄 <code>mlp_head</code> 출력의 shape는?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span><code>(256, 10)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(256, 65, 10)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(256, 64)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(10,)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p><code>x[:, 0]</code>은 Token 축을 없애 (256, 64)가 되고, <code>mlp_head</code>가 마지막 축을 클래스 수 10으로 바꿔 (256, 10)이 된다.</p><p class="src">근거: 02_ViT_CIFAR10</p></div></section><section class="q" id="D10"><h3>D10 · 차원 · DETR Backbone 출력</h3><p>DETR의 Backbone은 ResNet-50이고 마지막 Feature Map의 stride는 32, 채널 수는 2048이다. 이미지를 짧은 변 800으로 Resize해 입력이 (1, 3, 800, 1066) = (Batch 크기, 채널 수, 높이, 너비)다. Feature Map 크기는 입력 크기를 32로 나눈 뒤 올림한 값이다.</p><pre><code>h = model.backbone(img)    # Feature Map: (?)</code></pre><p>(?) 줄 Feature Map의 shape는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(1, 2048, 800, 1066)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(1, 256, 25, 34)</code></span></button><button class="opt" data-ok="1"><b>③</b><span><code>(1, 2048, 25, 34)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(1, 2048, 34, 25)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>800/32 = 25, 1066/32 = 33.3 → 올림해 34다. 256채널은 <code>input_proj</code>(1×1 Conv)을 거친 뒤의 값이다. 높이와 너비 순서가 바뀐 보기에 주의한다.</p><p class="src">근거: 03_DETR</p></div></section><section class="q" id="D11"><h3>D11 · 차원 · DETR Encoder Self-attention</h3><p>DETR이다. Backbone의 Feature Map이 높이 25, 너비 34이고, 이를 펼쳐 위치마다 Token 하나씩 만들어 Transformer Encoder에 넣는다. Encoder의 Self-attention은 모든 Feature Map 위치(Token)끼리 계산한다.</p><pre><code># 위치 수 HW = 25 × 34
+attn = enc_attn_weights[0]    # (?)</code></pre><p>(?) 줄 Self-attention 가중치(Batch 제외)의 shape는? (Query 위치 수, Key 위치 수 순서)</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(100, 850)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(25, 34)</code></span></button><button class="opt" data-ok="1"><b>③</b><span><code>(850, 850)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(850, 256)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>Token이 25×34 = 850개이므로 (Query 850, Key 850)이다. (100, 850)은 Decoder의 Object Query(100개)가 Encoder 출력을 보는 Cross-attention의 모양이다.</p><p class="src">근거: 03_DETR</p></div></section><section class="q" id="D12"><h3>D12 · 차원 · DETR 클래스 예측</h3><p>DETR는 Object Query 100개를 쓰고, COCO 91개 클래스에 "객체 없음(no-object)" 클래스 하나를 더해 분류한다. 이미지 1장(Batch 크기 1)을 넣는다.</p><pre><code>outputs = model(img)
+logits = outputs[&#x27;pred_logits&#x27;]   # (?)</code></pre><p>(?) 줄 <code>pred_logits</code>의 shape는? (Batch 크기, Query 수, 클래스 수 순서)</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(1, 100, 91)</code></span></button><button class="opt" data-ok="1"><b>②</b><span><code>(1, 100, 92)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(1, 100, 4)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(1, 92, 100)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>클래스 91개에 no-object 1개를 더한 92다. 91은 no-object를 뺀 값이고, 4는 <code>pred_boxes</code>의 마지막 축(cx, cy, w, h)이다.</p><p class="src">근거: 03_DETR</p></div></section><section class="q" id="D13"><h3>D13 · 차원 · DETR 확률과 no-object 제거</h3><p><code>pred_logits</code>가 (1, 100, 92)다. 마지막 클래스가 no-object이고, 확률을 구한 뒤 no-object를 제외한 클래스만 남긴다.</p><pre><code>probas = outputs[&#x27;pred_logits&#x27;].softmax(-1)[0, :, :-1]   # (?)</code></pre><p>(?) 줄 <code>probas</code>의 shape는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(1, 100, 92)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(100, 92)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(91,)</code></span></button><button class="opt" data-ok="1"><b>④</b><span><code>(100, 91)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p><code>[0]</code>으로 Batch 축을 없애고 <code>:-1</code>로 마지막 클래스(no-object)를 빼 (100, 91)이 된다. softmax는 shape를 바꾸지 않는다.</p><p class="src">근거: 03_DETR</p></div></section><section class="q" id="D14"><h3>D14 · 차원 · U-Net 첫 Block</h3><p>U-Net(<code>n_channels</code>=1, <code>n_classes</code>=1)에 (4, 1, 128, 128) = (Batch 크기, 채널 수, 높이, 너비) 입력이 들어간다. 첫 <code>inc</code>는 <code>DoubleConv(1, 64)</code>(3×3 Conv, padding=1)이다.</p><pre><code>x1 = self.inc(x)    # (?)</code></pre><p>(?) 줄 <code>x1</code>의 shape는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(4, 64, 124, 124)</code></span></button><button class="opt" data-ok="1"><b>②</b><span><code>(4, 64, 128, 128)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(4, 1, 128, 128)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(4, 128, 64, 64)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>padding=1인 3×3 Conv는 해상도를 유지하고 채널만 64로 늘린다. 124×124는 padding이 없는 원 논문 방식이다.</p><p class="src">근거: 04_Unet</p></div></section><section class="q" id="D15"><h3>D15 · 차원 · U-Net Encoder 깊이</h3><p>U-Net Encoder이다. 입력 <code>x</code>는 (4, 1, 128, 128)이고, 첫 블록 <code>inc</code>(DoubleConv, padding=1)가 채널을 1 → 64로 늘린다(해상도 유지). 이후 <code>down1</code>~<code>down4</code>는 각각 MaxPool(2×2)로 해상도를 절반으로 줄인 뒤 DoubleConv로 채널을 2배로 늘린다(64 → 128 → 256 → 512 → 1024).</p><pre><code>x1 = self.inc(x)      # (4, 64, 128, 128)
+x2 = self.down1(x1)
+x3 = self.down2(x2)
+x4 = self.down3(x3)
+x5 = self.down4(x4)   # (?)</code></pre><p>(?) 줄 <code>x5</code>의 shape는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(4, 1024, 16, 16)</code></span></button><button class="opt" data-ok="1"><b>②</b><span><code>(4, 1024, 8, 8)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(4, 512, 8, 8)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(4, 1024, 4, 4)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>down을 4번 거치면 해상도는 128/16 = 8, 채널은 64·16 = 1024다. 16×16은 3번, 4×4는 5번 줄인 경우다.</p><p class="src">근거: 04_Unet</p></div></section><section class="q" id="D16"><h3>D16 · 차원 · U-Net Skip Connection 결합</h3><p>Decoder 첫 <code>Up(1024, 512)</code>이다. Bottleneck <code>x5</code>는 (4, 1024, 8, 8), Skip Connection으로 오는 <code>x4</code>는 (4, 512, 16, 16)이다. <code>ConvTranspose2d(1024, 512, kernel_size=2, stride=2)</code>로 <code>x5</code>를 키운 뒤 채널 축으로 이어 붙인다.</p><pre><code>x5 = self.up(x5)                 # (4, 512, 16, 16)
+x = torch.cat([x4, x5], dim=1)   # (?)</code></pre><p>(?) 줄 <code>torch.cat</code> 결과의 shape는?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span><code>(4, 1024, 16, 16)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(4, 512, 16, 16)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(4, 1024, 32, 32)</code></span></button><button class="opt" data-ok="0"><b>④</b><span><code>(4, 2, 512, 16, 16)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p><code>dim=1</code>은 채널 축이라 512 + 512 = 1024가 된다. 이후 DoubleConv(1024, 512)가 채널을 512로 줄인다.</p><p class="src">근거: 04_Unet</p></div></section><section class="q" id="D17"><h3>D17 · 차원 · U-Net 출력 층</h3><p>Decoder 마지막 <code>x</code>는 (4, 64, 128, 128)이다. 출력 층 <code>outc</code>는 <code>Conv2d(64, n_classes, kernel_size=1)</code>이고 <code>n_classes</code>=1이다.</p><pre><code>logits = self.outc(x)   # (?)</code></pre><p>(?) 줄 <code>logits</code>의 shape는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span><code>(4, 64, 128, 128)</code></span></button><button class="opt" data-ok="0"><b>②</b><span><code>(4, 1, 1, 1)</code></span></button><button class="opt" data-ok="0"><b>③</b><span><code>(4, 128, 128)</code></span></button><button class="opt" data-ok="1"><b>④</b><span><code>(4, 1, 128, 128)</code></span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>1×1 Conv는 해상도를 유지하고 채널만 64에서 <code>n_classes</code>=1로 줄여, 픽셀마다 Logit 하나를 낸다.</p><p class="src">근거: 04_Unet</p></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+document.getElementById('prog').style.setProperty('--r',(r+w)/qs.length);
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+
+(()=>{const $=i=>document.getElementById(i),d=$('drawer'),idx=new URL('../../index.html',location.href),
+pre=(idx.pathname.match(/\/v\/\d+\//)||['/'])[0].slice(1),here=location.href.split(/[?#]/)[0],
+h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;},
+done=href=>{const k=encodeURIComponent('qz:'+pre+href),
+v=(document.cookie.split('; ').find(c=>c.startsWith(k+'='))||'=').split('=')[1];return v.replace(/-/g,'').length;},
+P=fetch(idx).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/html')).catch(()=>null);
+function render(doc){if(!doc)return;const L=$('dlist');L.replaceChildren();let sub,sh,SD,ST;
+const fin=()=>{if(sh)sh.lastChild.textContent=SD+' / '+ST+' 문제';};
+doc.querySelectorAll('tr').forEach(tr=>{const th=tr.querySelector('th');if(!th)return;
+const m=th.textContent.trim().match(/^(.*)\s(\S+)$/)||[0,th.textContent.trim(),''];
+if(m[1]!==sub){fin();sub=m[1];SD=ST=0;sh=h('div','ds',m[1]);sh.append(h('span'));L.append(sh);}
+const row=h('div','rd'),pl=h('div','pl');let ok=1;
+tr.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href'),T=+a.querySelector('small').textContent.match(/\d+/)[0],
+D=Math.min(done(href),T),e=h('a'),bar=h('i');e.href=new URL(href,idx).href;bar.style.setProperty('--p',D/T);
+e.append(h('span','',a.firstChild.textContent.trim()),h('small','',D>=T?'✓':D+'/'+T),bar);
+if(D>=T)e.classList.add('done');else ok=0;
+if(e.href===here){e.classList.add('cur');e.setAttribute('aria-current','page');}
+SD+=D;ST+=T;pl.append(e);});
+if(ok)row.classList.add('done');row.append(h('span','rn',m[2]),pl);L.append(row);});fin();}
+$('menu').onclick=()=>{P.then(render).then(()=>{d.showModal();const c=d.querySelector('.cur');
+if(c)c.scrollIntoView({block:'center'});});};
+$('dx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close();};})();
+</script></body></html>

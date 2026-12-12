@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data 2회차 이론 · 4지선다</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+
+.menu{float:left;margin:0 10px 0 0;padding:7px;line-height:0;border-radius:10px}
+.menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#drawer{margin:0;inset:0 auto 0 0;width:min(340px,90vw);height:100%;max-height:none;padding:0;border:0;
+border-right:1px solid var(--line);background:var(--bg);color:var(--fg);box-shadow:8px 0 32px #0003}
+#drawer[open]{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
+#drawer::backdrop{background:#0005}
+#drawer .in{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
+.dh span{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.dh button{border:0;background:none;padding:2px 8px;font-size:1.1rem;color:var(--mut)}
+.dtop{display:flex;gap:18px;padding:4px 18px 14px;border-bottom:1px solid var(--line)}
+.dtop a{padding:2px 0;border-bottom:2px solid var(--line);color:var(--fg);font-size:.92rem;font-weight:600;text-decoration:none}
+.dtop a:hover{border-color:var(--acc)}
+#dlist{flex:1;overflow-y:auto;padding:0 18px 28px}
+.ds{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding-bottom:6px;
+border-bottom:1px solid var(--fg);font-size:1.02rem;font-weight:800}
+.ds span{font-size:.78rem;font-weight:400;color:var(--mut)}
+.rd{display:grid;grid-template-columns:40px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rn{padding-top:4px;font-size:.85rem;font-weight:700}.rd.done .rn{color:var(--ok)}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.pl a{position:relative;display:flex;justify-content:space-between;gap:6px;padding:4px 6px 9px;border-radius:4px;
+font-size:.8rem;color:var(--fg);text-decoration:none}.pl a:hover{background:var(--card)}
+.pl a small{color:var(--mut);font-size:.72rem}.pl a.done small{color:var(--ok);font-weight:700}
+.pl i{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;
+background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p)*100%) 100% no-repeat,var(--line)}
+.pl a.done i{background:var(--ok)}
+.pl a.cur{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700}
+.pl a.cur small{color:inherit}
+.dh button:focus-visible,.dtop a:focus-visible,.pl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.prog{height:3px;margin:8px 0 0;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:calc(var(--r,0)*100%);background:var(--ok);transition:width .3s ease}
+h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin:36px 0 4px}
+.q{padding:18px 20px;margin:14px 0;border-radius:14px;box-shadow:0 1px 2px #0000000a;transition:border-color .2s,box-shadow .2s}
+.q h3{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:999px;background:var(--code);letter-spacing:.01em}
+.q.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--okbg)}.q.wrong{border-color:var(--no);box-shadow:0 0 0 3px var(--nobg)}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+.opt{min-width:0;align-items:center;padding:11px 14px;border-radius:10px;transition:border-color .15s,background .15s,transform .1s}
+.opt.code-opt{align-items:flex-start}
+.opt b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--code);font-size:.85rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.opt:active:not(:disabled){transform:scale(.995)}
+.opt.ok b{background:var(--ok);color:#fff}.opt.no b{background:var(--no);color:#fff}
+.opt:disabled:not(.ok):not(.no){opacity:.55}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+button:focus-visible,.mine:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.answer{padding:12px 14px;border-radius:0 8px 8px 0;animation:rise .2s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-4px)}}
+#reset,.reveal{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grade button{margin-left:8px}
+@media (prefers-reduced-motion:reduce){.answer{animation:none}.prog i,.q,.opt{transition:none}}
+</style></head><body><main>
+<header><button class="menu" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>퀴즈 목록</span>
+<button id="dx" aria-label="닫기">✕</button></div>
+<div class="dtop"><a href="../../index.html">홈</a><a href="../../cheatsheet/">치트시트</a></div>
+<div id="dlist"></div></div></dialog><h1>Data 2회차 시험 대비 · 이론 · 4지선다</h1><nav><a href="theory-1-mc.html" class="cur">이론 · 4지선다</a><a href="dim-1-mc.html" class="">차원 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
+<div class="prog"><i id="prog"></i></div>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>17</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">보기를 누르면 바로 채점된다. 출처: 1·2 시계열 슬라이드, 5·6 추천 슬라이드, 3·4 시계열 실습, 7·8 추천 실습</p>
+<h2>출제 포인트 1-1 · 모델의 구조와 동작 원리</h2><section class="q" id="Q1"><h3>Q1 · 4지선다</h3><p>월별 판매량 데이터에서 "작년 같은 달의 값"을 그대로 올해 예측으로 쓰는 방법은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>Naive seasonal method</span></button><button class="opt" data-ok="0"><b>②</b><span>Naive method</span></button><button class="opt" data-ok="0"><b>③</b><span>Mean method</span></button><button class="opt" data-ok="0"><b>④</b><span>Autoregressive method</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>Naive method는 마지막 관측값을, Mean method는 모든 관측의 평균을 예측으로 쓴다. Naive seasonal method는 직전 계절(예: 작년 같은 달)의 값을 가져온다. 이 방법들은 학습 Parameter가 없다.</p><p class="src">근거: 1-ts-basics p.26, 1-ts-basics p.27, 1-ts-basics p.28</p></div></section><section class="q" id="Q2"><h3>Q2 · 4지선다</h3><p>Global Univariate 모델이 시계열마다 따로 만드는 Local 모델보다 대체로 정확하고 안정적인 이유는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>시계열마다 Parameter가 더 많기 때문이다</span></button><button class="opt" data-ok="0"><b>②</b><span>학습 데이터가 줄어들기 때문이다</span></button><button class="opt" data-ok="0"><b>③</b><span>시계열 사이의 상관관계를 직접 입력받기 때문이다</span></button><button class="opt" data-ok="1"><b>④</b><span>여러 시계열이 공유하는 패턴을 하나의 모델이 함께 학습하기 때문이다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>Global 모델은 모든 시계열의 샘플로 한 번 학습해 시계열 간에 공유되는 지식을 배운다. 샘플이 N배 늘어 안정적이다. 변수 간 관계를 직접 쓰는 것은 Multivariate 모델이며 오히려 샘플이 N배 줄어드는 한계가 있다.</p><p class="src">근거: 1-ts-basics p.19, 1-ts-basics p.24</p></div></section><h2>출제 포인트 2 · 의도에 맞는 데이터 구성</h2><section class="q" id="Q3"><h3>Q3 · 4지선다</h3><p>시계열 3개가 각각 길이 L = 50이다. Local Univariate 모델로 Window w = 5, 예측 길이 h = 1을 쓴다. 모델과 모델당 학습 샘플 수는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>모델 1개, 150개</span></button><button class="opt" data-ok="0"><b>②</b><span>모델 3개, 150개</span></button><button class="opt" data-ok="1"><b>③</b><span>모델 3개, 모델당 45개</span></button><button class="opt" data-ok="0"><b>④</b><span>모델 1개, 45개</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>Local 모델은 시계열마다 하나씩 만든다. 모델당 샘플 수는 L − h − w + 1 = 50 − 1 − 5 + 1 = 45개이고, Global 모델이면 3 × 45 = 135개로 한 모델을 학습한다.</p><p class="src">근거: 1-ts-basics p.21</p></div></section><h2>출제 포인트 1-1 · 모델의 구조와 동작 원리</h2><section class="q" id="Q4"><h3>Q4 · 4지선다</h3><p>선형 회귀로 z_t를 예측할 때 특징으로 z_{t-1} − z_{t-2}를 쓰면 어떤 종류의 특징인가?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>계절 지연(Seasonal lag) 특징</span></button><button class="opt" data-ok="0"><b>②</b><span>외부 속성</span></button><button class="opt" data-ok="1"><b>③</b><span>추세(Trend) 특징</span></button><button class="opt" data-ok="0"><b>④</b><span>절편(Bias)</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>최근 두 시점의 차이는 값이 오르고 있는지 내리고 있는지를 나타내는 추세 특징이다. z_{t-1}, z_{t-2}는 지연값(Lagged), 한 계절 전 값은 계절 지연 특징이다.</p><p class="src">근거: 1-ts-basics p.30</p></div></section><section class="q" id="Q5"><h3>Q5 · 4지선다</h3><p>선형 회귀 예측에 가능한 모든 특징을 넣었더니 학습 오차는 작지만 테스트 오차가 크다. 가장 알맞은 설명은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>특징이 부족해서 생기는 Underfitting이다</span></button><button class="opt" data-ok="0"><b>②</b><span>Learning rate가 너무 작아서 생긴 문제다</span></button><button class="opt" data-ok="0"><b>③</b><span>시계열이 너무 길어서 생긴 문제다</span></button><button class="opt" data-ok="1"><b>④</b><span>자유 Parameter가 너무 많아 잡음까지 맞추는 Overfitting이다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>특징이 많으면 모델이 잡음에 맞는다. 학습 데이터에는 잘 맞지만 처음 보는 테스트 데이터로 일반화하지 못한다. 그래서 어떤 특징을 쓸지 선택한다.</p><p class="src">근거: 1-ts-basics p.32</p></div></section><section class="q" id="Q6"><h3>Q6 · 4지선다</h3><p>AR 모델 <code>ẑ_t = Σ w_i z_{t-i} + b + ε</code>에서 ε는 무엇인가?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>우리가 제어할 수 없는 평균 0의 무작위 잡음</span></button><button class="opt" data-ok="0"><b>②</b><span>학습으로 찾는 Weight</span></button><button class="opt" data-ok="0"><b>③</b><span>마지막 관측값</span></button><button class="opt" data-ok="0"><b>④</b><span>예측 간격(h)</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>ε ∼ N(0, σ²)는 모델이 설명하지 못하는 잡음이다. w와 b는 학습하지만 ε은 제어할 수 없다. 그래서 점 예측은 ε의 평균 0을 가정하고 ẑ를 낸다.</p><p class="src">근거: 1-ts-basics p.33</p></div></section><h2>출제 포인트 3 · sklearn 등 Library 활용</h2><section class="q" id="Q7"><h3>Q7 · 4지선다</h3><p>MLP로 시계열을 예측하기 전에 <code>MinMaxScaler</code>로 입력 범위를 맞추는 이유로 슬라이드가 말하는 MLP의 특성은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>MLP가 정수만 입력받기 때문이다</span></button><button class="opt" data-ok="0"><b>②</b><span>MLP가 시계열 길이를 자동으로 줄이기 때문이다</span></button><button class="opt" data-ok="1"><b>③</b><span>MLP가 입력의 스케일에 민감하기 때문이다</span></button><button class="opt" data-ok="0"><b>④</b><span>MLP가 Overfitting되지 않기 때문이다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>MLP는 복잡한 관계를 배우는 대신 데이터가 많이 필요하고 학습 설정과 입력 스케일에 민감하다. 그래서 입력을 0~1 같은 범위로 정규화한다.</p><p class="src">근거: 2-ts-advanced p.15, ts_solution 노트북</p></div></section><h2>출제 포인트 1-1 · 모델의 구조와 동작 원리</h2><section class="q" id="Q8"><h3>Q8 · 4지선다</h3><p>시계열 모델로 1D CNN이 RNN보다 자주 선택되는 이유로 슬라이드가 든 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>상태를 두 개 가진다</span></button><button class="opt" data-ok="1"><b>②</b><span>시간 불변성(예: 정상성)을 인코딩하고 RNN보다 가볍고 효과적인 경우가 많다</span></button><button class="opt" data-ok="0"><b>③</b><span>항상 더 많은 Parameter를 가진다</span></button><button class="opt" data-ok="0"><b>④</b><span>미래 값을 직접 입력받는다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>1D Convolution은 시간에 따라 같은 필터를 적용해 Temporal invariance를 인코딩하고, 순차 계산이 필요 없어 RNN보다 가볍고 효과적인 경우가 많다고 설명한다.</p><p class="src">근거: 2-ts-advanced p.22, 2-ts-advanced p.41</p></div></section><section class="q" id="Q9"><h3>Q9 · 4지선다</h3><p>Seq2Seq에서 Encoder RNN의 마지막 상태 하나만 Decoder에 넘기는 방식의 한계로 알맞은 것은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>앞쪽 관측을 잊기 쉽고, Decoder 스텝마다 다른 정보가 필요한데 상태가 하나뿐이다</span></button><button class="opt" data-ok="0"><b>②</b><span>Decoder가 학습되지 않는다</span></button><button class="opt" data-ok="0"><b>③</b><span>상태가 너무 커서 메모리가 부족하다</span></button><button class="opt" data-ok="0"><b>④</b><span>Encoder가 Autoregressive하지 않다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>마지막 상태는 윈도가 길수록 앞부분 관측을 잊기 쉽고, Decoder는 스텝마다 필요한 정보가 다르다. Attention은 Encoder의 모든 상태에 가중 평균을 취해 스텝마다 다른 요약을 만든다.</p><p class="src">근거: 2-ts-advanced p.35, 2-ts-advanced p.36</p></div></section><section class="q" id="Q10"><h3>Q10 · 4지선다</h3><p>평점 데이터를 모으는 방식으로, 사용자가 직접 별점을 매기는 Explicit feedback의 한계는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>데이터가 너무 많아 학습이 안 된다</span></button><button class="opt" data-ok="1"><b>②</b><span>사용자가 응답하기를 꺼리고, 응답하려는 사람에게 편향된 데이터가 모인다</span></button><button class="opt" data-ok="0"><b>③</b><span>평점이 항상 0 또는 1이다</span></button><button class="opt" data-ok="0"><b>④</b><span>시청 기록을 알 수 없다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>Explicit feedback은 정확하지만 사용자가 잘 응답하지 않고, 응답하는 사람으로 편향된다. 시청·클릭 기록 같은 Implicit feedback은 많지만 0이 싫어함인지 모름인지 알 수 없다.</p><p class="src">근거: 5-recsys-basics p.9, 5-recsys-basics p.32</p></div></section><section class="q" id="Q11"><h3>Q11 · 4지선다</h3><p>User-User CF에서 평점을 집합으로 보고 값을 무시하는 Jaccard 유사도의 문제는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>계산이 불가능하다</span></button><button class="opt" data-ok="0"><b>②</b><span>평점이 있는 아이템만 비교할 수 없다</span></button><button class="opt" data-ok="0"><b>③</b><span>Cosine 유사도보다 항상 더 정확하다</span></button><button class="opt" data-ok="1"><b>④</b><span>좋아요와 싫어요를 구분하지 못해 직관과 어긋날 수 있다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>Jaccard는 아이템을 평가했는지만 보고 높이 줬는지 낮게 줬는지 무시한다. Cosine은 빈칸을 0으로 두는데 평가하지 않은 것이 싫어한다는 뜻은 아니라는 문제가 있다.</p><p class="src">근거: 5-recsys-basics p.18, 5-recsys-basics p.19</p></div></section><section class="q" id="Q12"><h3>Q12 · 4지선다</h3><p>GCN 층에서 이웃 집합 N(v) 대신 N(v) ∪ {v}로 집계하는 이유는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>이웃이 없는 노드를 삭제하려고</span></button><button class="opt" data-ok="0"><b>②</b><span>계산량을 줄이려고</span></button><button class="opt" data-ok="1"><b>③</b><span>노드 자신의 정보를 잃지 않으려고 Self-connection을 포함하기 위해서다</span></button><button class="opt" data-ok="0"><b>④</b><span>그래프를 방향 그래프로 바꾸려고</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>Self-connection이 없으면 한 층을 지날 때 노드 자신의 이전 표현이 사라진다. 행렬 형태에서는 인접 행렬에 단위 행렬을 더한 Â = A + I를 쓴다.</p><p class="src">근거: 6-recsys-advanced p.25, 6-recsys-advanced p.28</p></div></section><section class="q" id="Q13"><h3>Q13 · 4지선다</h3><p>GNN 층의 구성 요소를 순서대로 옳게 나열한 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Aggregation → Message → Pooling</span></button><button class="opt" data-ok="0"><b>②</b><span>Activation → Aggregation → Message</span></button><button class="opt" data-ok="0"><b>③</b><span>Message → Pooling → Softmax</span></button><button class="opt" data-ok="1"><b>④</b><span>Message(각 벡터 변환) → Aggregation(이웃 메시지를 하나로 모음) → Activation</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>GNN 층은 각 이웃의 표현을 변환하는 Message, 이를 합·평균·최대 같은 다대일 함수로 모으는 Aggregation, 그리고 Activation으로 이루어진다.</p><p class="src">근거: 6-recsys-advanced p.22, 6-recsys-advanced p.23, 6-recsys-advanced p.24, 6-recsys-advanced p.26</p></div></section><section class="q" id="Q14"><h3>Q14 · 4지선다</h3><p>추천 시스템을 사용자-아이템 이분 그래프로 보면, 추천 과제는 어떤 문제로 볼 수 있는가?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>미래에 생길 사용자-아이템 간선을 예측하는 Link prediction</span></button><button class="opt" data-ok="0"><b>②</b><span>노드의 장르를 분류하는 Node classification</span></button><button class="opt" data-ok="0"><b>③</b><span>그래프 전체를 군집화하는 Clustering</span></button><button class="opt" data-ok="0"><b>④</b><span>노드를 삭제하는 Pruning</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>사용자와 아이템 노드를 상호작용 간선으로 잇고, 과거 간선을 바탕으로 사용자가 앞으로 상호작용할 아이템을 예측하는 Link prediction이다.</p><p class="src">근거: 6-recsys-advanced p.12, 6-recsys-advanced p.13</p></div></section><h2>출제 포인트 1-3 · 모델 결과와 정답을 학습으로 연결</h2><section class="q" id="Q15"><h3>Q15 · 4지선다</h3><p>NCF가 기존 Latent Factor 모델(내적)과 다른 점은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Embedding을 사용하지 않는다</span></button><button class="opt" data-ok="1"><b>②</b><span>사용자·아이템 Embedding을 이어 붙여 신경망에 넣어 비선형 상호작용을 배운다</span></button><button class="opt" data-ok="0"><b>③</b><span>아이템 콘텐츠만 쓴다</span></button><button class="opt" data-ok="0"><b>④</b><span>사용자 간 유사도만 쓴다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>Latent Factor 모델은 u와 v의 내적이라 선형이다. NCF는 두 Embedding을 이어 붙여(h_u ∥ h_i) Neural CF 층에 넣어 내적을 일반화하고 비선형 관계를 배운다.</p><p class="src">근거: 5-recsys-basics p.30, 5-recsys-basics p.31, RecSys_NCF 노트북</p></div></section><h2>출제 포인트 4 · 평가 Metric의 원리</h2><section class="q" id="Q16"><h3>Q16 · 4지선다</h3><p>어떤 사용자의 관련 아이템이 3개이고 k = 10이다. NDCG의 이상적인 DCG(IDCG)는 상위 몇 순위의 가중치를 더하는가?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>상위 3개 (min(관련 아이템 수, k))</span></button><button class="opt" data-ok="0"><b>②</b><span>상위 10개</span></button><button class="opt" data-ok="0"><b>③</b><span>상위 1개</span></button><button class="opt" data-ok="0"><b>④</b><span>상위 13개</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>IDCG는 관련 아이템이 모두 맨 위에 있는 이상적인 순서의 DCG다. 관련 아이템이 3개면 상위 3개(min(3, 10))의 가중치만 더한다. NDCG = DCG / IDCG이고 IDCG가 0이면 0으로 둔다.</p><p class="src">근거: RecSys_GCF_sol 노트북</p></div></section><h2>출제 포인트 1-3 · 모델 결과와 정답을 학습으로 연결</h2><section class="q" id="Q17"><h3>Q17 · 4지선다</h3><p>NCF 실습이 평점을 예측할 때 <code>MSELoss</code>를 쓰는 이유는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>평점을 클래스 5개로 분류하기 때문이다</span></button><button class="opt" data-ok="1"><b>②</b><span>평점을 연속값으로 보고 예측값과 실제 평점의 차이를 줄이는 회귀 문제로 풀기 때문이다</span></button><button class="opt" data-ok="0"><b>③</b><span>순위만 학습하기 때문이다</span></button><button class="opt" data-ok="0"><b>④</b><span>Negative sampling을 하기 때문이다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>NCF 실습은 출력 1개를 평점 예측으로 두고 MSE를 줄이는 회귀로 학습하고, RMSE로 평가한다. NGCF 실습은 암시적 피드백으로 보고 BPR 순위 손실을 쓴다.</p><p class="src">근거: RecSys_NCF 노트북, RecSys_GCF_sol 노트북</p></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+document.getElementById('prog').style.setProperty('--r',(r+w)/qs.length);
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+
+(()=>{const $=i=>document.getElementById(i),d=$('drawer'),idx=new URL('../../index.html',location.href),
+pre=(idx.pathname.match(/\/v\/\d+\//)||['/'])[0].slice(1),here=location.href.split(/[?#]/)[0],
+h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;},
+done=href=>{const k=encodeURIComponent('qz:'+pre+href),
+v=(document.cookie.split('; ').find(c=>c.startsWith(k+'='))||'=').split('=')[1];return v.replace(/-/g,'').length;},
+P=fetch(idx).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/html')).catch(()=>null);
+function render(doc){if(!doc)return;const L=$('dlist');L.replaceChildren();let sub,sh,SD,ST;
+const fin=()=>{if(sh)sh.lastChild.textContent=SD+' / '+ST+' 문제';};
+doc.querySelectorAll('tr').forEach(tr=>{const th=tr.querySelector('th');if(!th)return;
+const m=th.textContent.trim().match(/^(.*)\s(\S+)$/)||[0,th.textContent.trim(),''];
+if(m[1]!==sub){fin();sub=m[1];SD=ST=0;sh=h('div','ds',m[1]);sh.append(h('span'));L.append(sh);}
+const row=h('div','rd'),pl=h('div','pl');let ok=1;
+tr.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href'),T=+a.querySelector('small').textContent.match(/\d+/)[0],
+D=Math.min(done(href),T),e=h('a'),bar=h('i');e.href=new URL(href,idx).href;bar.style.setProperty('--p',D/T);
+e.append(h('span','',a.firstChild.textContent.trim()),h('small','',D>=T?'✓':D+'/'+T),bar);
+if(D>=T)e.classList.add('done');else ok=0;
+if(e.href===here){e.classList.add('cur');e.setAttribute('aria-current','page');}
+SD+=D;ST+=T;pl.append(e);});
+if(ok)row.classList.add('done');row.append(h('span','rn',m[2]),pl);L.append(row);});fin();}
+$('menu').onclick=()=>{P.then(render).then(()=>{d.showModal();const c=d.querySelector('.cur');
+if(c)c.scrollIntoView({block:'center'});});};
+$('dx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close();};})();
+</script></body></html>

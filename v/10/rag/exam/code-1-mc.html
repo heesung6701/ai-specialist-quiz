@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAG 코드 빈칸 1단계 · 4지선다</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+
+.menu{float:left;margin:0 10px 0 0;padding:7px;line-height:0;border-radius:10px}
+.menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#drawer{margin:0;inset:0 auto 0 0;width:min(340px,90vw);height:100%;max-height:none;padding:0;border:0;
+border-right:1px solid var(--line);background:var(--bg);color:var(--fg);box-shadow:8px 0 32px #0003}
+#drawer[open]{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
+#drawer::backdrop{background:#0005}
+#drawer .in{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
+.dh span{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.dh button{border:0;background:none;padding:2px 8px;font-size:1.1rem;color:var(--mut)}
+.dtop{display:flex;gap:18px;padding:4px 18px 14px;border-bottom:1px solid var(--line)}
+.dtop a{padding:2px 0;border-bottom:2px solid var(--line);color:var(--fg);font-size:.92rem;font-weight:600;text-decoration:none}
+.dtop a:hover{border-color:var(--acc)}
+#dlist{flex:1;overflow-y:auto;padding:0 18px 28px}
+.ds{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding-bottom:6px;
+border-bottom:1px solid var(--fg);font-size:1.02rem;font-weight:800}
+.ds span{font-size:.78rem;font-weight:400;color:var(--mut)}
+.rd{display:grid;grid-template-columns:40px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rn{padding-top:4px;font-size:.85rem;font-weight:700}.rd.done .rn{color:var(--ok)}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.pl a{position:relative;display:flex;justify-content:space-between;gap:6px;padding:4px 6px 9px;border-radius:4px;
+font-size:.8rem;color:var(--fg);text-decoration:none}.pl a:hover{background:var(--card)}
+.pl a small{color:var(--mut);font-size:.72rem}.pl a.done small{color:var(--ok);font-weight:700}
+.pl i{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;
+background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p)*100%) 100% no-repeat,var(--line)}
+.pl a.done i{background:var(--ok)}
+.pl a.cur{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700}
+.pl a.cur small{color:inherit}
+.dh button:focus-visible,.dtop a:focus-visible,.pl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.prog{height:3px;margin:8px 0 0;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:calc(var(--r,0)*100%);background:var(--ok);transition:width .3s ease}
+h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin:36px 0 4px}
+.q{padding:18px 20px;margin:14px 0;border-radius:14px;box-shadow:0 1px 2px #0000000a;transition:border-color .2s,box-shadow .2s}
+.q h3{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:999px;background:var(--code);letter-spacing:.01em}
+.q.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--okbg)}.q.wrong{border-color:var(--no);box-shadow:0 0 0 3px var(--nobg)}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+.opt{min-width:0;align-items:center;padding:11px 14px;border-radius:10px;transition:border-color .15s,background .15s,transform .1s}
+.opt.code-opt{align-items:flex-start}
+.opt b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--code);font-size:.85rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.opt:active:not(:disabled){transform:scale(.995)}
+.opt.ok b{background:var(--ok);color:#fff}.opt.no b{background:var(--no);color:#fff}
+.opt:disabled:not(.ok):not(.no){opacity:.55}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+button:focus-visible,.mine:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.answer{padding:12px 14px;border-radius:0 8px 8px 0;animation:rise .2s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-4px)}}
+#reset,.reveal{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grade button{margin-left:8px}
+@media (prefers-reduced-motion:reduce){.answer{animation:none}.prog i,.q,.opt{transition:none}}
+</style></head><body><main>
+<header><button class="menu" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>퀴즈 목록</span>
+<button id="dx" aria-label="닫기">✕</button></div>
+<div class="dtop"><a href="../../index.html">홈</a><a href="../../cheatsheet/">치트시트</a></div>
+<div id="dlist"></div></div></dialog><h1>RAG 시험 대비 · 코드 빈칸 1단계 · 4지선다</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="dim-1-mc.html" class="">차원 · 4지선다</a><a href="code-1-mc.html" class="cur">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
+<div class="prog"><i id="prog"></i></div>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>22</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">시험처럼 코드의 일부가 비어 있는 문제다. '작성 필요' 자리에 들어갈 코드를 고른다. 출처: session3 Advanced RAG, session4 Agentic RAG, Graph RAG, NL2SQL·MCP, RAG Tutorial 슬라이드</p>
+<h2>출제 포인트 1-1 · RAG 구성 요소와 흐름</h2><section class="q" id="C1"><h3>C1 · 4지선다 · 참고 자료 길이 제한</h3><p>Reader는 검색된 chunk를 유사도가 높은 순서로 <code>- chunk</code> 형태로 이어 붙여 프롬프트의 참고 자료로 넣는다. 프롬프트가 너무 길어지지 않도록 참고 자료 전체를 최대 <code>max_len</code>자로 제한하되, 가장 관련 높은 chunk(앞쪽)가 남아야 한다.</p><pre><code>def build_references(chunks, max_len=4000):
+    references = &quot;# References \n&quot;
+    for chunk in chunks:
+        references += f&quot;- {chunk.strip()}\n&quot;
+    <span class="blank">### 작성 필요 ###</span>
+    return references</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>references = references[:max_len]</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>references = references[-max_len:]</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>references = references[max_len:]</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>references = references.split()[:max_len]</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>앞쪽이 가장 관련 높은 chunk이므로 앞에서 <code>max_len</code>자를 남긴다(<code>[:max_len]</code>). 뒤쪽을 남기면 상위 chunk가 잘려 나가고, <code>[max_len:]</code>은 넘치는 부분만 남긴다.</p><p class="src">근거: Task_1 노트북</p></div></section><section class="q" id="C2"><h3>C2 · 4지선다 · 질문과 chunk의 Cosine Similarity</h3><p><code>E</code>: <code>(chunk 수, Embedding 차원)</code>, <code>q</code>: <code>(Embedding 차원)</code>. $$\mathrm{score}_i = \frac{E_i \cdot q}{\lVert E_i \rVert \, \lVert q \rVert}$$ 반환: <code>(chunk 수,)</code>.</p><pre><code>def cosine_scores(E, q):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>np.dot(E, q)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>np.dot(E, q) / np.linalg.norm(E)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>np.linalg.norm(E - q, axis=1)</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>np.dot(E, q) / (np.linalg.norm(E, axis=1) * np.linalg.norm(q))</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>내적을 두 Vector의 크기(행마다 <code>axis=1</code>)의 곱으로 나눈다. 내적만 쓰면 크기가 큰 chunk가 유리하고, <code>norm(E)</code>는 행렬 전체의 크기라 행마다 보정되지 않는다. 마지막은 거리이지 유사도가 아니다.</p><p class="src">근거: Task_1 노트북</p></div></section><section class="q" id="C3"><h3>C3 · 4지선다 · 유사도 Top-k chunk 고르기</h3><p><code>scores</code>는 chunk마다의 유사도(<code>np.ndarray</code>, 클수록 유사)다. 유사도가 가장 높은 <code>k</code>개 chunk를 높은 순서로 돌려준다.</p><pre><code>def top_k_chunks(chunks, scores, k):
+    idx = <span class="blank">### 작성 필요 ###</span>
+    return [chunks[i] for i in idx]</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>np.argsort(scores)[:k]</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>np.argsort(-scores)[:k]</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>np.argsort(-scores)[k:]</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>np.sort(scores)[::-1][:k]</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p><code>argsort</code>는 오름차순 인덱스를 주므로 부호를 뒤집어(<code>-scores</code>) 정렬한 뒤 앞 <code>k</code>개를 쓴다. <code>argsort(scores)[:k]</code>는 가장 낮은 chunk를, <code>[k:]</code>는 나머지를 고른다. <code>np.sort</code>는 인덱스가 아니라 값을 돌려준다.</p><p class="src">근거: Task_1 노트북</p></div></section><section class="q" id="C4"><h3>C4 · 4지선다 · KG 결과와 웹 검색 결과 합치기</h3><p>Reader는 참고 자료를 순서대로 <code>- chunk\n</code>로 이어 붙인 뒤 앞쪽 40자만 읽는다. Knowledge Graph 결과 <code>kg_results</code>(문자열 1개)가 가장 확실한 근거일 때, 웹 검색 chunk 목록 <code>retrieved_results</code>(문자열 목록)와 합쳐 Reader에 줄 목록을 만든다.</p><pre><code>class Reader:
+    def generate_response(self, query, chunks):
+        refs = &quot;&quot;.join(f&quot;- {c}\n&quot; for c in chunks)[:40]
+        return refs
+
+def combine(kg_results, retrieved_results):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>[kg_results] + retrieved_results</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>retrieved_results + [kg_results]</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>[kg_results, retrieved_results]</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>retrieved_results</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>뒤에 붙이면 길이 제한에 KG 결과가 잘려 나간다. 목록 안에 목록을 넣으면(<code>[kg, 목록]</code>) 한 칸이 문자열이 아닌 목록이 되어 Reader가 깨진다. KG 문자열을 앞에 두고 <code>+</code>로 목록을 이어 붙인다.</p><p class="src">근거: RAG_evaluation 노트북, Task_2 노트북</p></div></section><section class="q" id="C5"><h3>C5 · 4지선다 · LLM 응답에서 JSON 꺼내기</h3><p>질문에서 도메인과 지표를 뽑으라고 LLM에 시켰더니 JSON 앞뒤에 설명 문장이 붙어 나온다. 문자열에서 <code>{</code>가 나오는 곳마다 <code>JSONDecoder.raw_decode</code>로 JSON 객체를 꺼내 목록으로 모은다. <code>raw_decode(s)</code>는 <code>(객체, s에서 JSON이 끝난 위치)</code>를 돌려준다. 꺼낸 객체의 끝 다음부터 다시 찾아야 하며, 객체 안에 중첩된 <code>{</code>를 또 꺼내서는 안 된다.</p><pre><code>def extract_json_objects(text, decoder=json.JSONDecoder()):
+    pos, results = 0, []
+    while True:
+        start = text.find(&quot;{&quot;, pos)
+        if start == -1:
+            break
+        try:
+            <span class="blank">### 작성 필요 (3줄) ###</span>
+        except ValueError:
+            pos = start + 1
+    return results</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>result, index = decoder.raw_decode(text[start:])
+results.append(result)
+pos = start + index</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>result, index = decoder.raw_decode(text)
+results.append(result)
+pos = start + index</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>result, index = decoder.raw_decode(text[start:])
+results.append(result)
+pos = start + 1</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>result = decoder.decode(text[start:])
+results.append(result)
+pos = start + 1</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p><code>index</code>는 <code>text[start:]</code> 기준 위치라 다음 탐색 위치는 <code>start + index</code>다. <code>text</code> 전체를 넘기면 맨 앞이 <code>{</code>가 아니라 항상 실패하고, <code>start + 1</code>은 이미 꺼낸 객체 안의 중첩 <code>{</code>를 또 꺼낸다. <code>decode</code>는 뒤에 문장이 붙어 있으면 <code>ValueError</code>를 낸다.</p><p class="src">근거: Task_2 노트북</p></div></section><h2>출제 포인트 1-2 · 검색 품질을 높이는 구성</h2><section class="q" id="C6"><h3>C6 · 4지선다 · Reciprocal Rank Fusion</h3><p><code>rankings</code>: 검색기별 문서 id 목록(1위부터). $$\mathrm{score}(d) = \sum_{r} \frac{1}{k + \mathrm{rank}_r(d)}$$ 빈칸: 한 검색기의 결과로 <code>fused</code>(문서 id → 점수 dict)를 갱신.</p><pre><code>def rrf(rankings, k=60):
+    fused = {}
+    for ranking in rankings:
+        <span class="blank">### 작성 필요 (2줄) ###</span>
+    return fused</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>for rank, doc in enumerate(ranking):
+    fused[doc] = fused.get(doc, 0) + 1 / (k + rank)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>for rank, doc in enumerate(ranking, start=1):
+    fused[doc] = fused.get(doc, 0) + 1 / (k * rank)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>for rank, doc in enumerate(ranking, start=1):
+    fused[doc] = max(fused.get(doc, 0), 1 / (k + rank))</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>for rank, doc in enumerate(ranking, start=1):
+    fused[doc] = fused.get(doc, 0) + 1 / (k + rank)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>순위는 1부터 시작하므로 <code>enumerate(..., start=1)</code>이다. 0부터 세면 모든 문서의 점수가 달라진다. 검색기마다의 점수는 <code>max</code>가 아니라 합산해야 여러 검색기에서 모두 상위인 문서가 앞선다.</p><p class="src">근거: Advanced RAG p.17</p></div></section><section class="q" id="C7"><h3>C7 · 4지선다 · BM25의 IDF</h3><p><code>num_docs</code> = 전체 문서 수 $N$, <code>df</code> = 단어가 등장한 문서 수 $n$. $$\mathrm{idf} = \ln\left(1 + \frac{N - n + 0.5}{n + 0.5}\right)$$</p><pre><code>def bm25_idf(num_docs, df):
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>math.log(num_docs / df)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>math.log(1 + (df + 0.5) / (num_docs - df + 0.5))</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>math.log(1 + (num_docs - df + 0.5) / (df + 0.5))</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>(num_docs - df + 0.5) / (df + 0.5)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>BM25의 IDF는 <code>ln(1 + (|D| − df + 0.5)/(df + 0.5))</code>다. <code>df</code>가 커질수록 작아지고 항상 양수다. <code>log(N/df)</code>는 TF-IDF식 IDF, 분수를 뒤집으면 흔한 단어가 더 높아지고, <code>log</code>가 없으면 값이 로그 척도가 아니다.</p><p class="src">근거: BM25</p></div></section><section class="q" id="C8"><h3>C8 · 4지선다 · In-batch 대조 학습 손실</h3><p><code>S</code>: <code>(B, B)</code>, <code>S[i][j]</code> = 질문 $i$와 문서 $j$의 점수 (정답은 $j = i$). <code>log_p</code>: <code>S</code>의 행별 log-softmax. $$L = -\frac{1}{B}\sum_{i} \log \frac{e^{S_{ii}}}{\sum_j e^{S_{ij}}}$$ 빈칸: $L$ 반환.</p><pre><code>def in_batch_loss(S):
+    log_p = S - np.log(np.exp(S).sum(axis=1, keepdims=True))
+    return <span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>-np.mean(log_p)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>-np.mean(log_p.max(axis=1))</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>np.mean(np.diag(log_p))</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>-np.mean(np.diag(log_p))</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>정답 문서는 대각선(<code>S[i][i]</code>)이므로 <code>log_p</code>의 대각 원소의 평균에 부호를 뒤집는다. 전체 평균은 negative의 확률까지 끌어올리고, 행의 최댓값은 정답이 아닌 문서를 고를 수 있다. 부호를 빼먹으면 손실이 음수가 된다.</p><p class="src">근거: CrossEncoder 슬라이드</p></div></section><h2>출제 포인트 1-3 · 평가, Agentic RAG, Graph RAG</h2><section class="q" id="C9"><h3>C9 · 4지선다 · CRAG Score 계산</h3><p>답변은 exact, acceptable, missing, hallucination 중 하나이고 개수의 합이 <code>n_total</code>이다. $$\text{score} = \frac{n_{\text{exact}} + 0.5\, n_{\text{acceptable}} - n_{\text{hallucination}}}{n_{\text{total}}}$$ 빈칸: <code>n_hallucination</code>.</p><pre><code>def crag_score(n_total, n_exact, n_acceptable, n_missing):
+    <span class="blank">### 작성 필요 ###</span>
+    return (n_exact + 0.5 * n_acceptable - n_hallucination) / n_total</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>n_hallucination = n_total - n_exact - n_acceptable</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>n_hallucination = n_total - n_exact - n_acceptable - n_missing</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>n_hallucination = n_total - n_missing</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>n_hallucination = n_missing</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>환각은 정확 일치, 의미 일치, 모른다고 답한 것을 모두 제외한 나머지다. <code>n_missing</code>을 빼먹으면 모른다고 답한 것까지 환각으로 감점한다.</p><p class="src">근거: RAG_evaluation 노트북, Graph RAG Tutorial p.22</p></div></section><section class="q" id="C10"><h3>C10 · 4지선다 · LLM 판정 결과 파싱</h3><p>LLM 심판이 <code>{"Accuracy": "True"}</code> 형태의 JSON 문자열로 답한다. 이를 파싱해 <code>Accuracy</code>가 true이면 1, 아니면 -1을 돌려준다. 코드는 키를 소문자 <code>"accuracy"</code>로 읽는다. JSON이 아니면 -1이다.</p><pre><code>def parse_judge(response):
+    try:
+        <span class="blank">### 작성 필요 ###</span>
+        return 1 if str(result.get(&quot;accuracy&quot;)).lower() == &quot;true&quot; else -1
+    except ValueError:
+        return -1</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>result = json.loads(response)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>result = json.dumps(response.lower())</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>result = json.loads(response.lower())</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>result = response.lower().split(&#x27;:&#x27;)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>뒤 코드가 소문자 키를 읽으므로 먼저 <code>response.lower()</code>로 키를 맞추고 <code>json.loads</code>로 dict를 만든다. <code>loads</code>만 쓰면 키가 <code>Accuracy</code>라 <code>get("accuracy")</code>가 비고 항상 -1이 된다. <code>dumps</code>와 <code>split</code>은 dict를 만들지 못한다.</p><p class="src">근거: RAG_evaluation 노트북</p></div></section><section class="q" id="C11"><h3>C11 · 4지선다 · Agentic 검색 루프</h3><p>Agentic RAG는 <code>plan</code>이 다음 행동을 정하고, 검색이 필요하면 <code>search</code>를 실행해 근거를 쌓다가 <code>answer</code>가 나오거나 <code>max_steps</code>에 도달하면 <code>read</code>로 답한다. <code>plan(question, evidence)</code>는 <code>{"type": "search", "query": ...}</code> 또는 <code>{"type": "answer"}</code>를 돌려준다. 검색할 때마다 쌓인 근거는 모두 <code>read</code>에 전달돼야 한다.</p><pre><code>def agentic_rag(question, plan, search, read, max_steps=3):
+    evidence = []
+    for _ in range(max_steps):
+        action = plan(question, evidence)
+        if action[&quot;type&quot;] == &quot;answer&quot;:
+            break
+        <span class="blank">### 작성 필요 ###</span>
+    return read(question, evidence)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>evidence = search(action[&quot;query&quot;])</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>search(action[&quot;query&quot;])</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>evidence.append(search(action[&quot;query&quot;]))</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>evidence.append(action[&quot;query&quot;])</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>검색 결과를 <code>evidence</code>에 계속 추가해야 이전 근거가 남는다. 대입하면 마지막 검색 결과만 남고, 결과를 버리면 근거가 비며, 질의 문자열을 넣으면 검색 결과가 아니다. <code>max_steps</code>는 무한 반복을 막는다.</p><p class="src">근거: Agentic_RAG 노트북, Agentic RAG p.11</p></div></section><section class="q" id="C12"><h3>C12 · 4지선다 · 검증 후 기권</h3><p>Reader가 만든 <code>answer</code>를 <code>verify</code>가 참고 자료에 비춰 검사한다. <code>verify(question, references, answer)</code>는 <code>{"supported": True/False}</code>를 돌려준다. 참고 자료가 답을 뒷받침하지 않으면 지어낸 답 대신 "I don't know"를 돌려주고, 뒷받침되면 <code>answer</code>를 그대로 돌려준다.</p><pre><code>def answer_with_verification(question, references, answer, verify):
+    verdict = verify(question, references, answer)
+    <span class="blank">### 작성 필요 (3줄) ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>if verdict[&quot;supported&quot;]:
+    return &quot;I don&#x27;t know&quot;
+return answer</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>return answer if verdict else &quot;I don&#x27;t know&quot;</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>if not verdict[&quot;supported&quot;]:
+    return answer
+return &quot;I don&#x27;t know&quot;</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>if not verdict[&quot;supported&quot;]:
+    return &quot;I don&#x27;t know&quot;
+return answer</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p><code>supported</code>가 거짓이면 기권한다. 환각(−1)이 "I don't know"(0)로 바뀌어 CRAG Score가 오른다. <code>verdict</code> 자체는 빈 dict가 아니면 항상 참이라 조건이 되지 못한다.</p><p class="src">근거: Agentic_RAG 노트북</p></div></section><section class="q" id="C13"><h3>C13 · 4지선다 · 도구 호출 루프</h3><p>LLM이 <code>stop_reason == "tool_use"</code>로 응답하면 요청한 도구를 실행한 뒤 모델을 다시 호출한다. 다음 호출에 넘기는 <code>messages</code>에는 모델의 도구 요청(<code>response.content</code>)과 그 실행 결과(<code>tool_result</code>, 어느 요청의 결과인지 <code>tool_use_id</code>로 표시)가 차례로 들어 있어야 한다.</p><pre><code>def run_agent(client, tools, execute_tool, question):
+    messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question}]
+    while True:
+        response = client.create(tools=tools, messages=messages)
+        if response.stop_reason == &quot;end_turn&quot;:
+            return response.text
+        for block in response.content:
+            if block.type == &quot;tool_use&quot;:
+                result = execute_tool(block.name, block.input)
+                <span class="blank">### 작성 필요 (2줄) ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>messages.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [{&quot;type&quot;: &quot;tool_result&quot;, &quot;tool_use_id&quot;: block.id, &quot;content&quot;: result}]})
+messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: response.content})</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>messages.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [{&quot;type&quot;: &quot;tool_result&quot;, &quot;tool_use_id&quot;: block.id, &quot;content&quot;: result}]})</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: response.content})
+messages.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [{&quot;type&quot;: &quot;tool_result&quot;, &quot;tool_use_id&quot;: block.id, &quot;content&quot;: result}]})</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: [{&quot;type&quot;: &quot;tool_result&quot;, &quot;tool_use_id&quot;: block.id, &quot;content&quot;: result}]})</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>모델이 도구를 요청한 응답을 <code>assistant</code> 메시지로 먼저 남기고, 그 뒤에 <code>user</code> 역할로 <code>tool_result</code>를 붙인다. 순서가 바뀌거나 요청 메시지가 빠지면 어떤 요청의 결과인지 이어지지 않고, <code>tool_result</code>를 <code>assistant</code> 역할로 넣어서도 안 된다.</p><p class="src">근거: Agentic RAG p.9, Agentic RAG p.10</p></div></section><h2>출제 포인트 2-1 · LlamaIndex</h2><section class="q" id="C14"><h3>C14 · 4지선다 · chunk 크기를 지정해 인덱스 만들기</h3><p><code>documents</code>를 <code>chunk_size=200</code>, <code>chunk_overlap=50</code>인 <code>SentenceSplitter</code>로 자른 노드로 <code>VectorStoreIndex</code>를 만든다.</p><pre><code>splitter = SentenceSplitter(chunk_size=200, chunk_overlap=50)
+<span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>index = VectorStoreIndex.from_documents(documents, splitter)</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>index = VectorStoreIndex.from_documents(documents, transformations=[splitter])</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>index = VectorStoreIndex.from_documents(documents, transformations=splitter)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>index = VectorStoreIndex.from_documents(documents, chunk_size=200, chunk_overlap=50)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>분할 방식은 <code>transformations</code>에 <strong>목록</strong>으로 넘긴다. 위치 인자로 넘기면 <code>storage_context</code> 자리에 들어가 무시되고, 목록이 아니면 변환 단계에서 오류가 난다. <code>chunk_size</code>는 <code>from_documents</code>의 인자가 아니다.</p><p class="src">근거: Llama_index 노트북</p></div></section><section class="q" id="C15"><h3>C15 · 4지선다 · 유사한 노드 2개만 가져오는 Retriever</h3><p>이미 만든 <code>index</code>에서 질문과 가장 유사한 노드 2개만 반환하는 retriever를 만든다.</p><pre><code>retriever = <span class="blank">### 작성 필요 ###</span>
+nodes = retriever.retrieve(&quot;What is the arts scene in Berlin?&quot;)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>index.as_retriever(top_k=2)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>index.as_retriever(k=2)</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>index.as_retriever(similarity_top_k=2)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>index.as_retriever(2)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>LlamaIndex의 Retriever 인자는 <code>similarity_top_k</code>다. <code>top_k</code>, <code>k</code>는 없는 인자이고 위치 인자로는 받지 않는다.</p><p class="src">근거: Llama_index 노트북, RAG 노트북</p></div></section><section class="q" id="C16"><h3>C16 · 4지선다 · 같은 id의 문서 갱신</h3><p><code>index</code>에 id가 <code>d1</code>인 문서가 들어 있다. 같은 id의 새 내용 <code>doc</code>으로 이 문서를 <strong>갱신</strong>한다. 인덱스에는 <code>d1</code>의 노드가 하나만 남아야 한다.</p><pre><code><span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>index.update_ref_doc(doc)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>index.insert(doc)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>index.refresh_ref_docs(doc)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>index.delete_ref_doc(&quot;d1&quot;)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p><code>update_ref_doc</code>은 문서 하나를 받아 같은 id의 내용을 바꾼다. <code>insert</code>는 이전 노드를 지우지 않고 추가한다. <code>refresh_ref_docs</code>는 문서 <strong>목록</strong>을 받는다. <code>delete_ref_doc</code>은 지우기만 한다.</p><p class="src">근거: Llama_index 노트북</p></div></section><section class="q" id="C17"><h3>C17 · 4지선다 · 문서 삭제</h3><p>id가 <code>d1</code>인 문서를 인덱스에서 지운다. 이후 질의에서 사용되지 않을 뿐 아니라 문서 저장소(docstore)에도 남아 있지 않아야 한다.</p><pre><code><span class="blank">### 작성 필요 ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>index.delete_ref_doc(&quot;d1&quot;)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>index.delete_ref_doc(Document(text=&quot;old&quot;, id_=&quot;d1&quot;))</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>index.remove_ref_doc(&quot;d1&quot;)</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>index.delete_ref_doc(&quot;d1&quot;, delete_from_docstore=True)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p><code>delete_from_docstore=True</code>를 줘야 docstore에서도 지워진다. 기본값은 인덱스에서만 지운다. 첫 인자는 문서 객체가 아니라 id 문자열이고, <code>remove_ref_doc</code>이라는 메서드는 없다.</p><p class="src">근거: Llama_index 노트북</p></div></section><section class="q" id="C18"><h3>C18 · 4지선다 · Custom Query Engine의 질의 처리</h3><p>검색한 노드의 텍스트를 이어 붙인 <code>context_str</code>와 질문 <code>query_str</code>를 프롬프트 템플릿 <code>qa_prompt</code>(변수 <code>{context_str}</code>, <code>{query_str}</code>)에 채워 LLM에 보내고, LLM의 응답을 돌려주는 Custom Query Engine을 만든다.</p><pre><code>class QAEngine(CustomQueryEngine):
+    retriever: object
+    llm: object
+    qa_prompt: object
+
+    def custom_query(self, query_str):
+        nodes = self.retriever.retrieve(query_str)
+        context_str = &quot;\n\n&quot;.join(n.node.get_content() for n in nodes)
+        <span class="blank">### 작성 필요 ###</span>
+        return str(response)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>response = self.llm.complete(self.qa_prompt.format(context_str=context_str, query_str=query_str))</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>response = self.llm.complete(query_str)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>response = self.llm.complete(self.qa_prompt.format(context_str=query_str, query_str=context_str))</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>response = self.qa_prompt.format(context_str=context_str, query_str=query_str)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>템플릿에 검색한 context와 질문을 올바른 변수에 채운 프롬프트를 LLM(<code>complete</code>)에 보내야 한다. 질문만 보내면 검색 결과를 쓰지 않고, 변수를 바꾸면 질문과 context가 뒤바뀌며, <code>format</code>만 하고 LLM을 부르지 않으면 답이 아닌 프롬프트가 반환된다.</p><p class="src">근거: Llama_index 노트북</p></div></section><h2>출제 포인트 2-2 · MCP</h2><section class="q" id="C19"><h3>C19 · 4지선다 · MCP Resource 등록</h3><p><code>sqlite://schema</code>라는 URI로 DB 스키마를 읽기 전용 <strong>Resource</strong>로 노출하는 함수 <code>get_schema</code>를 <code>FastMCP</code> 서버에 등록한다.</p><pre><code>mcp = FastMCP(&quot;Text2SQL Service&quot;)
+
+<span class="blank">### 작성 필요 ###</span>
+def get_schema() -&gt; str:
+    return &quot;CREATE TABLE users (id INTEGER, name TEXT);&quot;</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>@mcp.tool(&quot;sqlite://schema&quot;)</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>@mcp.resource(&quot;sqlite://schema&quot;)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>@mcp.prompt()</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>@mcp.resource()</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>Resource는 <code>@mcp.resource(uri)</code>로 URI에 연결한다. <code>@mcp.tool</code>은 실행 가능한 함수를 이름으로 등록하고, <code>@mcp.prompt</code>는 템플릿을 등록한다. <code>resource()</code>는 URI 없이는 호출할 수 없다.</p><p class="src">근거: NL2SQL·MCP p.8, mcp-text2sql server.py</p></div></section><section class="q" id="C20"><h3>C20 · 4지선다 · 읽기 전용 SQL 도구의 보호</h3><p>MCP Tool <code>run_read_only_sql</code>은 SELECT만 실행해야 한다. 금지 키워드(<code>DROP</code>, <code>DELETE</code> 등)가 대소문자와 상관없이 하나라도 들어 있으면 실행하지 않고 오류 문자열을 돌려준다.</p><pre><code>def run_read_only_sql(conn, query):
+    forbidden = [&quot;DROP&quot;, &quot;DELETE&quot;, &quot;UPDATE&quot;, &quot;INSERT&quot;, &quot;ALTER&quot;]
+    if <span class="blank">### 작성 필요 ###</span>:
+        return &quot;Error: Only SELECT queries are allowed.&quot;
+    return str([dict(r) for r in conn.execute(query).fetchall()])</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>all(word in query.upper() for word in forbidden)</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>any(word in query.upper() for word in forbidden)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>any(word in query for word in forbidden)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>query.upper() in forbidden</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>질의를 대문자로 바꾼 뒤 금지 키워드가 하나라도(<code>any</code>) 들어 있는지 본다. <code>all</code>은 모든 키워드가 있어야 걸리고, 대문자 변환을 빼면 소문자 <code>drop</code>이 통과하며, 질의 전체가 키워드 하나와 같은지 보는 것은 거의 걸리지 않는다.</p><p class="src">근거: NL2SQL·MCP p.9, mcp-text2sql server.py</p></div></section><section class="q" id="C21"><h3>C21 · 4지선다 · MCP 서버의 도구 목록 가져오기</h3><p>LlamaIndex의 <code>McpToolSpec</code>으로 MCP 서버가 노출한 <strong>Tool</strong> 목록을 비동기로 가져와 이름 목록을 만든다. (Resource가 아니라 Tool이다.)</p><pre><code>async def list_tool_names(mcp_tool):
+    <span class="blank">### 작성 필요 ###</span>
+    return [t.metadata.name for t in tools]</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>tools = mcp_tool.to_tool_list_async()</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>tools = await mcp_tool.to_tool_list_async()</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>tools = await mcp_tool.fetch_resources()</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>tools = await mcp_tool.get_tools()</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p><code>to_tool_list_async()</code>는 코루틴이라 <code>await</code>해야 목록이 나온다. <code>await</code>를 빼면 코루틴 객체를 순회하게 되고, <code>fetch_resources()</code>는 Tool이 아닌 Resource 목록을 돌려준다.</p><p class="src">근거: RAG_with_MCP 노트북</p></div></section><section class="q" id="C22"><h3>C22 · 4지선다 · MCP 결과를 Reader 입력으로 맞추기</h3><p>MCP 에이전트의 최종 결과 <code>mcp_result</code>는 문자열 하나일 수도, 문자열 목록일 수도 있다. Reader는 <code>chunks</code>를 한 줄씩 순회하며 <code>- chunk</code>로 붙인다. 두 경우 모두 Reader가 올바르게 읽도록 <code>mcp_result</code>를 chunk 목록으로 맞춘다.</p><pre><code>class Reader:
+    def generate_response(self, question, chunks):
+        return &quot;&quot;.join(f&quot;- {c.strip()}\n&quot; for c in chunks)
+
+def answer_with_mcp(mcp_result, question):
+    <span class="blank">### 작성 필요 ###</span>
+    return Reader().generate_response(question, references)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>references = mcp_result if isinstance(mcp_result, list) else [mcp_result]</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>references = list(mcp_result)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>references = [mcp_result]</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>references = mcp_result</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>문자열 하나를 그대로(또는 <code>list</code>로) 넘기면 글자마다 <code>- M</code>, <code>- S</code>처럼 쪼개진다. 문자열이면 <code>[ ]</code>로 감싸고 이미 목록이면 그대로 쓴다. 무조건 <code>[mcp_result]</code>로 감싸면 목록이 들어온 경우 chunk 안에 목록이 한 겹 더 생긴다.</p><p class="src">근거: RAG_with_MCP 노트북</p></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+document.getElementById('prog').style.setProperty('--r',(r+w)/qs.length);
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+
+(()=>{const $=i=>document.getElementById(i),d=$('drawer'),idx=new URL('../../index.html',location.href),
+pre=(idx.pathname.match(/\/v\/\d+\//)||['/'])[0].slice(1),here=location.href.split(/[?#]/)[0],
+h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;},
+done=href=>{const k=encodeURIComponent('qz:'+pre+href),
+v=(document.cookie.split('; ').find(c=>c.startsWith(k+'='))||'=').split('=')[1];return v.replace(/-/g,'').length;},
+P=fetch(idx).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/html')).catch(()=>null);
+function render(doc){if(!doc)return;const L=$('dlist');L.replaceChildren();let sub,sh,SD,ST;
+const fin=()=>{if(sh)sh.lastChild.textContent=SD+' / '+ST+' 문제';};
+doc.querySelectorAll('tr').forEach(tr=>{const th=tr.querySelector('th');if(!th)return;
+const m=th.textContent.trim().match(/^(.*)\s(\S+)$/)||[0,th.textContent.trim(),''];
+if(m[1]!==sub){fin();sub=m[1];SD=ST=0;sh=h('div','ds',m[1]);sh.append(h('span'));L.append(sh);}
+const row=h('div','rd'),pl=h('div','pl');let ok=1;
+tr.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href'),T=+a.querySelector('small').textContent.match(/\d+/)[0],
+D=Math.min(done(href),T),e=h('a'),bar=h('i');e.href=new URL(href,idx).href;bar.style.setProperty('--p',D/T);
+e.append(h('span','',a.firstChild.textContent.trim()),h('small','',D>=T?'✓':D+'/'+T),bar);
+if(D>=T)e.classList.add('done');else ok=0;
+if(e.href===here){e.classList.add('cur');e.setAttribute('aria-current','page');}
+SD+=D;ST+=T;pl.append(e);});
+if(ok)row.classList.add('done');row.append(h('span','rn',m[2]),pl);L.append(row);});fin();}
+$('menu').onclick=()=>{P.then(render).then(()=>{d.showModal();const c=d.querySelector('.cur');
+if(c)c.scrollIntoView({block:'center'});});};
+$('dx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close();};})();
+</script></body></html>
