@@ -45,9 +45,9 @@ background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo
 .grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
 a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
 </style></head><body><main>
-<header><h1>Vision 시험 대비 · 차원 · 4지선다</h1><nav><a href="theory-1-mc.html" class="">이론 1단계 · 4지선다</a><a href="theory-2-short.html" class="">이론 2단계 · 주관식</a><a href="dim-1-mc.html" class="cur">차원 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
+<header><h1>Vision 시험 대비 · 차원 · 4지선다</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="dim-1-mc.html" class="cur">차원 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
 <div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>17</b></span>
-<span id="res" hidden><b style="color:var(--ok)">✓ resolved</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
 <label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
 <p class="note">입력 shape와 설정이 주어진다. 코드의 (?) 줄에서 Tensor의 shape를 고른다. 축 의미는 문제에 적혀 있다. 출처: 01_Intro p.17, 02_DNN_CNN p.11–40, 03_Attention p.10–19, 04_Applications p.6–9, 29, 65, 81</p>
 <h2>출제 포인트 1-1 · 주요 layer의 의미와 구성</h2><section class="q" id="D1"><h3>D1 · 차원 · ResNet18 첫 Conv (CIFAR-10)</h3><p>CIFAR-10용 ResNet18이다. 입력은 (128, 3, 32, 32) = (Batch 크기, 채널 수, 높이, 너비)다. 첫 Conv는 <code>Conv2d(3, 64, kernel_size=3, stride=1, padding=1)</code>이고 그 뒤 <code>maxpool</code>은 <code>nn.Identity()</code>로 바꿨다.</p><pre><code>x = self.conv1(x)    # (?)
@@ -71,7 +71,7 @@ x = torch.cat([x4, x5], dim=1)   # (?)</code></pre><p>(?) 줄 <code>torch.cat</c
 </main><script>
 const qs=[...document.querySelectorAll('.q')];
 const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
-BASE=location.pathname.split('/').slice(0,-3).join('/')+'/';
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
 const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
 function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
 function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,

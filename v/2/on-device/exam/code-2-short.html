@@ -132,7 +132,7 @@ fc.weight.mul_(s)</code></pre></div><p>LayerNorm은 weight와 bias를 모두 나
 </main><script>
 const qs=[...document.querySelectorAll('.q')];
 const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
-BASE=location.pathname.split('/').slice(0,-3).join('/')+'/';
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
 const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
 function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
 function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,

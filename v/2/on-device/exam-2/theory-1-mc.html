@@ -45,7 +45,7 @@ background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo
 .grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
 a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
 </style></head><body><main>
-<header><h1>On-Device 2회차 시험 대비 · 이론 1단계 · 4지선다</h1><nav><a href="theory-1-mc.html" class="cur">이론 1단계 · 4지선다</a><a href="theory-2-short.html" class="">이론 2단계 · 주관식</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
+<header><h1>On-Device 2회차 시험 대비 · 이론 1단계 · 4지선다</h1><nav><a href="theory-1-mc.html" class="cur">이론 1단계 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
 <div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>14</b></span>
 <span id="res" hidden><b style="color:var(--ok)">✓ resolved</b></span>
 <label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
@@ -54,7 +54,7 @@ a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
 </main><script>
 const qs=[...document.querySelectorAll('.q')];
 const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
-BASE=location.pathname.split('/').slice(0,-3).join('/')+'/';
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
 const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
 function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
 function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,

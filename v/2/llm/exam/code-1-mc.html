@@ -45,9 +45,9 @@ background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo
 .grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
 a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
 </style></head><body><main>
-<header><h1>LLM 시험 대비 · 코드 빈칸 1단계 · 4지선다</h1><nav><a href="theory-1-mc.html" class="">이론 1단계 · 4지선다</a><a href="theory-2-short.html" class="">이론 2단계 · 주관식</a><a href="dim-1-mc.html" class="">차원 · 4지선다</a><a href="code-1-mc.html" class="cur">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
+<header><h1>LLM 시험 대비 · 코드 빈칸 1단계 · 4지선다</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="dim-1-mc.html" class="">차원 · 4지선다</a><a href="code-1-mc.html" class="cur">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
 <div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>15</b></span>
-<span id="res" hidden><b style="color:var(--ok)">✓ resolved</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
 <label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
 <p class="note">시험처럼 코드의 일부가 비어 있는 문제다. '작성 필요' 자리에 들어갈 코드를 고른다. 출처: slides1 p.13–74, slides2 p.3–91</p>
 <h2>출제 포인트 1-1 · 주요 layer의 의미와 동작</h2><section class="q" id="C1"><h3>C1 · 4지선다 · Causal attention</h3><p>GPT의 causal self-attention. 미래 위치를 가리고 √d로 나눈 뒤 softmax로 가중치를 만든다. <code>q, k, v</code>는 <code>(B, T, d)</code> = (Batch 크기, Token 수, 차원)이다.</p><pre><code>def causal_attention(q, k, v):
@@ -143,7 +143,7 @@ y = token_ids[s + window : s + 2 * window]</code></pre></button></div><div class
 </main><script>
 const qs=[...document.querySelectorAll('.q')];
 const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
-BASE=location.pathname.split('/').slice(0,-3).join('/')+'/';
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
 const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
 function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
 function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,

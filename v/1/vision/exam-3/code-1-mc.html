@@ -45,8 +45,9 @@ background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo
 .grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
 a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
 </style></head><body><main>
-<header><h1>Vision 3회차 시험 대비 · 코드 빈칸 1단계 · 4지선다</h1><nav><a href="theory-1-mc.html" class="">이론 1단계 · 4지선다</a><a href="theory-2-short.html" class="">이론 2단계 · 주관식</a><a href="code-1-mc.html" class="cur">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
+<header><h1>Vision 3회차 시험 대비 · 코드 빈칸 1단계 · 4지선다</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="code-1-mc.html" class="cur">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
 <div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>8</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
 <label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
 <p class="note">시험처럼 코드의 일부가 비어 있는 문제다. '작성 필요' 자리에 들어갈 코드를 고른다. 출처: 01_Intro p.17, 02_DNN_CNN p.11–40, 03_Attention p.10–19, 04_Applications p.6–9, 29, 65, 81</p>
 <h2>출제 포인트 1-1 · 주요 layer의 의미와 구성</h2><section class="q" id="C1"><h3>C1 · 4지선다 · Depthwise separable conv</h3><p>입력 <code>(B, cin, H, W)</code>를 3×3 depthwise 합성곱(Channel마다 따로, 크기 유지)과 1×1 pointwise 합성곱(Channel을 <code>cout</code>으로 섞음)으로 차례로 처리한다. <code>self.dw</code>, <code>self.pw</code>를 만든다.</p><pre><code>class DWSep(nn.Module):
@@ -110,18 +111,27 @@ else:
     fp += 1</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>TP를 센 <strong>뒤</strong> 그 순위의 Precision <code>tp/(tp + fp)</code>을 더한다. FP가 나온 순위에서는 더하지 않는다. Recall(<code>tp/n_gt</code>)을 더하면 AP가 아니고, TP를 세기 전에 더하면 첫 TP에서 0으로 나눈다.</p><p class="src">근거: 04_Applications.pdf p.9</p></div></section>
 </main><script>
 const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
 function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
 w=qs.filter(q=>q.classList.contains('wrong')).length;
-document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;}
-function mark(q,ok){q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
-if(b.classList.contains('opt')){const os=q.querySelectorAll('.opt');os.forEach(o=>{o.disabled=true;
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
 if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
-q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1');}
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
 else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
 q.querySelector('.grade').hidden=false;b.hidden=true;}
-else if(b.dataset.self){mark(q,b.dataset.self==='1');}});
-document.getElementById('reset').onclick=()=>location.reload();
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
 document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
 upd();
 </script></body></html>

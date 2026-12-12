@@ -45,9 +45,9 @@ background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo
 .grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
 a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
 </style></head><body><main>
-<header><h1>LLM 시험 대비 · 차원 · 4지선다</h1><nav><a href="theory-1-mc.html" class="">이론 1단계 · 4지선다</a><a href="theory-2-short.html" class="">이론 2단계 · 주관식</a><a href="dim-1-mc.html" class="cur">차원 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
+<header><h1>LLM 시험 대비 · 차원 · 4지선다</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="dim-1-mc.html" class="cur">차원 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
 <div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>16</b></span>
-<span id="res" hidden><b style="color:var(--ok)">✓ resolved</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
 <label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
 <p class="note">입력 shape와 설정이 주어진다. 코드의 (?) 줄에서 Tensor의 shape를 고른다. 축 의미는 문제에 적혀 있다. 출처: slides1 p.13–74, slides2 p.3–91</p>
 <h2>출제 포인트 1-1 · 주요 layer의 의미와 동작</h2><section class="q" id="D1"><h3>D1 · 차원 · Causal Attention의 Query</h3><p>Batch 2개, 문장당 Token 6개, 입력 차원 <code>d_in</code>=3인 입력 <code>x</code>가 <code>CausalAttention</code>(<code>d_out</code>=2)에 들어간다. Q·K·V는 모두 <code>nn.Linear(d_in, d_out)</code>로 만든다.</p><pre><code># x: (2, 6, 3) = (Batch 크기, Token 수, d_in)
@@ -72,7 +72,7 @@ pos_embeddings = pos_embedding_layer(torch.arange(4))   # (?)</code></pre><p>(?)
 </main><script>
 const qs=[...document.querySelectorAll('.q')];
 const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
-BASE=location.pathname.split('/').slice(0,-3).join('/')+'/';
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
 const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
 function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
 function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
