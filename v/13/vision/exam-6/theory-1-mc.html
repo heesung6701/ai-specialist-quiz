@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vision 6회차 이론 · 4지선다</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+
+.menu{float:left;margin:0 10px 0 0;padding:7px;line-height:0;border-radius:10px}
+.menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#drawer{margin:0;inset:0 auto 0 0;width:min(340px,90vw);height:100%;max-height:none;padding:0;border:0;
+border-right:1px solid var(--line);background:var(--bg);color:var(--fg);box-shadow:8px 0 32px #0003}
+#drawer[open]{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
+#drawer::backdrop{background:#0005}
+#drawer .in{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
+.dh span{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.dh button{border:0;background:none;padding:2px 8px;font-size:1.1rem;color:var(--mut)}
+.dtop{display:flex;gap:18px;padding:4px 18px 14px;border-bottom:1px solid var(--line)}
+.dtop a{padding:2px 0;border-bottom:2px solid var(--line);color:var(--fg);font-size:.92rem;font-weight:600;text-decoration:none}
+.dtop a:hover{border-color:var(--acc)}
+#dlist{flex:1;overflow-y:auto;padding:0 18px 28px}
+.ds{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding-bottom:6px;
+border-bottom:1px solid var(--fg);font-size:1.02rem;font-weight:800}
+.ds span{font-size:.78rem;font-weight:400;color:var(--mut)}
+.rd{display:grid;grid-template-columns:40px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rn{padding-top:4px;font-size:.85rem;font-weight:700}.rd.done .rn{color:var(--ok)}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.pl a{position:relative;display:flex;justify-content:space-between;gap:6px;padding:4px 6px 9px;border-radius:4px;
+font-size:.8rem;color:var(--fg);text-decoration:none}.pl a:hover{background:var(--card)}
+.pl a small{color:var(--mut);font-size:.72rem}.pl a.done small{color:var(--ok);font-weight:700}
+.pl i{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;
+background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p)*100%) 100% no-repeat,var(--line)}
+.pl a.done i{background:var(--ok)}
+.pl a.cur{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700}
+.pl a.cur small{color:inherit}
+.dh button:focus-visible,.dtop a:focus-visible,.pl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.prog{height:3px;margin:8px 0 0;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:calc(var(--r,0)*100%);background:var(--ok);transition:width .3s ease}
+h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin:36px 0 4px}
+.q{padding:18px 20px;margin:14px 0;border-radius:14px;box-shadow:0 1px 2px #0000000a;transition:border-color .2s,box-shadow .2s}
+.q h3{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:999px;background:var(--code);letter-spacing:.01em}
+.q.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--okbg)}.q.wrong{border-color:var(--no);box-shadow:0 0 0 3px var(--nobg)}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+.opt{min-width:0;align-items:center;padding:11px 14px;border-radius:10px;transition:border-color .15s,background .15s,transform .1s}
+.opt.code-opt{align-items:flex-start}
+.opt b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--code);font-size:.85rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.opt:active:not(:disabled){transform:scale(.995)}
+.opt.ok b{background:var(--ok);color:#fff}.opt.no b{background:var(--no);color:#fff}
+.opt:disabled:not(.ok):not(.no){opacity:.55}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+button:focus-visible,.mine:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.answer{padding:12px 14px;border-radius:0 8px 8px 0;animation:rise .2s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-4px)}}
+#reset,.reveal{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grade button{margin-left:8px}
+@media (prefers-reduced-motion:reduce){.answer{animation:none}.prog i,.q,.opt{transition:none}}
+</style></head><body><main>
+<header><button class="menu" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>퀴즈 목록</span>
+<button id="dx" aria-label="닫기">✕</button></div>
+<div class="dtop"><a href="../../index.html">홈</a><a href="../../cheatsheet/">치트시트</a></div>
+<div id="dlist"></div></div></dialog><h1>Vision 6회차 시험 대비 · 이론 · 4지선다</h1><nav><a href="theory-1-mc.html" class="cur">이론 · 4지선다</a></nav>
+<div class="prog"><i id="prog"></i></div>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>12</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">보기를 누르면 바로 채점된다. 출처: 03_Attention p.24–59, 04_Applications p.11–14, 27–32, 38, 64</p>
+<h2>이론 · ViT 변형 (DeiT, Swin)</h2><section class="q" id="Q1"><h3>Q1 · 4지선다</h3><p>DeiT는 ImageNet-1K(약 120만 장)만으로 ViT를 처음부터 학습하려고 지식 증류를 쓴다. Token 두 개의 학습 목표를 맞게 짝지은 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>Class Token: 교사 출력과 KL-divergence / Distillation Token: 정답 Label과 cross-entropy</span></button><button class="opt" data-ok="0"><b>②</b><span>Class Token과 Distillation Token 모두 정답 Label과 cross-entropy</span></button><button class="opt" data-ok="0"><b>③</b><span>Class Token: 이미지 복원 / Distillation Token: 위치 예측</span></button><button class="opt" data-ok="1"><b>④</b><span>Class Token: 정답 Label과 cross-entropy / Distillation Token: CNN 교사의 출력과 KL-divergence 또는 cross-entropy</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>DeiT는 교사로 강한 CNN(예: RegNet, EfficientNet 계열)을 쓴다. CNN 교사에게서 귀납 편향을 전달받아 ViT가 적은 데이터에서도 학습된다.</p><p class="src">근거: 03_Attention.pdf p.25, 03_Attention.pdf p.27, 03_Attention.pdf p.29</p></div></section><section class="q" id="Q2"><h3>Q2 · 4지선다</h3><p>Swin Transformer가 ViT의 어떤 문제를 풀려고 만들어졌고 어떻게 푸는가?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>전역 self-attention의 이차 복잡도와 계층적 표현 부재를, 겹치지 않는 창 안에서만 attention(W-MSA)하고 창을 이동(SW-MSA)해 창 사이 정보를 교환하며, Patch merging으로 단계마다 공간 크기를 줄여 해결한다</span></button><button class="opt" data-ok="0"><b>②</b><span>ViT의 패치 수가 적은 문제를, 패치를 더 잘게 잘라 해결한다</span></button><button class="opt" data-ok="0"><b>③</b><span>ViT가 위치 정보를 쓰지 못하는 문제를, 위치 Embedding을 추가해 해결한다</span></button><button class="opt" data-ok="0"><b>④</b><span>ViT가 Label 없이 학습하지 못하는 문제를, Student–Teacher 구조로 해결한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>ViT는 전역 attention이라 $O((HW)^2)$, Swin은 창 기반이라 패치 수에 선형인 $O(HW)$이다. 계층적 구조 덕분에 분류뿐 아니라 탐지·분할에도 잘 맞는다.</p><p class="src">근거: 03_Attention.pdf p.30, 03_Attention.pdf p.31, 03_Attention.pdf p.34, 03_Attention.pdf p.36</p></div></section><section class="q" id="Q3"><h3>Q3 · 4지선다</h3><p>ViT와 Swin Transformer를 비교한 표로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>ViT: 계층적 단계, 창 기반 attention / Swin: 평평한 Token, 전역 attention</span></button><button class="opt" data-ok="0"><b>②</b><span>ViT: 복잡도 $O(HW)$ / Swin: 복잡도 $O((HW)^2)$</span></button><button class="opt" data-ok="0"><b>③</b><span>ViT와 Swin 모두 계층적 단계와 선형 복잡도를 갖는다</span></button><button class="opt" data-ok="1"><b>④</b><span>ViT: 평평한 Token, 전역 attention, 복잡도 $O((HW)^2)$ / Swin: 계층적 단계, 창 기반+이동 attention, 복잡도 $O(HW)$</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>ViT는 분류에, Swin은 탐지·분할에 적합하다. Swin의 Patch merging은 단계가 올라갈수록 공간 크기를 줄이고 Channel 수를 늘린다.</p><p class="src">근거: 03_Attention.pdf p.36</p></div></section><h2>이론 · CLIP</h2><section class="q" id="Q4"><h3>Q4 · 4지선다</h3><p>CLIP의 핵심 아이디어와 학습 방식으로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>사람이 만든 클래스 Label로 이미지 Encoder만 지도 학습한다</span></button><button class="opt" data-ok="0"><b>②</b><span>Student–Teacher 구조에서 teacher를 EMA로 갱신하며 Label 없이 이미지만으로 학습한다</span></button><button class="opt" data-ok="1"><b>③</b><span>인터넷의 (이미지, 텍스트) 쌍에서 텍스트를 시각 개념의 감독 신호로 삼고, 같은 쌍은 Embedding 공간에서 가깝게, 다른 쌍은 멀게 대조 학습한다</span></button><button class="opt" data-ok="0"><b>④</b><span>이미지를 패치로 잘라 가려진 패치를 복원하며 학습한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>텍스트 Encoder(Transformer)와 이미지 Encoder(ResNet 또는 ViT)가 각 쌍을 같은 d차원 Embedding 공간으로 보낸다. 약 4억 개의 쌍으로 학습했고, 수작업 Labeling이 필요 없다.</p><p class="src">근거: 03_Attention.pdf p.39, 03_Attention.pdf p.40, 03_Attention.pdf p.41</p></div></section><section class="q" id="Q5"><h3>Q5 · 4지선다</h3><p>CLIP으로 zero-shot 이미지 분류기를 만드는 방법으로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>대상 데이터셋의 이미지로 이미지 Encoder를 다시 지도 학습한다</span></button><button class="opt" data-ok="0"><b>②</b><span>대상 데이터셋의 클래스별 이미지 1~2장으로 선형 분류기를 학습한다</span></button><button class="opt" data-ok="0"><b>③</b><span>클래스 이름을 이미지 Encoder에 넣고 Softmax를 적용한다</span></button><button class="opt" data-ok="1"><b>④</b><span>분류할 클래스의 이름(또는 설명)을 텍스트 Encoder로 Embedding하고, 이미지 Embedding과 가장 유사한 클래스를 고른다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>클래스 이름을 "A photo of a {label}" 같은 템플릿에 넣는 prompt engineering이 정확도를 높인다(ImageNet에서 1.3% 향상). CLIP이 웹 캡션 형식으로 학습됐고, 이름만 쓸 때의 모호함(apple = 과일 vs 브랜드)을 줄이기 때문이다.</p><p class="src">근거: 03_Attention.pdf p.44, 03_Attention.pdf p.45</p></div></section><section class="q" id="Q6"><h3>Q6 · 4지선다</h3><p>CLIP zero-shot 실험에서 슬라이드가 보인 결과로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>모든 데이터셋에서 지도 학습 모델보다 항상 낫다</span></button><button class="opt" data-ok="0"><b>②</b><span>위성·의료 이미지에서 가장 좋은 성능을 보이고 비디오 행동 인식에서는 나쁘다</span></button><button class="opt" data-ok="1"><b>③</b><span>비디오 행동 인식에서는 지도 학습 모델보다 낫고, 위성·의료·합성 이미지 같은 전문적이고 추상적인 과제에서는 나쁘며, 실세계의 분포 이동에는 더 견고하다</span></button><button class="opt" data-ok="0"><b>④</b><span>분포 이동에서는 지도 학습한 ImageNet 모델보다 약하다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>Zero-shot CLIP은 4-shot linear probe 정도의 성능을 내고, 클래스당 샘플이 1~2개일 때는 few-shot 선형 분류기보다 낫기도 하다. 자연어가 동사가 들어가는 개념에 더 넓은 감독을 주기 때문에 행동 인식에서 27개 중 16개를 이겼다.</p><p class="src">근거: 03_Attention.pdf p.46, 03_Attention.pdf p.47, 03_Attention.pdf p.48</p></div></section><h2>이론 · DINO</h2><section class="q" id="Q7"><h3>Q7 · 4지선다</h3><p>DINO가 Label 없이 ViT를 학습하는 구조로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>teacher는 더 큰 CNN 모델이고 student는 ViT이며 정답 Label과 cross-entropy를 쓴다</span></button><button class="opt" data-ok="0"><b>②</b><span>teacher와 student 모두 역전파로 갱신하고 두 출력이 같아지도록 MSE를 쓴다</span></button><button class="opt" data-ok="1"><b>③</b><span>구조가 같은 student와 teacher를 두고, teacher는 student의 EMA로 갱신하며, student가 teacher의 출력 분포를 따라가도록 cross-entropy로 학습한다 (Label 없는 self-distillation)</span></button><button class="opt" data-ok="0"><b>④</b><span>teacher는 Label을 생성하는 사람의 주석이다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>teacher는 역전파가 아니라 EMA로만 갱신하고(stop gradient), 일관된 감독을 유지한다. 자기지도 학습에서 "Label"의 의미는 teacher가 발견한 의미적 군집이다.</p><p class="src">근거: 03_Attention.pdf p.52, 03_Attention.pdf p.56, 03_Attention.pdf p.57</p></div></section><section class="q" id="Q8"><h3>Q8 · 4지선다</h3><p>DINO에서 teacher는 낮은 temperature(예: 0.04), student는 높은 temperature(예: 0.1)의 softmax를 쓰고, teacher logit에는 Centering을 한다. 이에 대한 설명으로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>teacher는 뾰족하고 집중된 pseudo-label을 내고, Centering은 teacher logit이 0을 중심에 유지되게 해 낮은 temperature에서의 drift와 붕괴(collapse)를 막는다</span></button><button class="opt" data-ok="0"><b>②</b><span>teacher는 부드럽게 퍼진 분포를 내고, Centering은 student를 teacher보다 느리게 갱신한다</span></button><button class="opt" data-ok="0"><b>③</b><span>temperature와 Centering은 teacher와 student 출력이 같아지게 만든다</span></button><button class="opt" data-ok="0"><b>④</b><span>Centering은 입력 이미지를 이동 평균으로 정규화하는 데이터 증강이다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>teacher 분포는 뾰족하고(확신도 높은 pseudo-label), student 분포는 부드럽다. EMA의 느린 갱신도 암묵적 정규화로 붕괴를 막는다.</p><p class="src">근거: 03_Attention.pdf p.54, 03_Attention.pdf p.55</p></div></section><h2>이론 · 검출·추적·분할</h2><section class="q" id="Q9"><h3>Q9 · 4지선다</h3><p>객체 검출기의 One stage와 Two stage를 비교한 것으로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>One stage는 영역 제안을 써서 정확도에 초점을 두고, Two stage는 한 번의 패스로 속도에 초점을 둔다</span></button><button class="opt" data-ok="1"><b>②</b><span>One stage는 한 번의 패스로 객체를 직접 예측해 속도에 초점을 두고, Two stage는 객체(영역) 제안을 써서 정확도에 초점을 둔다</span></button><button class="opt" data-ok="0"><b>③</b><span>둘 다 영역 제안을 쓰며 속도 차이만 있다</span></button><button class="opt" data-ok="0"><b>④</b><span>One stage는 정확도, Two stage는 NMS를 쓰지 않는 것이 특징이다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>Two stage의 예는 R-CNN 계열(Faster R-CNN은 RPN으로 영역을 제안)이다. NMS는 중복된 상자를 제거하고 각 물체에 가장 정확한 예측 하나만 남기는 후처리다. One/Two stage 구분과는 별개의 개념이다.</p><p class="src">근거: 04_Applications.pdf p.11, 04_Applications.pdf p.14</p></div></section><section class="q" id="Q10"><h3>Q10 · 4지선다</h3><p>DETR이 기존 탐지기와 달리 anchor와 NMS 없이 end-to-end로 동작하는 핵심 방법은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>고정된 수의 object query가 물체마다 예측을 하나씩 내는 set prediction과, Hungarian algorithm으로 예측과 정답을 1:1로 짝짓는 bipartite matching을 쓴다</span></button><button class="opt" data-ok="0"><b>②</b><span>영역 제안 네트워크(RPN)로 후보 상자를 먼저 만든다</span></button><button class="opt" data-ok="0"><b>③</b><span>모든 픽셀에 대해 클래스를 예측한 뒤 같은 클래스끼리 묶는다</span></button><button class="opt" data-ok="0"><b>④</b><span>상자마다 confidence를 계산하고 임계값 아래를 제거한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>최적 매칭을 찾은 뒤 그 매칭에 대한 Hungarian loss를 계산한다(박스 항에는 GIoU 사용). 1:1 짝짓기가 중복 예측을 억제하므로 NMS가 필요 없다.</p><p class="src">근거: 04_Applications.pdf p.28, 04_Applications.pdf p.29, 04_Applications.pdf p.32</p></div></section><section class="q" id="Q11"><h3>Q11 · 4지선다</h3><p>추적 지표 MOTA와 IDF1의 차이로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>MOTA는 ID 일관성만 재고, IDF1은 bounding box 위치 오차만 잰다</span></button><button class="opt" data-ok="1"><b>②</b><span>MOTA는 놓친 탐지(FN), 잘못된 탐지(FP), ID 바뀜(IDsw)을 한 점수로 합치고, IDF1은 추적기가 시간에 걸쳐 일관된 ID를 유지하는 정도를 잰다</span></button><button class="opt" data-ok="0"><b>③</b><span>둘 다 ID 바뀜은 무시하고 탐지 정확도만 잰다</span></button><button class="opt" data-ok="0"><b>④</b><span>MOTA는 항상 0과 1 사이이고, IDF1은 음수가 될 수 있다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>MOTA는 서로 다른 오류를 하나의 값으로 합치는 한계가 있고 추적이 나쁘면 음수가 될 수 있다. IDF1은 ID 일관성에 초점을 두고 bounding box 위치나 탐지 오류에는 덜 민감하다.</p><p class="src">근거: 04_Applications.pdf p.38</p></div></section><section class="q" id="Q12"><h3>Q12 · 4지선다</h3><p>검출(bounding box) 대신 분할(segmentation)이 필요한 상황으로 슬라이드가 든 이유로 맞는 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>물체의 클래스만 알면 되고 위치는 필요 없을 때</span></button><button class="opt" data-ok="1"><b>②</b><span>가까이 있는 같은 클래스 물체들의 상자가 겹쳐 개체를 구분하기 어려울 때, 또는 정확한 물체 윤곽·경계나 픽셀 수준의 결함 검출이 필요할 때</span></button><button class="opt" data-ok="0"><b>③</b><span>추론 속도가 가장 중요하고 정확도는 중요하지 않을 때</span></button><button class="opt" data-ok="0"><b>④</b><span>이미지를 압축해서 저장해야 할 때</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>분할은 픽셀 단위 분류다. 탐지는 위치만 주지만 분할은 정확한 윤곽을 준다. 의료 종양 분할, 로봇 파지점, 도로·하늘 같은 장면 전체 이해, 표면 균열 같은 픽셀 수준 검사가 예다.</p><p class="src">근거: 04_Applications.pdf p.64</p></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+document.getElementById('prog').style.setProperty('--r',(r+w)/qs.length);
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+
+(()=>{const $=i=>document.getElementById(i),d=$('drawer'),idx=new URL('../../index.html',location.href),
+pre=(idx.pathname.match(/\/v\/\d+\//)||['/'])[0].slice(1),here=location.href.split(/[?#]/)[0],
+h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;},
+done=href=>{const k=encodeURIComponent('qz:'+pre+href),
+v=(document.cookie.split('; ').find(c=>c.startsWith(k+'='))||'=').split('=')[1];return v.replace(/-/g,'').length;},
+P=fetch(idx).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/html')).catch(()=>null);
+function render(doc){if(!doc)return;const L=$('dlist');L.replaceChildren();let sub,sh,SD,ST;
+const fin=()=>{if(sh)sh.lastChild.textContent=SD+' / '+ST+' 문제';};
+doc.querySelectorAll('tr').forEach(tr=>{const th=tr.querySelector('th');if(!th)return;
+const m=th.textContent.trim().match(/^(.*)\s(\S+)$/)||[0,th.textContent.trim(),''];
+if(m[1]!==sub){fin();sub=m[1];SD=ST=0;sh=h('div','ds',m[1]);sh.append(h('span'));L.append(sh);}
+const row=h('div','rd'),pl=h('div','pl');let ok=1;
+tr.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href'),T=+a.querySelector('small').textContent.match(/\d+/)[0],
+D=Math.min(done(href),T),e=h('a'),bar=h('i');e.href=new URL(href,idx).href;bar.style.setProperty('--p',D/T);
+e.append(h('span','',a.firstChild.textContent.trim()),h('small','',D>=T?'✓':D+'/'+T),bar);
+if(D>=T)e.classList.add('done');else ok=0;
+if(e.href===here){e.classList.add('cur');e.setAttribute('aria-current','page');}
+SD+=D;ST+=T;pl.append(e);});
+if(ok)row.classList.add('done');row.append(h('span','rn',m[2]),pl);L.append(row);});fin();}
+$('menu').onclick=()=>{P.then(render).then(()=>{d.showModal();const c=d.querySelector('.cur');
+if(c)c.scrollIntoView({block:'center'});});};
+$('dx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close();};})();
+</script></body></html>

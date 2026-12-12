@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAG 6회차 이론 · 4지선다</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+
+.menu{float:left;margin:0 10px 0 0;padding:7px;line-height:0;border-radius:10px}
+.menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#drawer{margin:0;inset:0 auto 0 0;width:min(340px,90vw);height:100%;max-height:none;padding:0;border:0;
+border-right:1px solid var(--line);background:var(--bg);color:var(--fg);box-shadow:8px 0 32px #0003}
+#drawer[open]{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
+#drawer::backdrop{background:#0005}
+#drawer .in{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
+.dh span{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.dh button{border:0;background:none;padding:2px 8px;font-size:1.1rem;color:var(--mut)}
+.dtop{display:flex;gap:18px;padding:4px 18px 14px;border-bottom:1px solid var(--line)}
+.dtop a{padding:2px 0;border-bottom:2px solid var(--line);color:var(--fg);font-size:.92rem;font-weight:600;text-decoration:none}
+.dtop a:hover{border-color:var(--acc)}
+#dlist{flex:1;overflow-y:auto;padding:0 18px 28px}
+.ds{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding-bottom:6px;
+border-bottom:1px solid var(--fg);font-size:1.02rem;font-weight:800}
+.ds span{font-size:.78rem;font-weight:400;color:var(--mut)}
+.rd{display:grid;grid-template-columns:40px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rn{padding-top:4px;font-size:.85rem;font-weight:700}.rd.done .rn{color:var(--ok)}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.pl a{position:relative;display:flex;justify-content:space-between;gap:6px;padding:4px 6px 9px;border-radius:4px;
+font-size:.8rem;color:var(--fg);text-decoration:none}.pl a:hover{background:var(--card)}
+.pl a small{color:var(--mut);font-size:.72rem}.pl a.done small{color:var(--ok);font-weight:700}
+.pl i{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;
+background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p)*100%) 100% no-repeat,var(--line)}
+.pl a.done i{background:var(--ok)}
+.pl a.cur{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700}
+.pl a.cur small{color:inherit}
+.dh button:focus-visible,.dtop a:focus-visible,.pl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.prog{height:3px;margin:8px 0 0;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:calc(var(--r,0)*100%);background:var(--ok);transition:width .3s ease}
+h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin:36px 0 4px}
+.q{padding:18px 20px;margin:14px 0;border-radius:14px;box-shadow:0 1px 2px #0000000a;transition:border-color .2s,box-shadow .2s}
+.q h3{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:999px;background:var(--code);letter-spacing:.01em}
+.q.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--okbg)}.q.wrong{border-color:var(--no);box-shadow:0 0 0 3px var(--nobg)}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+.opt{min-width:0;align-items:center;padding:11px 14px;border-radius:10px;transition:border-color .15s,background .15s,transform .1s}
+.opt.code-opt{align-items:flex-start}
+.opt b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--code);font-size:.85rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.opt:active:not(:disabled){transform:scale(.995)}
+.opt.ok b{background:var(--ok);color:#fff}.opt.no b{background:var(--no);color:#fff}
+.opt:disabled:not(.ok):not(.no){opacity:.55}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+button:focus-visible,.mine:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.answer{padding:12px 14px;border-radius:0 8px 8px 0;animation:rise .2s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-4px)}}
+#reset,.reveal{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grade button{margin-left:8px}
+@media (prefers-reduced-motion:reduce){.answer{animation:none}.prog i,.q,.opt{transition:none}}
+</style></head><body><main>
+<header><button class="menu" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>퀴즈 목록</span>
+<button id="dx" aria-label="닫기">✕</button></div>
+<div class="dtop"><a href="../../index.html">홈</a><a href="../../cheatsheet/">치트시트</a></div>
+<div id="dlist"></div></div></dialog><h1>RAG 6회차 시험 대비 · 이론 · 4지선다</h1><nav><a href="theory-1-mc.html" class="cur">이론 · 4지선다</a></nav>
+<div class="prog"><i id="prog"></i></div>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>11</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">보기를 누르면 바로 채점된다. 출처: session4 Agentic RAG, NL2SQL·MCP, Graph RAG</p>
+<h2>출제 포인트 1-3 · 평가, Agentic RAG, Graph RAG</h2><section class="q" id="Q1"><h3>Q1 · 4지선다</h3><p>CRAG(Corrective RAG)의 핵심 동작은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>먼저 전체 계획을 세우고 단계별로 실행한다</span></button><button class="opt" data-ok="1"><b>②</b><span>검색 결과를 Retrieval Evaluator로 평가하고, 품질이 낮으면 웹 검색이나 Query Rewrite 같은 대안으로 자동 보정한다</span></button><button class="opt" data-ok="0"><b>③</b><span>매 단계 생성 Token에 [Retrieval Needed] 같은 표식을 붙인다</span></button><button class="opt" data-ok="0"><b>④</b><span>Thought → Action → Observation을 반복한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>CRAG는 검색 결과의 품질을 평가해 낮으면 fallback(웹 검색·Query Rewrite)으로 보정한다. 계획 후 실행은 Plan-and-Execute, 표식 토큰은 Self-RAG, Thought·Action·Observation 반복은 ReAct다.</p><p class="src">근거: Agentic RAG p.7</p></div></section><section class="q" id="Q2"><h3>Q2 · 4지선다</h3><p>Plan-and-Execute 패턴의 장점과 위험으로 알맞은 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>매 단계 LLM을 3~5번 호출해 환각률이 가장 낮다</span></button><button class="opt" data-ok="1"><b>②</b><span>단계를 병렬로 실행할 수 있어 복잡한 분석 질문에 효과적이지만, 계획이 잘못되면 전체가 실패한다</span></button><button class="opt" data-ok="0"><b>③</b><span>Evaluator 학습이 필요하다는 점이 유일한 단점이다</span></button><button class="opt" data-ok="0"><b>④</b><span>한 번에 계획 없이 즉흥적으로 도구를 호출한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>Plan-and-Execute는 먼저 전체 계획("1. 매출 찾기 2. 직원 수 찾기 3. 합치기")을 세우고 실행한다. 단계 병렬화와 복잡한 분석에 좋지만 계획 오류가 전체 실패로 이어진다.</p><p class="src">근거: Agentic RAG p.7</p></div></section><section class="q" id="Q3"><h3>Q3 · 4지선다</h3><p>검색을 LLM의 도구(Tool)로 노출했을 때의 이점과 주의점으로 알맞은 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>검색이 항상 한 번만 실행되므로 비용이 일정하다</span></button><button class="opt" data-ok="0"><b>②</b><span>LLM이 도구 인자를 항상 올바르게 만들어 디버깅이 필요 없다</span></button><button class="opt" data-ok="1"><b>③</b><span>LLM이 검색 필요 여부를 직접 판단해 단순 질문은 검색을 생략할 수 있지만, 도구를 안 쓰고 자기 지식으로 답할 위험이 있어 프롬프트로 강제해야 한다</span></button><button class="opt" data-ok="0"><b>④</b><span>병렬 도구 호출은 지원되지 않는다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>도구로 노출하면 LLM이 검색 필요 여부를 판단하고 여러 검색기를 쓰며 쿼리를 자동으로 바꿀 수 있다. 반면 도구를 안 부르고 답할 위험, 잘못된 인자, 무한 루프(max_iterations)는 주의해야 한다. 병렬 호출은 지원된다.</p><p class="src">근거: Agentic RAG p.11</p></div></section><h2>출제 포인트 2-2 · MCP</h2><section class="q" id="Q4"><h3>Q4 · 4지선다</h3><p>MCP로 RAG 서버를 표준화했을 때 이득이 가장 큰 상황은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>챗봇 한 개만 만들 때</span></button><button class="opt" data-ok="0"><b>②</b><span>검색 기능이 필요 없는 앱일 때</span></button><button class="opt" data-ok="0"><b>③</b><span>서버 실행 관리 비용을 줄이고 싶을 때</span></button><button class="opt" data-ok="1"><b>④</b><span>여러 AI 앱(Claude Desktop, Cursor, 자체 챗봇)이 같은 RAG 서버를 함께 써야 할 때</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>MCP는 한 서버를 N개의 AI 클라이언트가 재사용하고 도구를 추가·교체해도 클라이언트 코드를 바꾸지 않게 해 준다. 챗봇 하나뿐이면 Tool Use로 충분하고, 서버 실행·네트워크 오버헤드는 오히려 비용이다.</p><p class="src">근거: Agentic RAG p.15</p></div></section><section class="q" id="Q5"><h3>Q5 · 4지선다</h3><p>Chat과 Text2SQL을 함께 지원하는 호스트가 메시지마다 MCP를 호출할지 정하는 방법으로 알맞은 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>모든 메시지에서 항상 SQL을 실행한다</span></button><button class="opt" data-ok="0"><b>②</b><span>사용자가 SQL을 직접 써야만 호출한다</span></button><button class="opt" data-ok="1"><b>③</b><span>LLM에게 "DB 질문인가?"를 yes/no로 분류시키거나 키워드 규칙·최근 턴을 쓰고, yes이면 Text2SQL 흐름, 아니면 일반 Chat으로 보낸다</span></button><button class="opt" data-ok="0"><b>④</b><span>MCP 서버가 메시지를 직접 읽고 분류한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>호스트 측 라우팅이다. LLM 기반 의도 분류, 단어·최근 턴 같은 규칙, <code>/sql</code>·<code>/chat</code> 같은 사용자 지정을 쓸 수 있다. Text2SQL이 일어나는 곳은 호스트가 스키마와 질문으로 LLM을 호출하는 단계다.</p><p class="src">근거: NL2SQL·MCP p.16</p></div></section><h2>출제 포인트 1-3 · 평가, Agentic RAG, Graph RAG</h2><section class="q" id="Q6"><h3>Q6 · 4지선다</h3><p>RAGAS에서 Faithfulness가 낮은데 검색된 Context의 품질은 정상이다. 진단과 처방으로 알맞은 것은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>검색이 정답을 못 찾았으므로 Embedding 모델을 바꾼다</span></button><button class="opt" data-ok="0"><b>②</b><span>검색에 노이즈가 많으므로 Top-K를 줄인다</span></button><button class="opt" data-ok="1"><b>③</b><span>LLM이 Context를 무시하고 환각하고 있으므로 "Context만 사용"하도록 프롬프트를 강화하거나 더 큰 모델을 쓴다</span></button><button class="opt" data-ok="0"><b>④</b><span>RAG 자체가 부실하므로 처음부터 재설계한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>Context가 정상인데 Faithfulness가 낮다는 것은 생성 단계 문제다. 프롬프트 강화나 더 큰 모델이 처방이다. 검색 문제(Recall 낮음 → Embedding·Chunking·Hybrid, Precision 낮음 → Reranker·Top-K 축소)와 구분한다.</p><p class="src">근거: Agentic RAG p.19</p></div></section><section class="q" id="Q7"><h3>Q7 · 4지선다</h3><p>Golden set에 LLM으로 합성한 질문만 쓰면 생기는 문제와 현실적인 대응은?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>합성 질문은 Context Recall을 계산할 수 없다</span></button><button class="opt" data-ok="0"><b>②</b><span>합성 질문은 항상 어렵다</span></button><button class="opt" data-ok="0"><b>③</b><span>합성 질문은 개수가 부족해서 쓸 수 없다</span></button><button class="opt" data-ok="1"><b>④</b><span>합성 질문은 너무 직설적이라 실제 사용자 질문 패턴과 다르므로, 실제 사용자 로그와 합성을 섞고 "context에 없음" 케이스도 넣는다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>초기 부트스트랩에는 문서에서 LLM으로 질문을 만들어도 되지만 실제 사용 패턴과 다르다. 실제 로그가 쌓이면 합성+실측을 섞고, 난이도·카테고리·"정보 없음" 케이스를 균형 있게 넣는다.</p><p class="src">근거: Agentic RAG p.21</p></div></section><section class="q" id="Q8"><h3>Q8 · 4지선다</h3><p>RAG에 CI 회귀 테스트(PR마다 Golden set을 자동 평가해 Faithfulness가 5%p 이상 하락하면 실패 처리)를 붙이는 목적은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>코드나 설정 변경이 답변 품질을 몰래 떨어뜨리는 것을 막기 위해서다</span></button><button class="opt" data-ok="0"><b>②</b><span>Golden set을 자동으로 늘리기 위해서다</span></button><button class="opt" data-ok="0"><b>③</b><span>LLM Judge를 학습시키기 위해서다</span></button><button class="opt" data-ok="0"><b>④</b><span>추론 비용을 줄이기 위해서다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>일반 unit test의 RAG 버전이다. Embedding·청킹·프롬프트 변경이 품질에 미치는 영향을 PR마다 점수로 확인해 하락을 차단한다. 임계값 예: Faithfulness ≥ 0.90, Context Recall ≥ 0.85.</p><p class="src">근거: Agentic RAG p.24, Agentic RAG p.25</p></div></section><section class="q" id="Q9"><h3>Q9 · 4지선다</h3><p>Prompt Caching 효과가 거의 없는 것은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>질문마다 달라지는 검색된 Top-K chunk</span></button><button class="opt" data-ok="0"><b>②</b><span>긴 시스템 프롬프트</span></button><button class="opt" data-ok="0"><b>③</b><span>자주 쓰이는 정적 문서</span></button><button class="opt" data-ok="0"><b>④</b><span>변하지 않는 Tool 정의 JSON Schema</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>쿼리마다 다른 chunk는 캐시 miss가 난다. 잘 안 바뀌는 시스템 프롬프트, 정적 문서, Tool 스키마는 캐시하기 좋고, 1024 Token 미만 콘텐츠나 5분 안에 다시 호출되지 않는 대화는 효과가 없거나 손해다.</p><p class="src">근거: Agentic RAG p.28</p></div></section><section class="q" id="Q10"><h3>Q10 · 4지선다</h3><p>GraphRAG에서 Once Retrieval과 Iterative Retrieval을 비교한 설명으로 알맞은 것은?</p><div class="opts"><button class="opt" data-ok="1"><b>①</b><span>Once는 복잡도가 낮고 빨라 실시간에 맞고, Iterative는 시간이 더 들지만 이전 결과에 의존해 다음 검색을 하므로 정확도가 높다</span></button><button class="opt" data-ok="0"><b>②</b><span>Once가 항상 더 정확하다</span></button><button class="opt" data-ok="0"><b>③</b><span>Iterative는 한 번의 질의로 모든 정보를 가져온다</span></button><button class="opt" data-ok="0"><b>④</b><span>둘은 시간 복잡도가 같다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>Once는 한 번의 질의로 필요한 정보를 모아 응답이 빠르다. Iterative는 이전 검색 결과에 의존해 반복하므로 시간 복잡도가 크지만 정확도가 높다. 정확도와 시간 복잡도를 사용 사례에 맞춰 고른다.</p><p class="src">근거: Graph RAG p.26, Graph RAG p.27, Graph RAG p.28</p></div></section><section class="q" id="Q11"><h3>Q11 · 4지선다</h3><p>비용·지연을 줄이는 모델 라우팅의 올바른 예는?</p><div class="opts"><button class="opt" data-ok="0"><b>①</b><span>모든 질문을 가장 큰 모델로만 처리한다</span></button><button class="opt" data-ok="1"><b>②</b><span>라우터 LLM이 첫 단계에서 질문을 분류해 간단한 질문은 작은 모델(Haiku)로, 복잡한 질문은 Sonnet으로 보낸다</span></button><button class="opt" data-ok="0"><b>③</b><span>간단한 질문에 가장 큰 모델을, 복잡한 질문에 가장 작은 모델을 쓴다</span></button><button class="opt" data-ok="0"><b>④</b><span>대량 평가 작업을 실시간 API로만 처리한다</span></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>간단한 질문은 저렴한 작은 모델, 복잡한 질문은 큰 모델로 보내 비용을 줄인다. 실시간 응답이 필요 없는 대량 평가·인덱싱은 24시간 내 처리되는 Batch API(50% 할인)를 쓸 수 있다.</p><p class="src">근거: Agentic RAG p.30</p></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+document.getElementById('prog').style.setProperty('--r',(r+w)/qs.length);
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+
+(()=>{const $=i=>document.getElementById(i),d=$('drawer'),idx=new URL('../../index.html',location.href),
+pre=(idx.pathname.match(/\/v\/\d+\//)||['/'])[0].slice(1),here=location.href.split(/[?#]/)[0],
+h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;},
+done=href=>{const k=encodeURIComponent('qz:'+pre+href),
+v=(document.cookie.split('; ').find(c=>c.startsWith(k+'='))||'=').split('=')[1];return v.replace(/-/g,'').length;},
+P=fetch(idx).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/html')).catch(()=>null);
+function render(doc){if(!doc)return;const L=$('dlist');L.replaceChildren();let sub,sh,SD,ST;
+const fin=()=>{if(sh)sh.lastChild.textContent=SD+' / '+ST+' 문제';};
+doc.querySelectorAll('tr').forEach(tr=>{const th=tr.querySelector('th');if(!th)return;
+const m=th.textContent.trim().match(/^(.*)\s(\S+)$/)||[0,th.textContent.trim(),''];
+if(m[1]!==sub){fin();sub=m[1];SD=ST=0;sh=h('div','ds',m[1]);sh.append(h('span'));L.append(sh);}
+const row=h('div','rd'),pl=h('div','pl');let ok=1;
+tr.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href'),T=+a.querySelector('small').textContent.match(/\d+/)[0],
+D=Math.min(done(href),T),e=h('a'),bar=h('i');e.href=new URL(href,idx).href;bar.style.setProperty('--p',D/T);
+e.append(h('span','',a.firstChild.textContent.trim()),h('small','',D>=T?'✓':D+'/'+T),bar);
+if(D>=T)e.classList.add('done');else ok=0;
+if(e.href===here){e.classList.add('cur');e.setAttribute('aria-current','page');}
+SD+=D;ST+=T;pl.append(e);});
+if(ok)row.classList.add('done');row.append(h('span','rn',m[2]),pl);L.append(row);});fin();}
+$('menu').onclick=()=>{P.then(render).then(()=>{d.showModal();const c=d.querySelector('.cur');
+if(c)c.scrollIntoView({block:'center'});});};
+$('dx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close();};})();
+</script></body></html>
