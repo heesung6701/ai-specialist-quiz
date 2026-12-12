@@ -45,16 +45,34 @@ background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo
 .grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
 a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
 
-.menu{float:left;margin:1px 10px 0 0;padding:2px 10px;font-size:1.05rem}
-#drawer{margin:0;inset:0 auto 0 0;width:min(300px,85vw);height:100%;max-height:none;padding:0;border:0;
-border-right:1px solid var(--line);background:var(--bg);color:var(--fg)}#drawer::backdrop{background:#0006}
-#drawer>div{height:100%;overflow-y:auto;padding:14px}#drawer h4{margin:14px 0 2px;font-size:.8rem;color:var(--mut)}
-#drawer a{display:block;padding:5px 10px;border-radius:8px;color:var(--fg);text-decoration:none;font-size:.92rem}
-#drawer a:hover{background:var(--card)}#drawer a.cur{background:var(--acc);color:#fff}
+.menu{float:left;margin:0 10px 0 0;padding:7px;line-height:0;border-radius:10px}
+.menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#drawer{margin:0;inset:0 auto 0 0;width:min(330px,88vw);height:100%;max-height:none;padding:0;border:0;
+border-radius:0 16px 16px 0;background:var(--bg);color:var(--fg);box-shadow:0 0 40px #0004}
+#drawer[open]{animation:slide .2s ease-out}@keyframes slide{from{transform:translateX(-100%)}}
+#drawer::backdrop{background:#0006;backdrop-filter:blur(2px)}
+#drawer .in{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-weight:700}
+.dh button{border:0;background:none;padding:2px 8px;font-size:1.1rem;color:var(--mut)}
+.dtop{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 4px}
+.dtop a{padding:9px 6px;text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--card);
+color:var(--fg);text-decoration:none;font-size:.9rem;font-weight:600}.dtop a:hover{border-color:var(--acc)}
+#dlist{flex:1;overflow-y:auto;padding:0 16px 28px}
+#dlist h4{margin:20px 0 4px;font-size:.78rem;letter-spacing:.06em;color:var(--acc);text-transform:uppercase}
+.rd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:7px 0}
+.rd.done{border-color:var(--ok)}.rh{display:flex;justify-content:space-between;font-size:.85rem;font-weight:600}
+.rh span{color:var(--mut);font-weight:400}.rd.done .rh span{color:var(--ok);font-weight:700}
+.pl{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.pl a{font-size:.8rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);
+color:var(--fg);text-decoration:none}.pl a small{color:inherit;opacity:.75}
+.pl a.done{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.pl a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
 </style></head><body><main>
-<header><button class="menu" id="menu" aria-label="메뉴">☰</button>
-<dialog id="drawer" aria-label="퀴즈 목록"><div><a href="../../index.html">🏠 홈</a>
-<a href="../../cheatsheet/">📌 치트시트</a><div id="dlist"></div></div></dialog><h1>LLM 2회차 시험 대비 · 코드 빈칸 2단계 · 작성</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="cur">코드 빈칸 2단계 · 작성</a></nav>
+<header><button class="menu" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>AI Specialist 퀴즈</span>
+<button id="dx" aria-label="닫기">✕</button></div>
+<div class="dtop"><a href="../../index.html">🏠 홈</a><a href="../../cheatsheet/">📌 치트시트</a></div>
+<div id="dlist"></div></div></dialog><h1>LLM 2회차 시험 대비 · 코드 빈칸 2단계 · 작성</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="cur">코드 빈칸 2단계 · 작성</a></nav>
 <div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>13</b></span>
 <span id="res" hidden><b style="color:var(--ok)">✓</b></span>
 <label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
@@ -168,13 +186,24 @@ if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-s
 else q.querySelectorAll('.opt')[+c].click();});
 upd();
 
-(()=>{const d=document.getElementById('drawer'),idx=new URL('../../index.html',location.href);
-document.getElementById('menu').onclick=()=>d.showModal();d.onclick=e=>{if(e.target===d)d.close();};
-fetch(idx).then(r=>r.text()).then(t=>{const here=location.href.split(/[?#]/)[0],
-doc=new DOMParser().parseFromString(t,'text/html');
-document.getElementById('dlist').replaceChildren(...[...doc.querySelectorAll('tr')].flatMap(tr=>{
-const h=document.createElement('h4');h.textContent=tr.querySelector('th').textContent;
-return [h,...[...tr.querySelectorAll('a')].map(a=>{const e=document.createElement('a');
-e.href=new URL(a.getAttribute('href'),idx).href;e.textContent=a.firstChild.textContent.trim();
-if(e.href===here)e.className='cur';return e;})];}));}).catch(()=>{});})();
+(()=>{const $=i=>document.getElementById(i),d=$('drawer'),idx=new URL('../../index.html',location.href),
+pre=(idx.pathname.match(/\/v\/\d+\//)||['/'])[0].slice(1),here=location.href.split(/[?#]/)[0],
+h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;},
+done=href=>{const k=encodeURIComponent('qz:'+pre+href),
+v=(document.cookie.split('; ').find(c=>c.startsWith(k+'='))||'=').split('=')[1];return v.replace(/-/g,'').length;},
+P=fetch(idx).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/html')).catch(()=>null);
+function render(doc){if(!doc)return;const L=$('dlist');L.replaceChildren();let sub;
+doc.querySelectorAll('tr').forEach(tr=>{const th=tr.querySelector('th');if(!th)return;
+const m=th.textContent.trim().match(/^(.*)\s(\S+)$/)||[0,th.textContent.trim(),''];
+if(m[1]!==sub){L.append(h('h4','',m[1]));sub=m[1];}
+const box=h('div','rd'),hd=h('div','rh',m[2]),pl=h('div','pl');let D=0,T=0,ok=1;
+tr.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href'),T1=+a.querySelector('small').textContent.match(/\d+/)[0],
+D1=done(href),e=h('a','',a.firstChild.textContent.trim());e.href=new URL(href,idx).href;
+D+=D1;T+=T1;if(D1>=T1)e.classList.add('done');else{ok=0;if(D1)e.append(' ',h('small','',D1+'/'+T1));}
+if(D1>=T1)e.prepend('✓ ');if(e.href===here)e.classList.add('cur');pl.append(e);});
+if(ok)box.classList.add('done');hd.append(h('span','',ok?'✓ 완료':D+' / '+T));
+box.append(hd,pl);L.append(box);});}
+$('menu').onclick=()=>{P.then(render).then(()=>{d.showModal();const c=d.querySelector('.cur');
+if(c)c.scrollIntoView({block:'center'});});};
+$('dx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close();};})();
 </script></body></html>
