@@ -75,12 +75,35 @@ background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p)*100%) 100% no-
 .pl a.cur{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700}
 .pl a.cur small{color:inherit}
 .dh button:focus-visible,.dtop a:focus-visible,.pl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.prog{height:3px;margin:8px 0 0;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:calc(var(--r,0)*100%);background:var(--ok);transition:width .3s ease}
+h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin:36px 0 4px}
+.q{padding:18px 20px;margin:14px 0;border-radius:14px;box-shadow:0 1px 2px #0000000a;transition:border-color .2s,box-shadow .2s}
+.q h3{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:999px;background:var(--code);letter-spacing:.01em}
+.q.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--okbg)}.q.wrong{border-color:var(--no);box-shadow:0 0 0 3px var(--nobg)}
+.opts{gap:10px;margin-top:14px}
+.opt{align-items:center;padding:11px 14px;border-radius:10px;transition:border-color .15s,background .15s,transform .1s}
+.opt.code-opt{align-items:flex-start}
+.opt b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--code);font-size:.85rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.opt:active:not(:disabled){transform:scale(.995)}
+.opt.ok b{background:var(--ok);color:#fff}.opt.no b{background:var(--no);color:#fff}
+.opt:disabled:not(.ok):not(.no){opacity:.55}
+button:focus-visible,.mine:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.answer{padding:12px 14px;border-radius:0 8px 8px 0;animation:rise .2s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-4px)}}
+#reset,.reveal{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grade button{margin-left:8px}
+@media (prefers-reduced-motion:reduce){.answer{animation:none}.prog i,.q,.opt{transition:none}}
 </style></head><body><main>
 <header><button class="menu" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>퀴즈 목록</span>
 <button id="dx" aria-label="닫기">✕</button></div>
 <div class="dtop"><a href="../../index.html">홈</a><a href="../../cheatsheet/">치트시트</a></div>
 <div id="dlist"></div></div></dialog><h1>LLM 3회차 시험 대비 · 코드 빈칸 2단계 · 작성</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="cur">코드 빈칸 2단계 · 작성</a></nav>
+<div class="prog"><i id="prog"></i></div>
 <div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>5</b></span>
 <span id="res" hidden><b style="color:var(--ok)">✓</b></span>
 <label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
@@ -109,6 +132,7 @@ function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
 w=qs.filter(q=>q.classList.contains('wrong')).length;
 document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
 document.getElementById('res').hidden=r+w<qs.length;
+document.getElementById('prog').style.setProperty('--r',(r+w)/qs.length);
 save(qs.map(q=>q.dataset.pick||'-').join(''));}
 function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
