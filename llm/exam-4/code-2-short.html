@@ -46,7 +46,7 @@ background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo
 a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
 </style></head><body><main>
 <header><h1>LLM 4회차 시험 대비 · 코드 빈칸 2단계 · 작성</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="cur">코드 빈칸 2단계 · 작성</a></nav>
-<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>8</b></span>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>7</b></span>
 <span id="res" hidden><b style="color:var(--ok)">✓ resolved</b></span>
 <label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
 <p class="note">1단계와 같은 빈칸을 직접 쓴다. 정답과 같은 동작이면 다른 표기도 맞다. 출처: slides1 p.13–74, slides2 p.3–91 + docs/concepts</p>
@@ -84,8 +84,7 @@ return -logp[torch.arange(len(y)), y].mean()</code></pre></div><p>샘플 <code>i
     v = b2 * v + (1 - b2) * g * g
     <span class="blank">### 작성 필요 (2줄) ###</span>
     return w - lr * m_hat / (v_hat.sqrt() + eps), m, v</code></pre><textarea class='mine' rows='3' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>m_hat = m / (1 - b1 ** t)
-v_hat = v / (1 - b2 ** t)</code></pre></div><p><code>m</code>, <code>v</code>는 0에서 시작해 초반에 작게 편향된다. <code>1 − β^t</code>로 <strong>나눠</strong> 보정하고, t가 커지면 <code>β^t → 0</code>이라 보정이 사라진다. 곱하면 편향이 더 커진다.</p><p class="src">근거: slides2.pdf p.29, Optimizer 개념</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C8"><h3>C8 · 작성 · 토큰 수 가중 perplexity</h3><p>검증 Batch별 평균 손실 <code>losses</code>와 그 Batch의 Token 수 <code>ntoks</code>가 있다. Batch마다 Token 수가 다르므로 <strong>Token 수로 가중 평균</strong>한 손실을 구한 뒤 perplexity($e^{\text{loss}}$)를 돌려준다.</p><pre><code>def perplexity(losses, ntoks):
-    <span class="blank">### 작성 필요 ###</span></code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>return math.exp(sum(l * n for l, n in zip(losses, ntoks)) / sum(ntoks))</code></pre></div><p>Token 3배인 Batch가 3배 반영되도록 <code>손실 × Token 수</code>의 합을 전체 Token 수로 나눈다. 그냥 평균내면 1.5가 된다. 마지막에 <code>exp</code>를 적용해야 perplexity다.</p><p class="src">근거: 강의 슬라이드·노트북에 직접 없음 (일반 지식·계산 문제)</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section>
+v_hat = v / (1 - b2 ** t)</code></pre></div><p><code>m</code>, <code>v</code>는 0에서 시작해 초반에 작게 편향된다. <code>1 − β^t</code>로 <strong>나눠</strong> 보정하고, t가 커지면 <code>β^t → 0</code>이라 보정이 사라진다. 곱하면 편향이 더 커진다.</p><p class="src">근거: slides2.pdf p.29, Optimizer 개념</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section>
 </main><script>
 const qs=[...document.querySelectorAll('.q')];
 const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-3).join('/')),
