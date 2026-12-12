@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vision 2회차 코드 빈칸 2단계 · 작성</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+
+.menu{float:left;margin:0 10px 0 0;padding:7px;line-height:0;border-radius:10px}
+.menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#drawer{margin:0;inset:0 auto 0 0;width:min(340px,90vw);height:100%;max-height:none;padding:0;border:0;
+border-right:1px solid var(--line);background:var(--bg);color:var(--fg);box-shadow:8px 0 32px #0003}
+#drawer[open]{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
+#drawer::backdrop{background:#0005}
+#drawer .in{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
+.dh span{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.dh button{border:0;background:none;padding:2px 8px;font-size:1.1rem;color:var(--mut)}
+.dtop{display:flex;gap:18px;padding:4px 18px 14px;border-bottom:1px solid var(--line)}
+.dtop a{padding:2px 0;border-bottom:2px solid var(--line);color:var(--fg);font-size:.92rem;font-weight:600;text-decoration:none}
+.dtop a:hover{border-color:var(--acc)}
+#dlist{flex:1;overflow-y:auto;padding:0 18px 28px}
+.ds{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding-bottom:6px;
+border-bottom:1px solid var(--fg);font-size:1.02rem;font-weight:800}
+.ds span{font-size:.78rem;font-weight:400;color:var(--mut)}
+.rd{display:grid;grid-template-columns:40px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rn{padding-top:4px;font-size:.85rem;font-weight:700}.rd.done .rn{color:var(--ok)}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.pl a{position:relative;display:flex;justify-content:space-between;gap:6px;padding:4px 6px 9px;border-radius:4px;
+font-size:.8rem;color:var(--fg);text-decoration:none}.pl a:hover{background:var(--card)}
+.pl a small{color:var(--mut);font-size:.72rem}.pl a.done small{color:var(--ok);font-weight:700}
+.pl i{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;
+background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p)*100%) 100% no-repeat,var(--line)}
+.pl a.done i{background:var(--ok)}
+.pl a.cur{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700}
+.pl a.cur small{color:inherit}
+.dh button:focus-visible,.dtop a:focus-visible,.pl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.prog{height:3px;margin:8px 0 0;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:calc(var(--r,0)*100%);background:var(--ok);transition:width .3s ease}
+h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin:36px 0 4px}
+.q{padding:18px 20px;margin:14px 0;border-radius:14px;box-shadow:0 1px 2px #0000000a;transition:border-color .2s,box-shadow .2s}
+.q h3{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:999px;background:var(--code);letter-spacing:.01em}
+.q.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--okbg)}.q.wrong{border-color:var(--no);box-shadow:0 0 0 3px var(--nobg)}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+.opt{min-width:0;align-items:center;padding:11px 14px;border-radius:10px;transition:border-color .15s,background .15s,transform .1s}
+.opt.code-opt{align-items:flex-start}
+.opt b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--code);font-size:.85rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.opt:active:not(:disabled){transform:scale(.995)}
+.opt.ok b{background:var(--ok);color:#fff}.opt.no b{background:var(--no);color:#fff}
+.opt:disabled:not(.ok):not(.no){opacity:.55}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+button:focus-visible,.mine:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.answer{padding:12px 14px;border-radius:0 8px 8px 0;animation:rise .2s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-4px)}}
+#reset,.reveal{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grade button{margin-left:8px}
+@media (prefers-reduced-motion:reduce){.answer{animation:none}.prog i,.q,.opt{transition:none}}
+</style></head><body><main>
+<header><button class="menu" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>퀴즈 목록</span>
+<button id="dx" aria-label="닫기">✕</button></div>
+<div class="dtop"><a href="../../index.html">홈</a><a href="../../cheatsheet/">치트시트</a></div>
+<div id="dlist"></div></div></dialog><h1>Vision 2회차 시험 대비 · 코드 빈칸 2단계 · 작성</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="cur">코드 빈칸 2단계 · 작성</a></nav>
+<div class="prog"><i id="prog"></i></div>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>13</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">1단계와 같은 빈칸을 직접 쓴다. 정답과 같은 동작이면 다른 표기도 맞다. 출처: 01_Intro p.17, 02_DNN_CNN p.11–40, 03_Attention p.10–19, 04_Applications p.6–9, 29, 65, 81 </p>
+<h2>출제 포인트 1-1 · 주요 layer의 의미와 구성</h2><section class="q" id="C1"><h3>C1 · 작성 · Conv-BN-ReLU 블록</h3><p>CNN의 기본 블록을 <code>nn.Sequential</code>로 만든다. 3×3 Conv(<code>stride</code>로 해상도 조절, 입력과 출력 해상도 계산에 맞게 padding 1, BatchNorm이 있으므로 bias 없음) → <code>BatchNorm2d</code> → <code>ReLU</code> 순이다. 입력은 <code>(B, cin, H, W)</code>다.</p><pre><code>def conv_bn_relu(cin, cout, stride=1):
+    return nn.Sequential(
+        <span class="blank">### 작성 필요 (3줄) ###</span>
+    )</code></pre><textarea class='mine' rows='4' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>nn.Conv2d(cin, cout, 3, stride=stride, padding=1, bias=False),
+nn.BatchNorm2d(cout),
+nn.ReLU(inplace=True),</code></pre></div><p>BatchNorm은 Conv 출력(<code>cout</code> Channel)을 정규화하므로 <code>BatchNorm2d(cout)</code>이고 ReLU 앞에 둔다. <code>padding=1</code>이 있어야 3×3 conv가 크기를 유지하고 stride 2로 정확히 절반이 된다.</p><p class="src">근거: 04_Unet</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C2"><h3>C2 · 작성 · ResNet 블록 forward</h3><p>ResNet BasicBlock. <code>conv1 → bn1 → ReLU → conv2 → bn2</code>까지 계산한 <code>out</code>이 있다. shortcut 경로 <code>self.short</code>는 입력 <code>x</code>를 <code>out</code>과 같은 모양으로 맞춰 준다(Channel·해상도가 같으면 <code>Identity</code>). residual 덧셈과 마지막 활성화를 구현한다.</p><pre><code>class Block(nn.Module):
+    def __init__(self, cin, cout, stride):
+        super().__init__()
+        self.conv1 = nn.Conv2d(cin, cout, 3, stride, 1, bias=False)
+        self.bn1 = nn.BatchNorm2d(cout)
+        self.conv2 = nn.Conv2d(cout, cout, 3, 1, 1, bias=False)
+        self.bn2 = nn.BatchNorm2d(cout)
+        same = stride == 1 and cin == cout
+        self.short = nn.Identity() if same else nn.Sequential(
+            nn.Conv2d(cin, cout, 1, stride, bias=False), nn.BatchNorm2d(cout))
+
+    def forward(self, x):
+        out = F.relu(self.bn1(self.conv1(x)))
+        out = self.bn2(self.conv2(out))
+        <span class="blank">### 작성 필요 ###</span></code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>return F.relu(out + self.short(x))</code></pre></div><p>residual은 <code>bn2</code> 출력에 shortcut을 <strong>더한 뒤</strong> ReLU를 적용한다. ReLU를 먼저 하면 덧셈 뒤 음수가 생긴다. <code>x</code>를 그대로 더하면 Channel·해상도가 다를 때 모양이 안 맞는다.</p><p class="src">근거: 02_DNN_CNN.pdf p.39, 01_ResNet18_CIFAR10</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C3"><h3>C3 · 작성 · Global average pooling 분류 head</h3><p>CNN 분류 head. 입력 <code>x</code>는 <code>(B, C, H, W)</code> = (Batch 크기, Channel, 높이, 너비)이고 <code>self.fc</code>는 <code>nn.Linear(C, num_classes)</code>다. 위치 정보를 평균으로 줄여 <code>(B, C)</code>로 만든 뒤 FC에 넣는다.</p><pre><code>class Head(nn.Module):
+    def __init__(self, c, num_classes):
+        super().__init__()
+        self.fc = nn.Linear(c, num_classes)
+
+    def forward(self, x):
+        <span class="blank">### 작성 필요 ###</span>
+        return self.fc(x)</code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>x = x.mean(dim=(2, 3))</code></pre></div><p>높이·너비 축(<code>dim=(2, 3)</code>)을 평균하면 Channel마다 값 하나가 남아 <code>(B, C)</code>다. <code>flatten</code>은 <code>(B, C·H·W)</code>가 되어 FC 입력 차원과 맞지 않는다.</p><p class="src">근거: 01_ResNet18_CIFAR10</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C4"><h3>C4 · 작성 · ViT patch 나누기</h3><p>ViT의 patch 나누기를 reshape로 구현한다. 이미지 <code>x</code> <code>(B, C, H, W)</code>를 <code>p×p</code> patch로 자르고, patch 하나를 <code>(p, p, C)</code> 순서(행, 열, Channel)로 펼친 Vector로 만든다. patch 순서는 위에서 아래, 왼쪽에서 오른쪽이다. 출력은 <code>(B, 패치 수, p·p·C)</code>.</p><pre><code>def patchify(x, p):                    # x: (B, C, H, W)
+    B, C, H, W = x.shape
+    x = x.reshape(B, C, H // p, p, W // p, p)
+    <span class="blank">### 작성 필요 ###</span>
+    return x.reshape(B, (H // p) * (W // p), p * p * C)</code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>x = x.permute(0, 2, 4, 3, 5, 1)</code></pre></div><p><code>(B, C, h, p, w, p)</code>에서 patch 위치(h, w)를 앞에, patch 안(p, p, C)을 뒤에 모으려면 <code>permute(0, 2, 4, 3, 5, 1)</code>이다. <code>(0, 2, 4, 1, 3, 5)</code>는 patch 안의 순서가 (C, p, p)가 된다.</p><p class="src">근거: 03_Attention.pdf p.12, 02_ViT_CIFAR10</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C5"><h3>C5 · 작성 · ViT self-attention</h3><p>ViT Encoder의 단일 head self-attention. <code>x</code>는 <code>(B, N, d)</code> = (Batch 크기, Token 수, 차원)이고 <code>q, k, v</code>도 같은 모양이다. Query·Key 내적에 <code>self.scale</code>(= $1/\sqrt{d}$)을 곱하고 Token 방향(Key 위치 축)으로 softmax해 <code>attn</code> <code>(B, N, N)</code>을 만든다.</p><pre><code>class Attn(nn.Module):
+    def __init__(self, d):
+        super().__init__()
+        self.qkv = nn.Linear(d, 3 * d, bias=False)
+        self.scale = d ** -0.5
+
+    def forward(self, x):
+        q, k, v = self.qkv(x).chunk(3, dim=-1)
+        <span class="blank">### 작성 필요 ###</span>
+        return attn @ v</code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>attn = (q @ k.transpose(-2, -1) * self.scale).softmax(dim=-1)</code></pre></div><p>score는 <code>Q·Kᵀ</code>(<code>k.transpose(-2, -1)</code>)로 <code>(N, N)</code>을 만들고 $\sqrt d$로 나눈 뒤 Query 행마다(<code>dim=-1</code>) softmax한다. <code>q @ k</code>는 모양이 맞지 않고, scale을 빼면 softmax가 너무 뾰족해진다.</p><p class="src">근거: 03_Attention.pdf p.17, 02_ViT_CIFAR10</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>출제 포인트 1-2 · 모델의 결과와 정답을 학습으로 연결</h2><section class="q" id="C6"><h3>C6 · 작성 · Backbone 동결 + 새 분류 층</h3><p>사전학습 ResNet18을 5개 Class 분류로 바꾼다. 마지막 층 <code>model.fc</code>는 원래 1,000 Class용 <code>nn.Linear(in_features, 1000)</code>이고, 입력 차원은 <code>model.fc.in_features</code>로 읽을 수 있다. 모든 Parameter를 동결한 뒤 <code>model.fc</code>를 5개 Class용으로 새로 만든다. 새 층만 학습되어야 한다. (입력은 <code>(B, 3, H, W)</code>)</p><pre><code>model = models.resnet18(weights=None)
+for p in model.parameters():
+    p.requires_grad = False
+<span class="blank">### 작성 필요 ###</span></code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>model.fc = nn.Linear(model.fc.in_features, 5)</code></pre></div><p>ResNet18의 <code>fc</code> 입력은 512이고 <code>model.fc.in_features</code>로 읽는다. 동결 <strong>뒤에</strong> 새로 만든 <code>nn.Linear</code>는 <code>requires_grad=True</code>로 학습된다. <code>out_features</code>만 바꾸면 가중치 모양은 그대로다.</p><p class="src">근거: 01_ResNet18_CIFAR10</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>출제 포인트 2 · 의도에 맞는 데이터 구성</h2><section class="q" id="C7"><h3>C7 · 작성 · 분할 Dataset 샘플</h3><p>U-Net 이진 분할 Dataset의 <code>__getitem__</code>. <code>img</code>, <code>mask</code>는 <code>(H, W)</code> <code>uint8</code> numpy 배열(img는 0–255 밝기, mask는 0 또는 255)이다. 둘 다 0–1 <code>float</code> Tensor로 바꾸고 Channel 축을 맨 앞에 붙여 <code>(1, H, W)</code>로 만든다.</p><pre><code>class SegDS(Dataset):
+    def __init__(self, imgs, masks):
+        self.imgs, self.masks = imgs, masks
+
+    def __len__(self):
+        return len(self.imgs)
+
+    def __getitem__(self, i):
+        img, mask = self.imgs[i], self.masks[i]
+        <span class="blank">### 작성 필요 (2줄) ###</span>
+        return img, mask</code></pre><textarea class='mine' rows='3' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>img = torch.from_numpy(img).float().div(255).unsqueeze(0)
+mask = torch.from_numpy(mask).float().div(255).unsqueeze(0)</code></pre></div><p>두 배열 모두 255로 나눠 0–1이 되어야 한다(mask를 안 나누면 0/255). Channel 축은 PyTorch 규칙대로 <strong>앞</strong>(<code>unsqueeze(0)</code>)에 붙인다. 뒤에 붙이면 <code>(H, W, 1)</code>이다.</p><p class="src">근거: 04_Unet</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>출제 포인트 3 · torchvision.transforms로 이미지 변형</h2><section class="q" id="C8"><h3>C8 · 작성 · 이미지·mask 함께 뒤집기</h3><p>분할 학습의 좌우 뒤집기 augmentation. <code>img</code>는 <code>(C, H, W)</code>, <code>mask</code>는 <code>(1, H, W)</code> Tensor로 같은 위치끼리 짝이다. 확률 0.5로 <strong>좌우</strong>(너비 축) 뒤집되, 이미지와 mask를 같은 방향으로 함께 뒤집는다.</p><pre><code>def joint_flip(img, mask):
+    if torch.rand(1).item() &lt; 0.5:
+        <span class="blank">### 작성 필요 ###</span>
+    return img, mask</code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>img, mask = img.flip(-1), mask.flip(-1)</code></pre></div><p><code>(C, H, W)</code>에서 너비는 마지막 축(<code>-1</code>)이다. 이미지만 뒤집으면 mask와 어긋난다. <code>-2</code>는 위아래 뒤집기이고 <code>0</code>은 Channel 순서를 바꾼다.</p><p class="src">근거: 01_ResNet18_CIFAR10</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C9"><h3>C9 · 작성 · test 전처리 순서</h3><p>분류 평가용 전처리(입력은 PIL 이미지). 짧은 변을 256으로 맞춘 뒤 가운데를 224×224로 자르고 Tensor로 바꾼다. 무작위성이 없어야 한다.</p><pre><code>test_tf = T.Compose([
+    <span class="blank">### 작성 필요 (2줄) ###</span>
+    T.ToTensor(),
+])</code></pre><textarea class='mine' rows='3' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>T.Resize(256),
+T.CenterCrop(224),</code></pre></div><p>먼저 <code>Resize(256)</code>로 키우고 <code>CenterCrop(224)</code>로 자른다. 순서를 바꾸면 최종 크기가 256이 된다. <code>RandomCrop</code>은 같은 이미지에서 결과가 달라진다. <code>CenterCrop(256)</code>은 224보다 큰 크기를 요구해 padding이 들어간다.</p><p class="src">근거: 01_ResNet18_CIFAR10, 03_DETR</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><h2>출제 포인트 4 · 평가 Metric의 원리와 방법</h2><section class="q" id="C10"><h3>C10 · 작성 · Dice 계수</h3><p>이진 분할의 Dice. 입력 <code>pred</code>, <code>gt</code>: <code>(B, H, W)</code> 0/1 <code>float</code> mask, <code>eps</code> = $\epsilon$(0으로 나누기 방지). 이미지마다 $$\mathrm{Dice} = \frac{2\,|P \cap G| + \epsilon}{|P| + |G| + \epsilon}$$ (<code>inter</code> = $|P \cap G|$, $|P|$, $|G|$ = 각 mask의 넓이). 빈칸에서 <code>d</code> <code>(B,)</code>를 만들고, Batch 평균을 반환한다.</p><pre><code>def dice(pred, gt, eps=1e-7):
+    inter = (pred * gt).sum(dim=(1, 2))
+    <span class="blank">### 작성 필요 ###</span>
+    return d.mean()</code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>d = (2 * inter + eps) / (pred.sum(dim=(1, 2)) + gt.sum(dim=(1, 2)) + eps)</code></pre></div><p>Dice = 2·교집합 / (두 넓이의 합)이고 이미지별 합은 <code>dim=(1, 2)</code>로 구한다. 분모에서 <code>inter</code>를 빼면 IoU, 분자의 2가 없으면 Dice의 절반이다. <code>.sum()</code>은 Batch 전체를 합쳐 이미지별 값이 아니다.</p><p class="src">근거: 04_Unet</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C11"><h3>C11 · 작성 · 혼동 행렬로 mIoU</h3><p>의미 분할 mIoU. 입력 <code>cm</code>: <code>(C, C)</code> 혼동 행렬(<code>cm[정답, 예측]</code> = 픽셀 수, float). 클래스 $c$에 대해 $$\mathrm{IoU}_c = \frac{cm_{cc}}{\sum_j cm_{cj} + \sum_i cm_{ic} - cm_{cc}}$$ 빈칸에서 분모 <code>union</code> <code>(C,)</code>를 만든다. (<code>inter</code> = 대각선 $cm_{cc}$)</p><pre><code>def miou(cm):
+    inter = cm.diag()
+    <span class="blank">### 작성 필요 ###</span>
+    return (inter / union).mean()</code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>union = cm.sum(dim=0) + cm.sum(dim=1) - inter</code></pre></div><p>행 합 <code>cm.sum(1)</code>은 정답 픽셀 수, 열 합 <code>cm.sum(0)</code>은 예측 픽셀 수다. 둘을 더하면 교집합을 두 번 세므로 한 번 빼야 합집합이다. <code>cm.sum(1)</code>만 쓰면 Recall의 평균이 된다.</p><p class="src">근거: 04_Applications.pdf p.65</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C12"><h3>C12 · 작성 · 박스 IoU 행렬</h3><p>예측 박스 N개와 정답 박스 M개 사이의 IoU <code>(N, M)</code>을 한 번에 구한다. 입력 <code>a</code>: <code>(N, 4)</code>, <code>b</code>: <code>(M, 4)</code>, 박스는 <code>(x1, y1, x2, y2)</code>. 교집합의 왼쪽 위 $lt = \max(a_{\text{좌상}}, b_{\text{좌상}})$, 오른쪽 아래 $rb = \min(a_{\text{우하}}, b_{\text{우하}})$이고 $$\text{inter} = \max(rb_x - lt_x, 0) \cdot \max(rb_y - lt_y, 0)$$ 빈칸에서 <code>inter</code> <code>(N, M)</code>을 만든다.</p><pre><code>def box_iou_matrix(a, b):             # a: (N, 4), b: (M, 4)
+    area_a = (a[:, 2] - a[:, 0]) * (a[:, 3] - a[:, 1])      # (N,)
+    area_b = (b[:, 2] - b[:, 0]) * (b[:, 3] - b[:, 1])      # (M,)
+    <span class="blank">### 작성 필요 (4줄) ###</span>
+    return inter / (area_a[:, None] + area_b[None, :] - inter)</code></pre><textarea class='mine' rows='5' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>lt = torch.max(a[:, None, :2], b[None, :, :2])
+rb = torch.min(a[:, None, 2:], b[None, :, 2:])
+wh = (rb - lt).clamp(min=0)
+inter = wh[..., 0] * wh[..., 1]</code></pre></div><p><code>[:, None]</code>과 <code>[None, :]</code>으로 모든 (a, b) 쌍을 broadcast한다. 겹치지 않으면 <code>rb - lt</code>가 음수이므로 <code>clamp(min=0)</code>이 필요하다(없으면 음수×음수가 양수 넓이가 된다). <code>max</code>와 <code>min</code>을 바꾸면 합집합 박스가 된다.</p><p class="src">근거: 04_Applications.pdf p.6, 04_Applications.pdf p.33</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section><section class="q" id="C13"><h3>C13 · 작성 · 임계값별 Precision·Recall</h3><p>분류 점수로 만든 Precision·Recall. <code>scores</code> <code>(N,)</code>은 양성일 확률, <code>labels</code> <code>(N,)</code>는 정답(양성 1, 음성 0)이다. <code>scores &gt;= thr</code>이면 양성 예측이다. 맞게 양성이라고 한 개수 <code>tp</code>(TP)를 구한다.</p><pre><code>def pr_at(scores, labels, thr):
+    pred = scores &gt;= thr
+    <span class="blank">### 작성 필요 ###</span>
+    return tp / pred.sum().item(), tp / labels.sum().item()</code></pre><textarea class='mine' rows='2' spellcheck='false' placeholder='빈칸에 들어갈 코드'></textarea><button class='reveal'>정답 보기</button><div class="answer" hidden><div class="ans-head">정답<pre><code>tp = (pred &amp; labels.bool()).sum().item()</code></pre></div><p>TP는 예측도 양성이고 정답도 양성(<code>&amp;</code>)인 개수다. <code>==</code>는 음성을 맞힌 것(TN)까지 세고, <code>|</code>는 둘 중 하나만 양성이어도 센다. <code>pred.sum()</code>은 TP + FP다.</p><p class="src">근거: 04_Applications.pdf p.7, 04_Applications.pdf p.8, 04_Applications.pdf p.9</p></div><div class="grade" hidden>스스로 채점: <button data-self="1">맞음</button><button data-self="0">틀림</button></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+document.getElementById('prog').style.setProperty('--r',(r+w)/qs.length);
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+
+(()=>{const $=i=>document.getElementById(i),d=$('drawer'),idx=new URL('../../index.html',location.href),
+pre=(idx.pathname.match(/\/v\/\d+\//)||['/'])[0].slice(1),here=location.href.split(/[?#]/)[0],
+h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;},
+done=href=>{const k=encodeURIComponent('qz:'+pre+href),
+v=(document.cookie.split('; ').find(c=>c.startsWith(k+'='))||'=').split('=')[1];return v.replace(/-/g,'').length;},
+P=fetch(idx).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/html')).catch(()=>null);
+function render(doc){if(!doc)return;const L=$('dlist');L.replaceChildren();let sub,sh,SD,ST;
+const fin=()=>{if(sh)sh.lastChild.textContent=SD+' / '+ST+' 문제';};
+doc.querySelectorAll('tr').forEach(tr=>{const th=tr.querySelector('th');if(!th)return;
+const m=th.textContent.trim().match(/^(.*)\s(\S+)$/)||[0,th.textContent.trim(),''];
+if(m[1]!==sub){fin();sub=m[1];SD=ST=0;sh=h('div','ds',m[1]);sh.append(h('span'));L.append(sh);}
+const row=h('div','rd'),pl=h('div','pl');let ok=1;
+tr.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href'),T=+a.querySelector('small').textContent.match(/\d+/)[0],
+D=Math.min(done(href),T),e=h('a'),bar=h('i');e.href=new URL(href,idx).href;bar.style.setProperty('--p',D/T);
+e.append(h('span','',a.firstChild.textContent.trim()),h('small','',D>=T?'✓':D+'/'+T),bar);
+if(D>=T)e.classList.add('done');else ok=0;
+if(e.href===here){e.classList.add('cur');e.setAttribute('aria-current','page');}
+SD+=D;ST+=T;pl.append(e);});
+if(ok)row.classList.add('done');row.append(h('span','rn',m[2]),pl);L.append(row);});fin();}
+$('menu').onclick=()=>{P.then(render).then(()=>{d.showModal();const c=d.querySelector('.cur');
+if(c)c.scrollIntoView({block:'center'});});};
+$('dx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close();};})();
+</script></body></html>

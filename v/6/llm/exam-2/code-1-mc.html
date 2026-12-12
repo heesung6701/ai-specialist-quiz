@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM 2회차 코드 빈칸 1단계 · 4지선다</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e0;--acc:#2f6fdb;
+--ok:#1f8a4c;--okbg:#e6f4ec;--no:#c2372f;--nobg:#fbe9e7;--blank:#b25e00;--blankbg:#fff1dc;--code:#f2f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--fg:#ececef;--mut:#9a9aa2;
+--line:#33333a;--acc:#7aa7ff;--ok:#5fd08f;--okbg:#17301f;--no:#ff7b72;--nobg:#3a1d1b;--blank:#ffb454;
+--blankbg:#3a2a12;--code:#26262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 6px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+nav a{font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+nav a.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.bar b{color:var(--fg)}.bar button{font-size:.85rem}
+.note{color:var(--mut);font-size:.92rem;margin:12px 0 0}
+h2{font-size:1.05rem;margin:28px 0 10px;color:var(--acc)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+p{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+.blank{color:var(--blank);background:var(--blankbg);font-weight:700;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 12px;
+border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}.opt b{flex:none}.opt pre{margin:0;flex:1;min-width:0}
+.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+button{font:inherit;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg)}
+.mine{display:block;width:100%;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--bg);color:var(--fg);font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.answer{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:6px}
+.ans-head{font-weight:700}.src{font-size:.85rem;color:var(--mut)}.acc{font-weight:400;color:var(--mut)}
+.grade{margin-top:8px;font-size:.9rem;color:var(--mut)}.grade button{margin-left:6px}
+a{color:var(--acc)}body.only-wrong .q:not(.wrong){display:none}
+
+.menu{float:left;margin:0 10px 0 0;padding:7px;line-height:0;border-radius:10px}
+.menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#drawer{margin:0;inset:0 auto 0 0;width:min(340px,90vw);height:100%;max-height:none;padding:0;border:0;
+border-right:1px solid var(--line);background:var(--bg);color:var(--fg);box-shadow:8px 0 32px #0003}
+#drawer[open]{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
+#drawer::backdrop{background:#0005}
+#drawer .in{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
+.dh span{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.dh button{border:0;background:none;padding:2px 8px;font-size:1.1rem;color:var(--mut)}
+.dtop{display:flex;gap:18px;padding:4px 18px 14px;border-bottom:1px solid var(--line)}
+.dtop a{padding:2px 0;border-bottom:2px solid var(--line);color:var(--fg);font-size:.92rem;font-weight:600;text-decoration:none}
+.dtop a:hover{border-color:var(--acc)}
+#dlist{flex:1;overflow-y:auto;padding:0 18px 28px}
+.ds{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding-bottom:6px;
+border-bottom:1px solid var(--fg);font-size:1.02rem;font-weight:800}
+.ds span{font-size:.78rem;font-weight:400;color:var(--mut)}
+.rd{display:grid;grid-template-columns:40px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rn{padding-top:4px;font-size:.85rem;font-weight:700}.rd.done .rn{color:var(--ok)}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.pl a{position:relative;display:flex;justify-content:space-between;gap:6px;padding:4px 6px 9px;border-radius:4px;
+font-size:.8rem;color:var(--fg);text-decoration:none}.pl a:hover{background:var(--card)}
+.pl a small{color:var(--mut);font-size:.72rem}.pl a.done small{color:var(--ok);font-weight:700}
+.pl i{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;
+background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p)*100%) 100% no-repeat,var(--line)}
+.pl a.done i{background:var(--ok)}
+.pl a.cur{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700}
+.pl a.cur small{color:inherit}
+.dh button:focus-visible,.dtop a:focus-visible,.pl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.prog{height:3px;margin:8px 0 0;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:calc(var(--r,0)*100%);background:var(--ok);transition:width .3s ease}
+h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin:36px 0 4px}
+.q{padding:18px 20px;margin:14px 0;border-radius:14px;box-shadow:0 1px 2px #0000000a;transition:border-color .2s,box-shadow .2s}
+.q h3{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:999px;background:var(--code);letter-spacing:.01em}
+.q.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--okbg)}.q.wrong{border-color:var(--no);box-shadow:0 0 0 3px var(--nobg)}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+.opt{min-width:0;align-items:center;padding:11px 14px;border-radius:10px;transition:border-color .15s,background .15s,transform .1s}
+.opt.code-opt{align-items:flex-start}
+.opt b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--code);font-size:.85rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.opt:active:not(:disabled){transform:scale(.995)}
+.opt.ok b{background:var(--ok);color:#fff}.opt.no b{background:var(--no);color:#fff}
+.opt:disabled:not(.ok):not(.no){opacity:.55}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+button:focus-visible,.mine:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.answer{padding:12px 14px;border-radius:0 8px 8px 0;animation:rise .2s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-4px)}}
+#reset,.reveal{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grade button{margin-left:8px}
+@media (prefers-reduced-motion:reduce){.answer{animation:none}.prog i,.q,.opt{transition:none}}
+</style></head><body><main>
+<header><button class="menu" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>퀴즈 목록</span>
+<button id="dx" aria-label="닫기">✕</button></div>
+<div class="dtop"><a href="../../index.html">홈</a><a href="../../cheatsheet/">치트시트</a></div>
+<div id="dlist"></div></div></dialog><h1>LLM 2회차 시험 대비 · 코드 빈칸 1단계 · 4지선다</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="code-1-mc.html" class="cur">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="">코드 빈칸 2단계 · 작성</a></nav>
+<div class="prog"><i id="prog"></i></div>
+<div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>12</b></span>
+<span id="res" hidden><b style="color:var(--ok)">✓</b></span>
+<label><input type="checkbox" id="wrong"> 틀린 문제만</label><button id="reset">다시 풀기</button></div></header>
+<p class="note">시험처럼 코드의 일부가 비어 있는 문제다. '작성 필요' 자리에 들어갈 코드를 고른다. 출처: slides1 p.13–74, slides2 p.3–91</p>
+<h2>출제 포인트 1-1 · 주요 layer의 의미와 동작</h2><section class="q" id="C1"><h3>C1 · 4지선다 · mask 버퍼 자르기</h3><p><code>context_length</code>(모델 최대 Token 수) 크기의 causal mask를 <code>register_buffer</code>로 한 번 만들어 두고, 실제 입력의 Token 수 <code>T ≤ context_length</code>에 맞게 잘라 쓴다. <code>self.mask</code>는 <code>float</code>이고 1이 미래 위치(가릴 칸)다. <code>x</code>는 <code>(B, T, d)</code> = (Batch 크기, Token 수, 차원)이다.</p><pre><code>class CausalSA(nn.Module):
+    def __init__(self, d, context_length):
+        super().__init__()
+        self.Wq = nn.Linear(d, d, bias=False)
+        self.Wk = nn.Linear(d, d, bias=False)
+        self.Wv = nn.Linear(d, d, bias=False)
+        self.register_buffer(&quot;mask&quot;, torch.triu(torch.ones(context_length, context_length), diagonal=1))
+
+    def forward(self, x):
+        B, T, d = x.shape
+        q, k, v = self.Wq(x), self.Wk(x), self.Wv(x)
+        scores = q @ k.transpose(1, 2)                      # (B, T, T)
+        <span class="blank">### 작성 필요 ###</span>
+        weights = torch.softmax(scores / d**0.5, dim=-1)
+        return weights @ v</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>scores = scores.masked_fill(self.mask.bool()[:T, :T], -torch.inf)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>scores = scores.masked_fill(self.mask.bool()[:T], -torch.inf)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>scores = scores.masked_fill(self.mask[:T, :T], -torch.inf)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>scores = scores.masked_fill(~self.mask.bool()[:T, :T], -torch.inf)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>mask는 <code>(context_length, context_length)</code>이므로 <code>[:T, :T]</code>로 두 축을 다 잘라야 <code>(T, T)</code> score와 맞는다. <code>masked_fill</code>은 bool mask가 필요하다(<code>.bool()</code>). <code>~</code>를 붙이면 과거를 가린다.</p><p class="src">근거: slides1.pdf p.54, Causal Masking 개념, Chapter_3 Attention</p></div></section><section class="q" id="C2"><h3>C2 · 4지선다 · LayerNorm 직접 구현</h3><p><code>nn.LayerNorm</code>을 직접 만든다. 입력 <code>x</code>: <code>(B, T, d)</code> = (Batch 크기, Token 수, Embedding 차원), Token마다 마지막 축에 대해 $$\mu = \frac{1}{d}\sum_j x_j, \quad \sigma^2 = \frac{1}{d}\sum_j (x_j - \mu)^2, \quad \text{norm} = \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}}, \quad y = \text{scale} \cdot \text{norm} + \text{shift}$$ ($\sigma^2$은 $1/d$로 나누는 모분산). 빈칸에서 <code>mean</code>, <code>var</code>, <code>norm</code>을 만든다.</p><pre><code>class LN(nn.Module):
+    def __init__(self, d, eps=1e-5):
+        super().__init__()
+        self.eps = eps
+        self.scale = nn.Parameter(torch.ones(d))
+        self.shift = nn.Parameter(torch.zeros(d))
+
+    def forward(self, x):
+        <span class="blank">### 작성 필요 (3줄) ###</span>
+        return self.scale * norm + self.shift</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>mean = x.mean(dim=-1, keepdim=True)
+var = x.var(dim=-1, keepdim=True)
+norm = (x - mean) / torch.sqrt(var + self.eps)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>mean = x.mean(dim=0, keepdim=True)
+var = x.var(dim=0, keepdim=True, unbiased=False)
+norm = (x - mean) / torch.sqrt(var + self.eps)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>var = x.var(dim=-1, keepdim=True, unbiased=False)
+norm = x / torch.sqrt(var + self.eps)</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>mean = x.mean(dim=-1, keepdim=True)
+var = x.var(dim=-1, keepdim=True, unbiased=False)
+norm = (x - mean) / torch.sqrt(var + self.eps)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>Token마다(<code>dim=-1</code>) 평균을 빼고 모분산으로 나눈다. <code>var()</code> 기본값은 표본 분산(n−1)이라 값이 달라진다. <code>dim=0</code>은 Batch 방향이라 BatchNorm 방식이고, 평균을 빼지 않으면 RMSNorm이다.</p><p class="src">근거: slides1.pdf p.64, LayerNorm 개념, Chapter_4 GPT</p></div></section><section class="q" id="C3"><h3>C3 · 4지선다 · FeedForward 구성</h3><p>GPT의 <code>FeedForward</code>: 입력 차원 <code>d</code>를 <strong>4배</strong>로 늘리는 <code>Linear</code>, <code>GELU</code>, 다시 <code>d</code>로 줄이는 <code>Linear</code>를 <code>nn.Sequential</code>로 묶어 <code>self.layers</code>에 담는다. 입출력 모양은 <code>(B, T, d)</code>로 같다.</p><pre><code>class FF(nn.Module):
+    def __init__(self, d):
+        super().__init__()
+        <span class="blank">### 작성 필요 ###</span>
+
+    def forward(self, x):
+        return self.layers(x)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>self.layers = nn.Sequential(nn.Linear(d, 4 * d), nn.Linear(4 * d, d), nn.GELU())</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>self.layers = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>self.layers = nn.Sequential(nn.Linear(d, 2 * d), nn.GELU(), nn.Linear(2 * d, d))</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>self.layers = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, 4 * d))</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>늘렸다가(<code>d → 4d</code>) 활성화를 거치고 되돌린다(<code>4d → d</code>). 활성화가 마지막에 있으면 두 <code>Linear</code>가 합쳐져 하나의 선형 변환과 같아진다. 마지막이 <code>4d</code>면 입출력 모양이 달라 residual 덧셈이 안 된다.</p><p class="src">근거: slides1.pdf p.67, FeedForward 개념, Chapter_4 GPT</p></div></section><h2>출제 포인트 1-2 · 입력부터 출력까지 Tensor 흐름</h2><section class="q" id="C4"><h3>C4 · 4지선다 · Top-k 필터</h3><p>Top-k 샘플링용 필터. <code>logits</code> <code>(B, V)</code> = (Batch 크기, 어휘 크기)에서 Batch의 각 행마다 상위 <code>k</code>개 값 가운데 <strong>가장 작은 값</strong>을 <code>kth</code>로 구해 두고, 그보다 작은 logit을 <code>-inf</code>로 바꾼다.</p><pre><code>def top_k_logits(logits, k):
+    <span class="blank">### 작성 필요 ###</span>
+    return logits.masked_fill(logits &lt; kth, -torch.inf)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>kth = torch.topk(logits, k).values[:, 0:1]</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>kth = torch.topk(logits, k).values[:, -1:]</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>kth = torch.topk(logits, k).values[:, -1]</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>kth = torch.topk(logits, k).indices[:, -1:]</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p><code>topk(...).values</code>는 큰 순서로 정렬되어 있어 마지막 열 <code>[:, -1:]</code>이 상위 k개 중 최솟값이다. <code>[:, 0:1]</code>은 최댓값이라 1개만 남는다. <code>[:, -1]</code>은 <code>(B,)</code>라 <code>(B, V)</code>와 broadcast되지 않는다. <code>indices</code>는 값이 아니라 위치다.</p><p class="src">근거: slides2.pdf p.7</p></div></section><section class="q" id="C5"><h3>C5 · 4지선다 · Temperature 샘플링</h3><p>다음 Token 샘플링. 입력 <code>logits</code>: <code>(B, V)</code> = (Batch 크기, 어휘 크기), <code>temperature</code> = $\tau$. $$p = \mathrm{softmax}(\text{logits} / \tau) \quad (\text{어휘 축})$$ 빈칸에서 <code>probs</code> <code>(B, V)</code>를 만들면, 아래에서 <code>multinomial</code>로 Token을 하나 뽑는다.</p><pre><code>def sample(logits, temperature):
+    <span class="blank">### 작성 필요 ###</span>
+    return torch.multinomial(probs, num_samples=1)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>probs = torch.softmax(logits * temperature, dim=-1)</code></pre></button><button class="opt code-opt" data-ok="1"><b>②</b><pre><code>probs = torch.softmax(logits / temperature, dim=-1)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>probs = torch.softmax(logits, dim=-1) / temperature</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>probs = torch.softmax(logits / temperature, dim=0)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ②</div><p>logit을 temperature로 <strong>나눈 뒤</strong> 어휘 축(<code>dim=-1</code>)으로 softmax한다. 곱하면 효과가 반대다. softmax 뒤에 나누면 모든 확률이 같은 비율로 변해 temperature가 무의미하다. <code>dim=0</code>은 Batch 방향이다.</p><p class="src">근거: slides2.pdf p.6, Sampling 개념</p></div></section><section class="q" id="C6"><h3>C6 · 4지선다 · KV cache 이어 붙이기</h3><p>Token 하나를 생성할 때마다 새 Key, Value를 cache에 이어 붙인다. <code>cache_k</code>, <code>cache_v</code>는 <code>(B, H, T_past, d)</code> = (Batch 크기, head 수, 지금까지 Token 수, head 차원)이고 <code>new_k</code>, <code>new_v</code>는 <code>(B, H, 1, d)</code>다. 이어 붙인 뒤에도 순서는 과거 → 새 Token이다.</p><pre><code>def append_kv(cache_k, cache_v, new_k, new_v):
+    <span class="blank">### 작성 필요 (2줄) ###</span>
+    return cache_k, cache_v</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>cache_k = torch.cat([cache_k, new_k], dim=1)
+cache_v = torch.cat([cache_v, new_v], dim=1)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>cache_k = torch.cat([new_k, cache_k], dim=2)
+cache_v = torch.cat([new_v, cache_v], dim=2)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>cache_k = torch.cat([cache_k, new_k], dim=0)
+cache_v = torch.cat([cache_v, new_v], dim=0)</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>cache_k = torch.cat([cache_k, new_k], dim=2)
+cache_v = torch.cat([cache_v, new_v], dim=2)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>Token 축은 <code>(B, H, T, d)</code>의 <code>dim=2</code>다. 그 축으로, 과거 뒤에 새 것을 붙인다. 다른 축으로 붙이려 하면 나머지 축 크기가 달라 오류가 난다. 새 것을 앞에 두면 Token 순서가 바뀐다.</p><p class="src">근거: KV Cache 개념</p></div></section><section class="q" id="C7"><h3>C7 · 4지선다 · 분류 정확도</h3><p>GPT 분류 모델의 정확도. <code>model(x)</code>의 출력 <code>logits</code>: <code>(B, T, C)</code> = (Batch 크기, Token 수, 클래스 수), 정답 <code>y</code>: <code>(B,)</code>. 예측은 <strong>마지막 Token 위치</strong>의 logit에서 가장 큰 클래스다. $$\text{acc} = \frac{1}{B}\sum_b \mathbb{1}[\hat{y}_b = y_b]$$ 빈칸에서 <code>pred</code> <code>(B,)</code>와 맞힌 문장 수 <code>correct</code>를 만든다.</p><pre><code>def accuracy(model, x, y):
+    with torch.no_grad():
+        logits = model(x)
+    <span class="blank">### 작성 필요 (2줄) ###</span>
+    return correct / len(y)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>pred = logits[:, -1, :].argmax(dim=-1)
+correct = (pred == y).sum().item()</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>pred = logits[:, 0, :].argmax(dim=-1)
+correct = (pred == y).sum().item()</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>pred = logits.argmax(dim=-1)
+correct = (pred == y).sum().item()</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>pred = logits[:, -1, :].argmax(dim=0)
+correct = (pred == y).sum().item()</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>causal mask 때문에 마지막 Token만 문장 전체를 보므로 <code>logits[:, -1, :]</code>를 쓰고, 클래스 축(<code>dim=-1</code>)에서 <code>argmax</code>한다. 첫 Token은 자기 자신만 본다. <code>argmax(dim=0)</code>은 Batch 방향이다.</p><p class="src">근거: slides2.pdf p.53, Chapter_6 분류</p></div></section><h2>출제 포인트 1-3 · 무엇을 학습하고, 학습에 필요한 작업</h2><section class="q" id="C8"><h3>C8 · 4지선다 · LoRA 가중치 합치기</h3><p>학습이 끝난 LoRA를 원래 가중치에 합쳐 추론 때 추가 계산이 없게 한다. <code>base</code>: <code>nn.Linear(in, out)</code>(<code>weight</code>는 <code>(out, in)</code>), <code>A</code>: <code>(in, r)</code>, <code>B</code>: <code>(r, out)</code>. LoRA의 출력은 $y = \text{base}(x) + s \cdot xAB$다. <code>merged</code>는 <code>base</code>의 값을 복사한 Linear다. 빈칸에서 모든 입력 <code>x</code>에 대해 <code>merged(x)</code>가 위 $y$와 같도록 <code>merged.weight</code>를 갱신한다(gradient 추적 없이).</p><pre><code>def merge_lora(base, A, B, scale):
+    merged = nn.Linear(base.in_features, base.out_features)
+    merged.load_state_dict(base.state_dict())
+    <span class="blank">### 작성 필요 (2줄) ###</span>
+    return merged</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>with torch.no_grad():
+    merged.weight += scale * (A @ B)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>with torch.no_grad():
+    merged.weight.copy_(scale * (A @ B).T)</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>with torch.no_grad():
+    merged.weight += scale * (A @ B).T</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>merged.weight += scale * (A @ B).T</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p><code>A @ B</code>는 <code>(in, out)</code>이라 <code>weight</code>의 <code>(out, in)</code>에 맞추려면 <code>.T</code>가 필요하다. 보정은 <strong>더한다</strong>(<code>+=</code>). 복사하면 원래 가중치를 잃는다. 학습 Parameter를 직접 수정하려면 <code>torch.no_grad()</code> 안에서 해야 한다.</p><p class="src">근거: slides2.pdf p.58, LoRA 개념, Chapter_6 LoRA</p></div></section><section class="q" id="C9"><h3>C9 · 4지선다 · 모든 Linear에 LoRA 붙이기</h3><p>모델 안의 모든 <code>nn.Linear</code>를 아래 <code>LoRALinear</code>(Linear를 감싸 LoRA 보정을 더하는 클래스)로 바꾼다. 자식 모듈을 순회하다가 <code>Linear</code>면 교체하고, 아니면 그 안으로 들어가 재귀한다.</p><pre><code>class LoRALinear(nn.Module):
+    def __init__(self, base, r, alpha):
+        super().__init__()
+        self.base = base
+        self.A = nn.Parameter(torch.randn(base.in_features, r) * 0.01)
+        self.B = nn.Parameter(torch.zeros(r, base.out_features))
+        self.scale = alpha / r
+
+    def forward(self, x):
+        return self.base(x) + self.scale * (x @ self.A @ self.B)
+
+
+def add_lora(module, r, alpha):
+    for name, child in module.named_children():
+        if isinstance(child, nn.Linear):
+            <span class="blank">### 작성 필요 ###</span>
+        else:
+            add_lora(child, r, alpha)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="1"><b>①</b><pre><code>setattr(module, name, LoRALinear(child, r, alpha))</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>child = LoRALinear(child, r, alpha)</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>module.name = LoRALinear(child, r, alpha)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>setattr(module, name, LoRALinear(module, r, alpha))</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ①</div><p>모듈 안의 자식을 바꾸려면 <code>setattr(부모, 이름, 새 모듈)</code>을 해야 한다. <code>child = ...</code>는 지역 변수만 바꾸고, <code>module.name = ...</code>은 'name'이라는 이름의 속성을 만든다. 새 모듈이 감쌀 것은 <code>module</code>이 아니라 원래 <code>child</code>다.</p><p class="src">근거: slides2.pdf p.57, slides2.pdf p.58, LoRA 개념, Chapter_6 LoRA</p></div></section><section class="q" id="C10"><h3>C10 · 4지선다 · 응답 평균 로그 확률</h3><p>DPO에서 쓰는 응답 하나의 평균 로그 확률. 입력 <code>logits</code>: <code>(B, T, V)</code> = (Batch 크기, Token 수, 어휘 크기), <code>labels</code>: <code>(B, T)</code> = 각 위치의 정답 Token ID(손실에서 뺄 자리는 −100). $m_t = \mathbb{1}[\text{labels}_t \ne -100]$일 때 $$\text{out}_b = \frac{\sum_t m_t \log p_t(\text{labels}_t)}{\sum_t m_t}$$ ($p_t$ = <code>logits[:, t]</code>의 softmax). 빈칸에서 <code>logp</code> <code>(B, T)</code>(정답 Token의 로그 확률)를 만들고 <code>(B,)</code>를 반환한다.</p><pre><code>def avg_logprob(logits, labels):
+    mask = labels != -100
+    safe = labels.masked_fill(~mask, 0)
+    <span class="blank">### 작성 필요 (2줄) ###</span></code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>logp = F.log_softmax(logits, dim=1).gather(-1, safe.unsqueeze(-1)).squeeze(-1)
+return (logp * mask).sum(-1) / mask.sum(-1)</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>logp = F.softmax(logits, dim=-1).gather(-1, safe.unsqueeze(-1)).squeeze(-1)
+return (logp * mask).sum(-1) / mask.sum(-1)</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>logp = F.log_softmax(logits, dim=-1).gather(-1, safe.unsqueeze(-1)).squeeze(-1)
+return (logp * mask).sum(-1) / mask.sum(-1)</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>logp = F.log_softmax(logits, dim=-1).gather(-1, safe.unsqueeze(-1)).squeeze(-1)
+return logp.mean(-1)</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>어휘 축(<code>dim=-1</code>)으로 <code>log_softmax</code>한 뒤 <code>gather</code>로 정답 Token의 값만 꺼낸다. 확률(<code>softmax</code>)이 아니라 로그 확률이어야 하고, −100 자리는 mask로 빼고 남은 개수로 나눠야 한다. <code>dim=1</code>은 Token 축이다.</p><p class="src">근거: slides2.pdf p.90, Chapter_7 DPO</p></div></section><h2>출제 포인트 2 · 의도에 맞는 데이터 구성</h2><section class="q" id="C11"><h3>C11 · 4지선다 · 분류 Dataset 샘플 만들기</h3><p>스팸 분류용 Dataset의 샘플 하나를 만든다. <code>ids</code>는 문장의 Token ID 리스트이고 <code>max_length</code>는 모든 샘플이 가져야 할 길이다. 더 길면 <strong>앞에서부터</strong> <code>max_length</code>개만 남기고(자르기), 짧으면 뒤를 <code>pad_id</code>(50256)로 채운다.</p><pre><code>def encode_sample(ids, max_length, pad_id=50256):
+    <span class="blank">### 작성 필요 (2줄) ###</span>
+    return torch.tensor(ids)</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>ids = ids[-max_length:]
+ids = ids + [pad_id] * (max_length - len(ids))</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>ids = [pad_id] * (max_length - len(ids)) + ids[:max_length]</code></pre></button><button class="opt code-opt" data-ok="1"><b>③</b><pre><code>ids = ids[:max_length]
+ids = ids + [pad_id] * (max_length - len(ids))</code></pre></button><button class="opt code-opt" data-ok="0"><b>④</b><pre><code>ids = ids[:max_length]
+ids = ids + [pad_id] * max_length</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ③</div><p>자르기는 앞에서(<code>[:max_length]</code>), padding은 뒤에 붙인다. <code>[-max_length:]</code>는 뒤쪽을 남기고, 앞에 padding하면 마지막 Token(분류에 쓰는 위치)이 padding이 된다. 뒤에 <code>max_length</code>를 통째로 더하면 길이가 2배다.</p><p class="src">근거: slides2.pdf p.50, Chapter_6 분류</p></div></section><section class="q" id="C12"><h3>C12 · 4지선다 · 지시 튜닝 입력·타깃 만들기</h3><p>지시 튜닝 Batch 만들기. <code>seqs</code>는 길이가 다른 Token ID 리스트들이다. 가장 긴 길이 <code>L</code>에 맞춰 뒤를 <code>pad_id</code>로 채워 <code>padded</code> <code>(B, L)</code> = (Batch 크기, Token 수)를 만든 뒤, 입력(<code>inputs</code>)과 한 칸 민 정답(<code>targets</code>)을 나눈다.</p><pre><code>def make_batch(seqs, pad_id=50256):
+    L = max(len(s) for s in seqs)
+    padded = torch.tensor([s + [pad_id] * (L - len(s)) for s in seqs])   # (B, L)
+    <span class="blank">### 작성 필요 (2줄) ###</span>
+    return inputs, targets</code></pre><p><span class='blank'>### 작성 필요 ###</span>에 들어갈 코드는?</p><div class="opts"><button class="opt code-opt" data-ok="0"><b>①</b><pre><code>inputs = padded[:, 1:]
+targets = padded[:, :-1]</code></pre></button><button class="opt code-opt" data-ok="0"><b>②</b><pre><code>inputs = padded[:-1]
+targets = padded[1:]</code></pre></button><button class="opt code-opt" data-ok="0"><b>③</b><pre><code>inputs = padded
+targets = padded</code></pre></button><button class="opt code-opt" data-ok="1"><b>④</b><pre><code>inputs = padded[:, :-1]
+targets = padded[:, 1:]</code></pre></button></div><div class="answer" hidden><div class="ans-head">정답 ④</div><p>타깃은 각 위치의 <strong>다음</strong> Token이므로 Token 축(<code>dim=1</code>)에서 입력은 마지막을 빼고(<code>[:, :-1]</code>), 타깃은 처음을 뺀다(<code>[:, 1:]</code>). <code>[:-1]</code>은 Batch 축을 자르는 것이다.</p><p class="src">근거: slides2.pdf p.75, slides2.pdf p.76, Chapter_7 Instructions</p></div></section>
+</main><script>
+const qs=[...document.querySelectorAll('.q')];
+const KEY=encodeURIComponent('qz:'+location.pathname.split('/').slice(-5).join('/')),
+BASE=location.pathname.split('/').slice(0,-5).join('/')+'/';
+const saved=(document.cookie.split('; ').find(c=>c.startsWith(KEY+'='))||'=').split('=')[1];
+function save(v){document.cookie=KEY+'='+v+';path='+BASE+';max-age=31536000;SameSite=Lax';}
+function upd(){const r=qs.filter(q=>q.classList.contains('right')).length,
+w=qs.filter(q=>q.classList.contains('wrong')).length;
+document.getElementById('score').textContent=r;document.getElementById('done').textContent=r+w;
+document.getElementById('res').hidden=r+w<qs.length;
+document.getElementById('prog').style.setProperty('--r',(r+w)/qs.length);
+save(qs.map(q=>q.dataset.pick||'-').join(''));}
+function mark(q,ok,p){q.dataset.pick=p;q.classList.remove('right','wrong');q.classList.add(ok?'right':'wrong');upd();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');
+if(b.classList.contains('opt')){const os=[...q.querySelectorAll('.opt')];os.forEach(o=>{o.disabled=true;
+if(o.dataset.ok==='1')o.classList.add('ok');});if(b.dataset.ok!=='1')b.classList.add('no');
+q.querySelector('.answer').hidden=false;mark(q,b.dataset.ok==='1',os.indexOf(b));}
+else if(b.classList.contains('reveal')){q.querySelector('.answer').hidden=false;
+q.querySelector('.grade').hidden=false;b.hidden=true;}
+else if(b.dataset.self){mark(q,b.dataset.self==='1',b.dataset.self==='1'?'r':'w');}});
+document.getElementById('reset').onclick=()=>{save('');location.reload();};
+document.getElementById('wrong').onchange=e=>document.body.classList.toggle('only-wrong',e.target.checked);
+qs.forEach((q,i)=>{const c=saved[i];if(!c||c==='-')return;
+if(c==='r'||c==='w'){q.querySelector('.reveal').click();q.querySelector('[data-self="'+(c==='r'?1:0)+'"]').click();}
+else q.querySelectorAll('.opt')[+c].click();});
+upd();
+
+(()=>{const $=i=>document.getElementById(i),d=$('drawer'),idx=new URL('../../index.html',location.href),
+pre=(idx.pathname.match(/\/v\/\d+\//)||['/'])[0].slice(1),here=location.href.split(/[?#]/)[0],
+h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;},
+done=href=>{const k=encodeURIComponent('qz:'+pre+href),
+v=(document.cookie.split('; ').find(c=>c.startsWith(k+'='))||'=').split('=')[1];return v.replace(/-/g,'').length;},
+P=fetch(idx).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/html')).catch(()=>null);
+function render(doc){if(!doc)return;const L=$('dlist');L.replaceChildren();let sub,sh,SD,ST;
+const fin=()=>{if(sh)sh.lastChild.textContent=SD+' / '+ST+' 문제';};
+doc.querySelectorAll('tr').forEach(tr=>{const th=tr.querySelector('th');if(!th)return;
+const m=th.textContent.trim().match(/^(.*)\s(\S+)$/)||[0,th.textContent.trim(),''];
+if(m[1]!==sub){fin();sub=m[1];SD=ST=0;sh=h('div','ds',m[1]);sh.append(h('span'));L.append(sh);}
+const row=h('div','rd'),pl=h('div','pl');let ok=1;
+tr.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href'),T=+a.querySelector('small').textContent.match(/\d+/)[0],
+D=Math.min(done(href),T),e=h('a'),bar=h('i');e.href=new URL(href,idx).href;bar.style.setProperty('--p',D/T);
+e.append(h('span','',a.firstChild.textContent.trim()),h('small','',D>=T?'✓':D+'/'+T),bar);
+if(D>=T)e.classList.add('done');else ok=0;
+if(e.href===here){e.classList.add('cur');e.setAttribute('aria-current','page');}
+SD+=D;ST+=T;pl.append(e);});
+if(ok)row.classList.add('done');row.append(h('span','rn',m[2]),pl);L.append(row);});fin();}
+$('menu').onclick=()=>{P.then(render).then(()=>{d.showModal();const c=d.querySelector('.cur');
+if(c)c.scrollIntoView({block:'center'});});};
+$('dx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close();};})();
+</script></body></html>
