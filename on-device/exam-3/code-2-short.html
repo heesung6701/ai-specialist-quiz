@@ -74,6 +74,8 @@ background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p)*100%) 100% no-
 .pl a.done i{background:var(--ok)}
 .pl a.cur{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700}
 .pl a.cur small{color:inherit}
+.sync{margin:0;padding:8px 18px;border-bottom:1px solid var(--line);font-size:.82rem;color:var(--mut)}
+.sync input{width:8em;padding:2px 6px;font:inherit}
 .dh button:focus-visible,.dtop a:focus-visible,.pl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
 body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
@@ -103,6 +105,7 @@ button:focus-visible,.mine:focus-visible,input:focus-visible{outline:2px solid v
 <dialog id="drawer" aria-label="퀴즈 목록"><div class="in"><div class="dh"><span>퀴즈 목록</span>
 <button id="dx" aria-label="닫기">✕</button></div>
 <div class="dtop"><a href="../../index.html">홈</a><a href="../../cheatsheet/">치트시트</a></div>
+<p id="sync" class="sync"></p>
 <div id="dlist"></div></div></dialog><h1>On-Device 3회차 시험 대비 · 코드 빈칸 2단계 · 작성</h1><nav><a href="theory-1-mc.html" class="">이론 · 4지선다</a><a href="code-1-mc.html" class="">코드 빈칸 1단계 · 4지선다</a><a href="code-2-short.html" class="cur">코드 빈칸 2단계 · 작성</a></nav>
 <div class="prog"><i id="prog"></i></div>
 <div class="bar"><span>맞음 <b id="score">0</b> / 푼 문제 <b id="done">0</b> / 전체 <b>15</b></span>
@@ -188,4 +191,5 @@ if(ok)row.classList.add('done');row.append(h('span','rn',m[2]),pl);L.append(row)
 $('menu').onclick=()=>{P.then(render).then(()=>{d.showModal();const c=d.querySelector('.cur');
 if(c)c.scrollIntoView({block:'center'});});};
 $('dx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close();};})();
-</script></body></html>
+</script>
+<script src="../../sync.js"></script></body></html>
